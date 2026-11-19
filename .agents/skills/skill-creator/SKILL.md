@@ -76,7 +76,7 @@ Ask 1–3 test prompts a real user would type (share them with the user first). 
 Before finishing, check the skill structurally:
 
 ```sh
-python .agents/skills/ensure-license/scripts/validate_skill.py <skill-dir>
+python3 .agents/skills/skill-creator/scripts/validate_skill.py <skill-dir>
 ```
 
 Checks frontmatter format, name conventions, and description limits.
