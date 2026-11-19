@@ -17,6 +17,12 @@ Hammock is built as **agent skills and tools** rather than a monolithic CI bot:
 - Skills are portable instructions that work with all agent harnesses, maintainers can run them locally or in automation.
 - Tools and harnesses provide the plumbing and automation hooks.
 
+## How to use
+
+Skills follow the [Agent Skills](https://agentskills.io) spec: symlink or copy this repo's `.agents/skills/` into your project (or `~/.agents/skills/`), and your harness picks them up. See your harness's skill docs for other locations.
+
+To check Hammock readiness or improve a project, ask your agent **is this project hammock ready?**: it sweeps through all `ensure-*` skills, reports findings per skill, and proposes to apply fixes with your approval.
+
 ## Status
 
 Early — started at HackWeek 26. Expect the structure and scope to change. See [openSUSE HackWeek 26 project page](https://hackweek.opensuse.org/26/projects/project-hammock-llm-powered-oss-maintenance) for the current plan.
