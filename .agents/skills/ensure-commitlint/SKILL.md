@@ -9,7 +9,7 @@ Invariant: the repo has a `commitlint.config.js` file that matches `references/c
 
 Goal: every commit message follows a fixed format. A change log tool can then read the git history and build a release note from it, with no manual editing.
 
-Idempotence: apply this skill twice. The second run makes no further changes.
+Idempotence: applying this skill twice produces no further changes.
 
 ## The configuration and the `custom:` marker
 
