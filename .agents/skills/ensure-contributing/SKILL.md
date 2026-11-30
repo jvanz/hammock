@@ -1,6 +1,6 @@
 ---
 name: ensure-contributing
-description: Set up or verify a repository's CONTRIBUTING.md, the guide that tells a new contributor how to test, lint, and submit changes. Use when asked to add, fix, improve, or check contributor documentation or CONTRIBUTING.md. Not for READMEs or AGENTS.md.
+description: Set up or verify a repository's CONTRIBUTING.md, the guide that tells a new contributor how to test, lint, and submit changes. Use when asked to add, fix, improve, or check contributor documentation or CONTRIBUTING.md.
 ---
 
 # CONTRIBUTING.md
@@ -14,7 +14,7 @@ Idempotence: if you apply this skill two times, the second time changes nothing.
 A `CONTRIBUTING.md` meets the bar when all of these items are true:
 
 1. **Exists** at the repository root, in `.github/`, or in `docs/`. GitHub finds the file in all three locations. For a new file, use the root.
-2. **Run tests.** The file gives the command for each test suite (for example unit tests, chart tests, end-to-end tests). Each command agrees with the `Makefile`, the manifests, and the CI workflows. A stale command is worse than a missing one.
+2. **Run tests.** The file gives the command for each test suite (for example unit tests, chart tests, end-to-end tests). Each command agrees with relevant scripts (eg. `Makefile`), manifests, CI workflows. A stale command is worse than a missing one.
 3. **Lint and format.** If the project has lint or format commands, the file gives them.
 4. **Development environment.** If the project has a local development environment (for example Tilt, Docker Compose, a devcontainer), the file tells you how to start it, stop it, and make sure that it works.
 5. **Generated code.** If the project has generated code (for example CRDs, protobuf bindings, mocks), the file tells you which changes need a new generation, and which command to run.
@@ -24,11 +24,13 @@ A `CONTRIBUTING.md` meets the bar when all of these items are true:
 
 Items 3, 4, 5, and 7 are N/A when the project does not have the thing they describe.
 
+Any instructions that are also relevant for coding agents must be aligned with `AGENTS.md`.
+
 ## Converge
 
 Compare the current state to the minimum bar. Then do the smallest action that closes the gap:
 
-- **Missing** → write a draft from the repository itself: the `Makefile`, the CI workflows, the manifests, the test directories, the pull request template. Use one section for each item that applies, in the bar order. Show the draft to the user before you write the file. Do not add a code of conduct, a project overview, or text from the README. Do not invent rules: if the repository does not show a review rule, ask the user.
+- **Missing** → write a draft from the repository itself: describe any relevant scripts (e.g. `Makefile`), CI workflows, manifests, test suites, pull request templates. Use one section for each item that applies, in the bar order. Show the draft to the user before you write the file. Do not add a code of conduct, a project overview, or text from the README. Do not invent rules: if the repository does not show a review rule, ask the user.
 - **Below the bar** → report each item that fails, and propose the smallest fix. You can add a missing item or correct a stale command. Do not change the structure of the file or remove content, unless the user asks.
 - **Meets the bar** → say so, in one line that tells what you examined. Do not suggest improvements unless the user asks.
 
