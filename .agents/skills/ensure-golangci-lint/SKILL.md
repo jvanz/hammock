@@ -1,6 +1,6 @@
 ---
 name: ensure-golangci-lint
-description: Set up or verify golangci-lint in a Go repo, with a make lint task, a CI job, and Renovate version bumps, keeping any existing configuration. Use when asked to add linting, set up golangci-lint, enforce Go code style, or check that Go linting is wired up correctly.
+description: Set up or verify golangci-lint in a Go repo. Use when asked to add linting, set up golangci-lint, enforce Go code style, or check those are wired up correctly.
 metadata:
   hammock-level: recommended
 ---
