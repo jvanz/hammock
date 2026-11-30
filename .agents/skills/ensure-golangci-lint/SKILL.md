@@ -1,6 +1,6 @@
 ---
 name: ensure-golangci-lint
-description: Set up or verify golangci-lint in a Go repo, with a configuration based on the maratori/golangci-lint-config golden config, a make lint task, a CI job, and Renovate version bumps. Use when asked to add linting, set up golangci-lint, enforce Go code style, or check that Go linting is wired up correctly.
+description: Set up or verify golangci-lint in a Go repo. Use when asked to add linting, set up golangci-lint, enforce Go code style, or check those are wired up correctly.
 ---
 
 # golangci-lint
