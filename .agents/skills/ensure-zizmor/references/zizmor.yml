@@ -1,0 +1,30 @@
+name: zizmor
+
+on:
+  push:
+    paths:
+      - ".github/**/*.yml"
+      - ".github/**/*.yaml"
+  pull_request:
+    paths:
+      - ".github/**/*.yml"
+      - ".github/**/*.yaml"
+
+# Declare default permissions as read only.
+permissions: {}
+
+jobs:
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-slim
+    permissions:
+      security-events: write
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@<SHA> # <TAG>
+        with:
+          persist-credentials: false
+
+      - name: Run zizmor
+        uses: zizmorcore/zizmor-action@<SHA> # <TAG>
