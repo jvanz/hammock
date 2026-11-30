@@ -1,0 +1,18 @@
+  golangci-lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      # renovate: datasource=github-releases depName=golangci/golangci-lint
+      GOLANGCI_LINT_VERSION: v2.15.0
+    steps:
+      - uses: actions/checkout@<SHA> # <TAG>
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@<SHA> # <TAG>
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@<SHA> # <TAG>
+        with:
+          version: ${{ env.GOLANGCI_LINT_VERSION }}
