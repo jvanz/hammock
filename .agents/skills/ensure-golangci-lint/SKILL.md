@@ -1,75 +1,30 @@
 ---
 name: ensure-golangci-lint
-description: Set up or verify golangci-lint in a Go repo, with a configuration based on the maratori/golangci-lint-config golden config, a make lint task, a CI job, and Renovate version bumps. Use when asked to add linting, set up golangci-lint, enforce Go code style, or check that Go linting is wired up correctly.
+description: Set up or verify golangci-lint in a Go repo, with a make lint task, a CI job, and Renovate version bumps, keeping any existing configuration. Use when asked to add linting, set up golangci-lint, enforce Go code style, or check that Go linting is wired up correctly.
+metadata:
+  hammock-level: recommended
 ---
 
 # golangci-lint
 
 Invariant: a Go repo (one with a root `go.mod`) has all four of these.
 
-1. A `.golangci.yml` based on the [maratori/golangci-lint-config](https://github.com/maratori/golangci-lint-config) golden config. Every change from that base carries a `# custom: <reason>` comment.
+1. A valid golangci-lint v2 configuration file (`.golangci.yml`, `.golangci.yaml`, or under `.golangci/`). The content is the project's own business; this skill only requires that the file is v2 and that golangci-lint loads it.
 2. A Makefile with `lint` and `lint-fix` tasks.
 3. A CI job that runs golangci-lint on every push and pull request.
 4. Renovate bumps `golangci-lint` in the Makefile and in CI from one source, so both update together.
 
-Goal: catch bugs, security problems, and style problems before merge, with a configuration a new contributor can check against a known public base.
+Goal: catch bugs before merge on every change, with no manual lint runs and no version drift between a developer's machine and CI.
 
 Idempotence: apply this skill twice. The second run makes no further changes.
 
-## The golden config and the `custom:` marker
+This skill wires up linting. Raising the configuration above the golangci-lint defaults is `ensure-golangci-lint-golden-config`, a separate skill.
 
-golangci-lint cannot load a remote configuration file, so `.golangci.yml` starts as a full copy of the golden config's text, with overrides inlined into it. Fetch it at apply time and at check time, never from a stored copy, because a stored copy goes stale:
+## Configuration
 
-```
-https://raw.githubusercontent.com/maratori/golangci-lint-config/<tag>/.golangci.yml
-```
+Create a minimal v2 config only when none exists. Keep golangci-lint's own defaults: `version: "2"` and the standard linter set. Add `goimports` with the project's module path, read from the first line of `go.mod`, so imports group local code separately. Mark that one line with a `# custom: <reason>` comment, so it is clear that it is project-specific.
 
-Pick the highest golden-config tag at or below the pinned `GOLANGCI_LINT_VERSION`; its release tags mirror golangci-lint's own, though a few versions can be missing. Keep the MIT license header and the `Based on` comment line at the top of the file unchanged, since the upstream license requires them.
-
-If the project's `.golangci.yml` is a v1 config (no `version: "2"` key at the top), run `golangci-lint migrate` on it first, then apply the golden config and carry over its settings as marked customizations.
-
-Mark every project-specific change with a `# custom: <reason>` comment. Do not change the golden config silently. This rule matters most to future readers: five years in, a maintainer must be able to tell, line by line, which parts come from the public base and which parts this project decided to add.
-
-The golden config lists every linter and formatter, with the unused ones commented out for easy discovery. Use that same style for every customization, grouped under one `## custom` banner comment at the end of the relevant list, instead of scattering changes through the golden config's own entries.
-
-Enable a linter the golden config ships commented out:
-
-```yaml
-    ## custom
-    - exhaustruct # custom: catch missing struct fields in config types
-```
-
-Disable a linter the golden config enables by default:
-
-```yaml
-    ## custom
-    # - testpackage # custom: tests are not black-boxed in this project
-```
-
-Change a setting: a YAML map cannot be split into a golden-config part and a custom part, so mark the change in place.
-
-```yaml
-    goimports:
-      local-prefixes:
-        - github.com/my/project # custom: this project's module path
-```
-
-Add an exclusion rule the golden config does not have: append it after the golden config's own `exclusions.rules` list, under its own banner.
-
-```yaml
-    rules:
-      # ... golden-config rules above, unchanged ...
-      ## custom exclusions
-      - path: '^api/.*\.go$'
-        linters: [dupl]
-        text: "custom: generated API types repeat by design"
-```
-
-Always set `formatters.settings.goimports.local-prefixes` to the project's module path, read from the first line of `go.mod`. Mark it with a `custom:` comment, since the golden config ships it as a placeholder.
-
-Check: fetch a fresh copy of the golden config and diff it against the project's `.golangci.yml`. Every changed line must carry a `custom:` marker. A diff with no marker is a finding.
-
-Resync: the golden config gains a new version with each golangci-lint release. When a newer golden-config version exists at or below the pinned `GOLANGCI_LINT_VERSION`, report it and offer to rebuild `.golangci.yml` on the new base, carrying over each marked customization and dropping the ones the new base makes redundant.
+When a config exists, leave its content alone. Only check that it is v2 and loads. If it is v1 (no `version: "2"` key), run `golangci-lint migrate` and report what the migration changed.
 
 ## Makefile
 
@@ -100,21 +55,19 @@ Check that the Makefile and the CI job pin the same `GOLANGCI_LINT_VERSION` valu
 
 ## Handling existing findings
 
-Turning on the golden config in an existing codebase usually reports many issues at once, so CI turns red right away. Handle this in order.
+Turning linting on in an existing codebase may report issues at once, so CI turns red right away. Handle this in order.
 
 1. Run `make lint-fix`. It resolves every issue golangci-lint can fix on its own.
 2. Run `make lint`. Group what remains by linter name (the bracketed name golangci-lint prints after each finding).
-3. For a linter that produces many low-value findings for this project, propose disabling it with a `custom:` marked comment in the `## custom` banner, stating the reason and, when useful, how many findings it produced. Do this for rules that do not fit the project, not for rules that catch real bugs.
-4. Leave every real finding for the project to fix in its own code. This skill wires up linting. It does not rewrite the project's code to satisfy every rule.
+3. Leave every real finding for the project to fix in its own code. This skill wires up linting. It does not rewrite the project's code to satisfy every rule.
 
 ## Converge
 
 Compare the current state to the invariant above, then apply the smallest fix for each gap.
 
-- **No `.golangci.yml`** → create one from the golden config, as above.
-- **A `.golangci.yml` exists but is not based on the golden config** → propose replacing it. Carry over settings that look intentional as marked customizations. Ask the user before you replace it.
-- **A `.golangci.yml` is based on the golden config but has unmarked changes** → add markers. When a change's reason is not clear from context, ask the user for it instead of guessing.
-- **The golden config has a newer version at or below the pinned golangci-lint version** → follow Resync above.
+- **No config** → create the minimal v2 config, as above.
+- **A v1 config** → run `golangci-lint migrate`, report its changes.
+- **A config golangci-lint fails to load** → report the error and propose the minimal fix. Ask before changing linter settings.
 - **No `lint` or `lint-fix` task** → add them, per Makefile above.
 - **No CI job for golangci-lint** → add one, per Placement above.
 - **A CI job exists but drifts from the template** → report the differing lines and propose the minimal fix. Keep any extra triggers or permissions the project added on purpose; ask before you remove them.
@@ -127,19 +80,19 @@ After a change, run `make lint` once to confirm it executes without configuratio
 
 When the user asks to verify instead of fix:
 
-1. Fetch the golden config at the tag matching the pinned `GOLANGCI_LINT_VERSION` and diff it against `.golangci.yml`. List every unmarked change.
-2. Compare the pinned `GOLANGCI_LINT_VERSION` in the Makefile against the one in CI.
-3. Make sure that `lint` and `lint-fix` tasks exist in the Makefile.
-4. Make sure that a CI job runs golangci-lint, with every `uses:` line pinned to a commit SHA with a current tag comment.
-5. Make sure that the Renovate configuration extends `customManagers:makefileVersions` and `customManagers:githubActionsVersions`.
+1. Make sure a v2 config exists and that golangci-lint loads it.
+2. Make sure that `lint` and `lint-fix` tasks exist in the Makefile.
+3. Make sure that a CI job runs golangci-lint, with every `uses:` line pinned to a commit SHA with a current tag comment.
+4. Make sure that the Renovate configuration extends `customManagers:makefileVersions` and `customManagers:githubActionsVersions`.
+5. Make sure the Makefile and CI pin the same `GOLANGCI_LINT_VERSION`.
 6. If golangci-lint is installed, run it and summarize the findings by linter name. If it is not installed, say so.
 
 Report as:
 
 ```
-🟢 ensure-golangci-lint   golden v2.15.0, 3 marked customizations, make + CI + Renovate OK
-🔴 ensure-golangci-lint   2 unmarked deviations; CI pins v2.14.0, Makefile pins v2.15.0
-    - formatters.enable list differs from golden config with no custom: marker
+🟢 ensure-golangci-lint   make + CI + Renovate OK, v2 config loads
+🔴 ensure-golangci-lint   no lint task; CI pins v2.14.0, Makefile pins v2.15.0
+    - Makefile has no lint or lint-fix task
     - CI and Makefile golangci-lint versions do not match
 ```
 
