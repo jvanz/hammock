@@ -2,6 +2,8 @@
 name: ensure-renovate
 description: Set up or verify automatic dependency updates with Renovate. Use when asked to set up Renovate, bump dependencies automatically, replace Dependabot, automerge dependency updates, or check a Renovate config.
 compatibility: requires git and npx (config validator); gh is optional, without it the user gets the equivalent manual steps
+metadata:
+  hammock-level: recommended
 ---
 
 # Renovate
