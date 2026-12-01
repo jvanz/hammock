@@ -31,7 +31,10 @@ Set `COMMITLINT_VERSION` in the job `env:` to the latest stable release of `@com
 
 ## Renovate
 
-Renovate setup itself is `ensure-renovate`; run its Converge when the repo lacks it. Its invariant already adds the `customManagers:githubActionsVersions` preset, which tracks the `# renovate: datasource=npm ...` comment above `COMMITLINT_VERSION` in the workflow file, whatever datasource the comment names — this skill adds nothing further.
+Renovate setup itself is `ensure-renovate`; run its Converge when the repo lacks it. Two items of its invariant make the commitlint CI job work with Renovate's commits — this skill adds no Renovate config of its own:
+
+- The `customManagers:githubActionsVersions` preset, which tracks the `# renovate: datasource=npm ...` comment above `COMMITLINT_VERSION` in the workflow file, whatever datasource the comment names.
+- `semanticCommits` set to `"enabled"`, so Renovate writes commits like `chore(deps): update X`, which pass this repo's commitlint configuration.
 
 ## AGENTS.md
 
@@ -46,7 +49,7 @@ Compare the current state to the invariant, then apply the smallest fix for each
 - **A `commitlint.config.js` is based on the canon but has unmarked changes** → add marks. When a change's reason is not clear from context, ask the user for it instead of a guess.
 - **No CI job for commitlint** → add one, per The CI job above.
 - **A CI job exists but drifts from the template** → report the differing lines and propose the smallest fix. Keep any extra step the project added on purpose; ask before you remove it.
-- **Renovate configuration is missing the needed preset, or is missing entirely** → run `ensure-renovate`'s Converge, per Renovate above.
+- **Renovate configuration is missing `customManagers:githubActionsVersions` or `semanticCommits: "enabled"`, or is missing entirely** → run `ensure-renovate`'s Converge, per Renovate above.
 - **`AGENTS.md` has no note about the commit message format** → add one, per AGENTS.md above.
 
 ## Check (read-only)
@@ -56,7 +59,7 @@ When the user asks to verify instead of fix:
 1. Compare `commitlint.config.js` against `references/commitlint.config.js`. List every change with no `custom:` mark.
 2. Make sure a CI job runs commitlint on every pull request, with `fetch-depth: 0` on its checkout step. Without the full history, commitlint cannot read the commit range.
 3. Make sure every `uses:` line in that job is pinned to a commit SHA with a current tag comment.
-4. Make sure the Renovate configuration extends `customManagers:githubActionsVersions`. The rest of the Renovate setup is `ensure-renovate`'s Check, not this one.
+4. Make sure the Renovate configuration extends `customManagers:githubActionsVersions` and sets `semanticCommits` to `"enabled"` (read the effective value, config plus extended presets). The rest of the Renovate setup is `ensure-renovate`'s Check, not this one.
 5. Make sure `AGENTS.md` tells a coding agent to use the Conventional Commits format.
 6. If commitlint and its configuration package are installed, run `npx commitlint --from <base> --to HEAD --verbose` against the current branch and report its findings. If they are not installed, say so.
 
