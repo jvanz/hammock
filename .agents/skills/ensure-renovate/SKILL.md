@@ -88,4 +88,4 @@ Overall verdict follows the emoji convention: 🔴 if anything is red, else 🟡
 
 Read `references/<language>.md` for each main language (`go.md`, `python.md`). For other languages, use Renovate's built-in manager (https://docs.renovatebot.com/modules/manager/) and its defaults; when a repo needs language-specific rules, add `references/<language>.md` following the existing ones.
 
-Read `references/rancher.md` for projects in the `rancher` and `rancherlabs` GitHub orgs, instructions in that file take precedence over this file and language-specific files.
+Read `references/rancher.md` for projects in the `rancher`, `rancherlabs` or `rancher-sandbox` GitHub orgs, instructions in that file take precedence over this file and language-specific files.

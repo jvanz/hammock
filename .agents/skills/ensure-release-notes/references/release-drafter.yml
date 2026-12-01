@@ -1,0 +1,32 @@
+name-template: "v$RESOLVED_VERSION"
+tag-template: "v$RESOLVED_VERSION"
+categories:
+  - title: "⚠️ Breaking changes"
+    semver-increment: major
+    exclusive: true
+    when:
+      conventional:
+        breaking: true
+  - title: "🚀 Features"
+    semver-increment: minor
+    exclusive: true
+    when:
+      conventional:
+        type: feat
+  - title: "🐛 Bug Fixes"
+    exclusive: true
+    when:
+      conventional:
+        type: fix
+  - title: "🧰 Maintenance"
+    when:
+      conventional: true
+change-template: "- $TITLE (#$NUMBER)"
+change-title-escapes: '\<*_&'
+replacers:
+  # Drop the "type(scope): " prefix and capitalize the title
+  - target: change-title
+    search: '/^\w+(?:\([^)]*\))?!?: (.*)$/'
+    replace: '\u$1'
+template: |
+  $CHANGES

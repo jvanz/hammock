@@ -7,9 +7,9 @@ metadata:
 
 # commitlint
 
-Invariant: the repo has a `commitlint.config.js` file that matches `references/commitlint.config.js`. Every change from that base carries a `// custom: <reason>` comment. A CI job checks each commit of a pull request against this configuration. `AGENTS.md` tells a coding agent to write commits in the Conventional Commits format.
+Invariant: the repo has a `commitlint.config.js` file that matches `references/commitlint.config.js`. Every change from that base carries a `// custom: <reason>` comment. A CI job checks each commit of a pull request, and the pull request title, against this configuration. `AGENTS.md` tells a coding agent to write commits in the Conventional Commits format.
 
-Goal: every commit message follows a fixed format. A change log tool can then read the git history and build a release note from it, with no manual editing.
+Goal: every commit message follows a fixed format. The pull request title is checked too, because it becomes the commit subject on a squash merge and release note tools read it. A change log tool can then build a release note from the git history, with no manual editing.
 
 Idempotence: applying this skill twice produces no further changes.
 
@@ -23,7 +23,7 @@ Mark every project-specific change with a `// custom: <reason>` comment, next to
 
 Add the job from `references/commitlint-job.yml`. The job runs only on a pull request, because a push event gives commitlint no base commit to compare against. It runs on `ubuntu-slim`, a small GitHub-hosted runner image that already has Node.js and npm installed, so the job needs no `actions/setup-node` step.
 
-Placement: when a workflow already runs on every pull request, such as a test or lint workflow, add this job there, as one more job in the same file. When no such workflow exists, create one with a `pull_request` trigger, following the project's existing workflow style for job names and conventions.
+Placement: when a workflow already runs on every pull request, such as a test or lint workflow, add this job there, as one more job in the same file. Make sure the workflow's `pull_request` trigger includes the `edited` type (`types: [opened, reopened, synchronize, edited]`), so a title fix triggers a new run. When no such workflow exists, create one with a `pull_request` trigger, following the project's existing workflow style for job names and conventions.
 
 Resolve `<SHA>` and `<TAG>` for `actions/checkout` at apply time. Find the latest stable release tag and its commit with `git ls-remote --tags --refs <url>`, or through the GitHub API when git access is not available. Skip a prerelease tag, one with a hyphen such as `v22.0.0-rc1`, when a stable tag already covers it. A bare SHA with no tag comment blocks Renovate from tracking the action, so always add the comment.
 
@@ -58,10 +58,11 @@ When the user asks to verify instead of fix:
 
 1. Compare `commitlint.config.js` against `references/commitlint.config.js`. List every change with no `custom:` mark.
 2. Make sure a CI job runs commitlint on every pull request, with `fetch-depth: 0` on its checkout step. Without the full history, commitlint cannot read the commit range.
-3. Make sure every `uses:` line in that job is pinned to a commit SHA with a current tag comment.
-4. Make sure the Renovate configuration extends `customManagers:githubActionsVersions` and sets `semanticCommits` to `"enabled"` (read the effective value, config plus extended presets). The rest of the Renovate setup is `ensure-renovate`'s Check, not this one.
-5. Make sure `AGENTS.md` tells a coding agent to use the Conventional Commits format.
-6. If commitlint and its configuration package are installed, run `npx commitlint --from <base> --to HEAD --verbose` against the current branch and report its findings. If they are not installed, say so.
+3. Make sure the job also lints the pull request title, and that the `pull_request` trigger includes `edited`.
+4. Make sure every `uses:` line in that job is pinned to a commit SHA with a current tag comment.
+5. Make sure the Renovate configuration extends `customManagers:githubActionsVersions` and sets `semanticCommits` to `"enabled"` (read the effective value, config plus extended presets). The rest of the Renovate setup is `ensure-renovate`'s Check, not this one.
+6. Make sure `AGENTS.md` tells a coding agent to use the Conventional Commits format.
+7. If commitlint and its configuration package are installed, run `npx commitlint --from <base> --to HEAD --verbose` against the current branch and report its findings. If they are not installed, say so.
 
 Report as:
 
