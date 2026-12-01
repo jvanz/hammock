@@ -37,11 +37,7 @@ Set `GOLANGCI_LINT_VERSION` in the workflow `env:`. Renovate uses `env:` rather 
 
 ## Renovate
 
-Add this preset to the repo's Renovate configuration `extends` list:
-
-- `customManagers:githubActionsVersions` — tracks the `# renovate: datasource=... depName=...` comment above `GOLANGCI_LINT_VERSION` in the workflow file.
-
-When the repo has no Renovate configuration, create a minimal `renovate.json` with `config:recommended` plus this preset.
+Renovate setup itself is `ensure-renovate`; run its Converge when the repo lacks it.
 
 ## Handling existing findings
 
@@ -60,7 +56,7 @@ Compare the current state to the invariant above, then apply the smallest fix fo
 - **A config golangci-lint fails to load** → report the error and propose the minimal fix. Ask before changing linter settings.
 - **No CI job for golangci-lint** → add one, per Placement above.
 - **A CI job exists but drifts from the template** → report the differing lines and propose the minimal fix. Keep any extra triggers or permissions the project added on purpose; ask before you remove them.
-- **Renovate configuration is missing the preset, or is missing entirely** → add it, per Renovate above.
+- **Renovate configuration is missing the preset, or is missing entirely** → run `ensure-renovate`'s Converge, per Renovate above.
 
 After a change, run golangci-lint once to confirm it executes without configuration errors, and report its output per Handling existing findings above.
 
@@ -70,7 +66,7 @@ When the user asks to verify instead of fix:
 
 1. Make sure a v2 config exists and that golangci-lint loads it.
 2. Make sure a CI job runs golangci-lint, with every `uses:` line pinned to a commit SHA with a current tag comment.
-3. Make sure the Renovate configuration extends `customManagers:githubActionsVersions`.
+3. Make sure the Renovate configuration extends `customManagers:githubActionsVersions`. The rest of the Renovate setup is `ensure-renovate`'s Check, not this one.
 4. If golangci-lint is installed, run it and summarize the findings by linter name. If it is not installed, say so.
 
 Report as:

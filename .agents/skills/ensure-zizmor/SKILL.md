@@ -46,7 +46,7 @@ Compare the current state to the invariant, then apply the minimal action.
 
 - **No workflow file** → copy `references/zizmor.yml` to `.github/workflows/zizmor.yml`, with commits resolved per Canon. Add `actions: read` to the job's permissions when the repo is private or internal, per Detect above.
 - **Workflow differs from the template** → report the differing lines and propose the minimal fix. Preserve any extra permissions or triggers the user added on purpose. Ask before removing them.
-- **A pin has no version comment, or trails the latest release** → propose the update. A bare SHA with no comment blocks Renovate from tracking it, so always add the comment.
+- **A pin has no version comment, or trails the latest release** → propose the update. Renovate, set up by `ensure-renovate`, keeps pins current between applies; a bare SHA with no comment blocks it from tracking the pin, so always add the comment.
 - **Advanced Security is disabled on a private or internal repo** → propose the fixes from the Risk note above.
 - **Visibility or Advanced Security status can't be detected** → ask the user, per Detect above, then treat their answer as the fact for the two rules above.
 

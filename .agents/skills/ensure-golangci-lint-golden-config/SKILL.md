@@ -78,7 +78,9 @@ Add the `lint` and `lint-fix` tasks from `references/Makefile.mk`. They run gola
 
 ## Renovate
 
-`ensure-golangci-lint` already added `customManagers:githubActionsVersions` for the CI job. Add `customManagers:makefileVersions` to the repo's Renovate configuration `extends` list too — it tracks the `# renovate: datasource=... depName=...` comment above `GOLANGCI_LINT_VERSION` in the Makefile. Check that the Makefile and the CI job pin the same version; a mismatch means one of the two goes stale while the other updates.
+Renovate setup itself is `ensure-renovate`; run its Converge when the repo lacks it.
+
+Check that the Makefile and the CI job pin the same version; a mismatch means one of the two goes stale while the other updates.
 
 Resync: the golden config gains a new version with each golangci-lint release. When a newer golden-config version exists at or below the pinned `GOLANGCI_LINT_VERSION`, report it and offer to rebuild `.golangci.yml` on the new base, carrying over each marked customization and dropping the ones the new base makes redundant.
 
