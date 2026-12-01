@@ -7,9 +7,13 @@ metadata:
 
 # golangci-lint golden config
 
-Invariant: the repo holds to `ensure-golangci-lint`, **and** its `.golangci.yml` is based on the [maratori/golangci-lint-config](https://github.com/maratori/golangci-lint-config) golden config, with every change from that base carrying a `# custom: <reason>` comment.
+Invariant: the repo holds to `ensure-golangci-lint`, **and** all of these.
 
-Goal: a lint set chosen by maintainers, not by defaults, so bugs and security problems are caught before merge, and a new contributor can check the configuration against a known public base.
+1. Its `.golangci.yml` is based on the [maratori/golangci-lint-config](https://github.com/maratori/golangci-lint-config) golden config, with every change from that base carrying a `# custom: <reason>` comment.
+2. A Makefile with `lint` and `lint-fix` tasks that run golangci-lint at the same version the CI job pins.
+3. The repo's Renovate configuration extends `customManagers:makefileVersions`, so the Makefile pin and the CI pin update together.
+
+Goal: a lint set chosen by maintainers, not by defaults, so bugs and security problems are caught before merge; a developer running `make lint` gets exactly what CI runs; and a new contributor can check the configuration against a known public base.
 
 Idempotence: apply this skill twice. The second run makes no further changes.
 
@@ -68,6 +72,14 @@ Always set `formatters.settings.goimports.local-prefixes` to the project's modul
 
 Check: fetch a fresh copy of the golden config and diff it against the project's `.golangci.yml`. Every changed line must carry a `custom:` marker. A diff with no marker is a finding.
 
+## Makefile
+
+Add the `lint` and `lint-fix` tasks from `references/Makefile.mk`. They run golangci-lint at the same `GOLANGCI_LINT_VERSION` the CI job pins — `go run` builds it from source on first use, so a developer's machine and CI lint identically with no install step or `bin/` directory. When the Makefile already has `lint` or `lint-fix` tasks for another language, rename the new ones to `lint-go` and `lint-fix-go`, and make the existing `lint` and `lint-fix` tasks depend on them too.
+
+## Renovate
+
+`ensure-golangci-lint` already added `customManagers:githubActionsVersions` for the CI job. Add `customManagers:makefileVersions` to the repo's Renovate configuration `extends` list too — it tracks the `# renovate: datasource=... depName=...` comment above `GOLANGCI_LINT_VERSION` in the Makefile. Check that the Makefile and the CI job pin the same version; a mismatch means one of the two goes stale while the other updates.
+
 Resync: the golden config gains a new version with each golangci-lint release. When a newer golden-config version exists at or below the pinned `GOLANGCI_LINT_VERSION`, report it and offer to rebuild `.golangci.yml` on the new base, carrying over each marked customization and dropping the ones the new base makes redundant.
 
 ## Handling existing findings
@@ -87,6 +99,9 @@ Compare the current state to the invariant above, then apply the smallest fix fo
 - **A `.golangci.yml` exists but is not based on the golden config** → propose replacing it. Carry over settings that look intentional as marked customizations. Ask the user before you replace it.
 - **A `.golangci.yml` is based on the golden config but has unmarked changes** → add markers. When a change's reason is not clear from context, ask the user for it instead of guessing.
 - **A project-specific `custom:` marker the golden config now covers** → drop the marker and its comment, keeping the golden config's own text.
+- **No `lint` or `lint-fix` task in the Makefile** → add them, per Makefile above.
+- **Renovate configuration is missing `customManagers:makefileVersions`** → add it, per Renovate above.
+- **The Makefile and CI pin different versions** → set both to the newer one.
 - **The golden config has a newer version at or below the pinned golangci-lint version** → follow Resync above.
 
 After a change, run `make lint` once to confirm it executes without configuration errors, and report its output per Handling existing findings above.
@@ -96,17 +111,22 @@ After a change, run `make lint` once to confirm it executes without configuratio
 When the user asks to verify instead of fix:
 
 1. Make sure `ensure-golangci-lint` holds. If it does not, report its gaps and stop.
-2. Fetch the golden config at the tag matching the pinned `GOLANGCI_LINT_VERSION` and diff it against `.golangci.yml`. List every unmarked change.
-3. Report a newer golden-config version at or below the pinned golangci-lint version as a finding, per Resync above.
-4. If golangci-lint is installed, run it and summarize the findings by linter name. If it is not installed, say so.
+2. Make sure `lint` and `lint-fix` tasks exist in the Makefile and pin the same `GOLANGCI_LINT_VERSION` as the CI job, and that the Renovate configuration extends `customManagers:makefileVersions`.
+3. Fetch the golden config at the tag matching the pinned `GOLANGCI_LINT_VERSION` and diff it against `.golangci.yml`. List every unmarked change.
+4. Report a newer golden-config version at or below the pinned golangci-lint version as a finding, per Resync above.
+5. If golangci-lint is installed, run it and summarize the findings by linter name. If it is not installed, say so.
 
 Report as:
 
 ```
-🟢 ensure-golangci-lint-golden-config   golden v2.15.0, 3 marked customizations
+🟢 ensure-golangci-lint-golden-config   golden v2.15.0, 3 marked customizations, make + Renovate OK
 🔴 ensure-golangci-lint-golden-config   2 unmarked deviations; golden v2.16.0 available
     - formatters.enable list differs from golden config with no custom: marker
     - golden config has a newer version than the one in use
 ```
 
 Apply fixes only after the user approves them.
+
+## References
+
+- `references/Makefile.mk` — the `lint` and `lint-fix` tasks, with the Renovate-tracking version comment
