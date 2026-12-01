@@ -44,7 +44,7 @@ Idempotence: applying this skill twice produces no further changes.
 4. **Dependabot.** Delete `.github/dependabot.yml`; `gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts` (alerts on); `gh api -X DELETE repos/<owner>/<repo>/automated-security-fixes` (security updates off).
 5. **Validate**: `npx --yes --package renovate -- renovate-config-validator --strict` (finds default locations; when passing a repo config by filename add `--no-global`, or it's validated as global config).
 
-Repository settings (required checks, Dependabot, app installs) need admin rights: propose the exact commands and apply only with approval. `gh` is optional: when it is missing or not logged in, don't skip the step — give the user the `gh` line to run later ([`gh api` manual](https://cli.github.com/manual/gh_api)) or the settings page (Dependabot: Settings → Advanced Security; required checks: Settings → Branches or Rules).
+Repository settings (required checks, Dependabot, app installs) need admin rights: propose the exact commands and apply only with approval. Also flip `delete_branch_on_merge` when it is off (`gh api -X PATCH repos/<owner>/<repo> -f delete_branch_on_merge=true`): Renovate reuses branch names, and leftover merged branches pile up and get stale. `gh` is optional: when it is missing or not logged in, don't skip the step — give the user the `gh` line to run later ([`gh api` manual](https://cli.github.com/manual/gh_api)) or the settings page (Dependabot: Settings → Advanced Security; required checks: Settings → Branches or Rules).
 
 **Gotchas** — non-obvious, each one has broken real setups:
 
