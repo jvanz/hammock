@@ -1,6 +1,8 @@
 ---
 name: ensure-agents
 description: Set up or verify a repository's AGENTS.md (the cross-tool agent instructions file). Use when asked to add, fix, improve, or check AGENTS.md, including when asked for CLAUDE.md or similar agent guidance. Not for writing deep project documentation or READMEs.
+metadata:
+  hammock-level: essential
 ---
 
 # AGENTS.md

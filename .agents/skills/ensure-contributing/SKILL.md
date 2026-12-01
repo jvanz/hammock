@@ -1,6 +1,8 @@
 ---
 name: ensure-contributing
 description: Set up or verify a repository's CONTRIBUTING.md, the guide that tells a new contributor how to test, lint, and submit changes. Use when asked to add, fix, improve, or check contributor documentation or CONTRIBUTING.md.
+metadata:
+  hammock-level: essential
 ---
 
 # CONTRIBUTING.md

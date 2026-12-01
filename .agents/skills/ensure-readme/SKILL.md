@@ -1,6 +1,8 @@
 ---
 name: ensure-readme
 description: Set up or verify a repository's README. Use when asked to add a README, fix or improve one, or check that it meets a minimum bar. Not for writing deep documentation or marketing copy.
+metadata:
+  hammock-level: essential
 ---
 
 # README

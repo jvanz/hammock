@@ -1,6 +1,8 @@
 ---
 name: ensure-github-templates
 description: Set up or verify a repository's GitHub issue and pull request templates. Use when asked to add issue templates, a bug report or feature request form, a pull request template, or to check that they are in place.
+metadata:
+  hammock-level: essential
 ---
 
 # GitHub templates

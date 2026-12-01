@@ -5,37 +5,57 @@ Adapted from Anthropic's skill-creator (MIT):
 https://github.com/anthropics/claude-plugins-official/tree/main/plugins/skill-creator
 """
 
+import argparse
 import re
 import sys
 from pathlib import Path
 
 ALLOWED_KEYS = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
+ALLOWED_METADATA_KEYS = set()
+HAMMOCK_METADATA_KEYS = {"hammock-level"}
+LEVELS = ("essential", "recommended", "advanced")
 
 
 def parse_frontmatter(text):
+    """Return (top-level keys, metadata keys, error). Values are strings."""
     match = re.match(r"^---\n(.*?)\n---\s*(?:\n|$)", text, re.DOTALL)
     if not match:
-        return None, "no valid YAML frontmatter block (--- ... ---)"
+        return None, None, "no valid YAML frontmatter block (--- ... ---)"
     frontmatter = {}
+    metadata = {}
+    section = frontmatter
     for line in match.group(1).splitlines():
-        if not line.strip() or line.startswith((" ", "\t", "#")):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line[0] in " \t":
+            if section is metadata:
+                key, _, value = line.strip().partition(":")
+                metadata[key.strip()] = value.strip().strip("'\"")
             continue
         key, _, value = line.partition(":")
+        key = key.strip()
+        if key == "metadata":
+            section = metadata
+            continue
+        section = frontmatter
         value = value.strip().strip("'\"")
         if value:
-            frontmatter[key.strip()] = value
-    return frontmatter, None
+            frontmatter[key] = value
+    return frontmatter, metadata, None
 
 
-def validate(skill_path):
+def validate(skill_path, hammock=False):
     skill_path = Path(skill_path)
     skill_md = skill_path / "SKILL.md"
     if not skill_md.is_file():
         return False, f"SKILL.md not found in {skill_path}"
 
-    fm, err = parse_frontmatter(skill_md.read_text())
+    text = skill_md.read_text()
+    fm, metadata, err = parse_frontmatter(text)
     if fm is None:
         return False, err
+
+    body = text.split("\n---\n", 1)[-1]
 
     extra = set(fm) - ALLOWED_KEYS
     if extra:
@@ -57,13 +77,30 @@ def validate(skill_path):
     if len(description) > 1024:
         return False, f"description too long ({len(description)} chars, max 1024)"
 
+    extra = set(metadata) - ALLOWED_METADATA_KEYS - (HAMMOCK_METADATA_KEYS if hammock else set())
+    if extra:
+        return False, f"unexpected metadata keys: {', '.join(sorted(extra))}"
+    level = metadata.get("hammock-level")
+    if hammock and level is None:
+        return False, "missing 'metadata.hammock-level' (skills in hammock need a level)"
+    if level is not None and level not in LEVELS:
+        return False, f"hammock-level '{level}' should be one of: {', '.join(LEVELS)}"
+
+    if name.startswith("ensure-"):
+        if not any(line.startswith("Invariant:") for line in body.splitlines()):
+            return False, "missing a line starting 'Invariant:' in the body"
+        if "## Check (read-only)" not in body:
+            return False, "missing a '## Check (read-only)' section"
+
     return True, "skill is valid"
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print(f"Usage: {sys.argv[0]} <skill-directory>")
-        sys.exit(1)
-    ok, message = validate(sys.argv[1])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("skill_directory")
+    parser.add_argument("--hammock", action="store_true",
+                        help="apply hammock project rules (metadata.hammock-level on ensure-* skills)")
+    args = parser.parse_args()
+    ok, message = validate(args.skill_directory, hammock=args.hammock)
     print(message)
     sys.exit(0 if ok else 1)
