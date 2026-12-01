@@ -21,7 +21,19 @@ Hammock is built as **agent skills and tools** rather than a monolithic CI bot:
 
 Skills follow the [Agent Skills](https://agentskills.io) spec: symlink or copy this repo's `.agents/skills/` into your project (or `~/.agents/skills/`), and your harness picks them up. See your harness's skill docs for other locations.
 
-To check Hammock readiness or improve a project, ask your agent **is this project hammock ready?**: it sweeps through all `ensure-*` skills, reports findings per skill, and proposes to apply fixes with your approval.
+To check Hammock readiness or improve a project, ask your agent **is this project hammock ready?**: it sweeps the `ensure-*` skills one level at a time and proposes to apply fixes for the next level with your approval.
+
+## Levels
+
+Skills carry a `hammock-level`, so a project can climb instead of facing everything at once:
+
+| Level | What it asks | Skills |
+|---|---|---|
+| `essential` | Only docs and metadata files change | readme, license, agents |
+| `recommended` | Adds tooling and CI checks, with mechanical fixes | zizmor, golangci-lint, tests |
+| `advanced` | Can require changing project code or ongoing effort | golangci-lint golden config |
+
+A project at a level passes every skill at that level and below.
 
 ## Status
 
