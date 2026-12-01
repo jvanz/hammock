@@ -1,6 +1,8 @@
 ---
 name: ensure-zizmor
 description: Set up or verify a GitHub Actions security scan with zizmor. Use when asked to add zizmor, scan workflows for security issues, or check that a repo runs zizmor in CI.
+metadata:
+  hammock-level: recommended
 ---
 
 # zizmor

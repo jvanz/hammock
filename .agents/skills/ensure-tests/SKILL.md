@@ -1,6 +1,8 @@
 ---
 name: ensure-tests
 description: Set up or verify that a project meets a minimum testing bar — a fast, stable battery per main language or the repo's existing e2e suite, covering the repo and exercising every direct dependency. Use when asked to add or improve tests, set up a test suite, guard against dependency version bumps, or audit a testsuite against that bar.
+metadata:
+  hammock-level: recommended
 ---
 
 # Tests
