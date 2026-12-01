@@ -66,6 +66,8 @@ When the user asks to verify rather than fix:
 3. Run the `ensure-tests` Check (reuse a result from the same session); read required checks with `gh api repos/<owner>/<repo>/branches/<branch>/protection` and `gh api repos/<owner>/<repo>/rules/branches/<branch>`.
 4. Run the validator; find the latest Renovate PR or Dependency Dashboard update with `gh pr list --author <bot> --state all --limit 1` / `gh issue list`.
 
+If the repo has no dependency manifests, workflows, or container images (markdown/docs only), coverage is 🟢 vacuous, soak/automerge/semantic are 🟢 n/a, and converge steps 1–5 are skipped — Renovate has nothing to manage. Vulnerability alerts are still checked and reported.
+
 Items that need `gh` when it's unavailable are 🟡 "not checked", with the command or page to check by hand.
 
 Report one line per invariant item, then findings, eg.:
