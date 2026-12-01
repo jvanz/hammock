@@ -1,6 +1,8 @@
 # Rancher reference
 
-Rancher-related projects (the `rancher` and `rancherlabs` orgs, and others the user confirms) must use the setup documented in [rancher/renovate-config](https://github.com/rancher/renovate-config). It changes often, so never write its files from memory or from this reference: read them from a fresh checkout of the `release` branch, which consumers point to:
+Rancher-related projects (the `rancher` and `rancherlabs` orgs) must use the setup documented in [rancher/renovate-config](https://github.com/rancher/renovate-config). They use the self-hosted option, not Mend.
+
+The setup changes often, so never write its files from memory or from this reference: read them from a fresh checkout of the `release` branch, which consumers point to:
 
 ```sh
 git clone --depth 1 --branch release https://github.com/rancher/renovate-config /tmp/renovate-config
@@ -12,7 +14,7 @@ Read, from the checkout:
 2. `.github/workflows/renovate-deploy.yml` — what the official Deploy Renovate workflow does to a repo. Don't dispatch it; reproduce its effect for this repo yourself, so the changes below land in the same PR.
 3. The templates it installs: `files/renovate.json`, `files/renovate-vault.yml`, plus `files/auto-approve-bot-prs.yml` when base branches require approvals.
 
-Rancher's own guides are the user-facing documentation: [implementation](https://security.rancher.io/guides/renovate/renovate-implementation/) and [operations](https://security.rancher.io/guides/renovate/renovate-operations/) (GitHub login required; sources in `rancher/security-team`, `docs/guides/renovate/`). Take usage guidance from them, and point users there. They lag the checkout (older workflow name, option names), so where they differ, the checkout wins.
+Rancher's own guides are the [user-facing documentation](https://github.com/rancher/security-team/tree/main/docs/guides/renovate) (GitHub login required). Take usage guidance from them, and point users there. They lag the checkout (older workflow name, option names), so where they differ, the checkout wins.
 
 ## Changes on top of the templates
 
