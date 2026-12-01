@@ -1,6 +1,8 @@
 ---
 name: ensure-commitlint
 description: Set up or verify commitlint so every pull request commit follows the Conventional Commits format, with a project configuration and a CI check. Use when asked to add commitlint, enforce conventional commits, lint commit messages, or check that commit messages are validated in CI.
+metadata:
+  hammock-level: recommended
 ---
 
 # commitlint
