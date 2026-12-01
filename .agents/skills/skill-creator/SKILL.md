@@ -1,6 +1,8 @@
 ---
 name: skill-creator
 description: Create new skills or edit existing ones. Use whenever the user wants to create a skill, turn a workflow into a skill, or modify a skill's instructions or description.
+metadata:
+  hammock-level: essential
 ---
 
 # Skill Creator
@@ -15,7 +17,6 @@ The conversation often already contains the workflow ("turn this into a skill").
 2. When should it trigger?
 3. What does good output look like?
 4. What kind is it — does it enforce a fixed end state on the project (invariant, the default), or is it a multi-step process with no fixed end state (workflow)?
-5. What level — essential (docs only), recommended (tooling or CI), or advanced (can change project code)?
 
 ## Anatomy and frontmatter
 
@@ -33,12 +34,7 @@ Place skills in `.agents/skills/<skill-name>/`.
 - **name**: kebab-case identifier, same as the directory name. The name says what the skill enforces, never its level. The name signals the kind decided in Capture intent:
   - **Invariant skills** (the default) get the `ensure-` prefix: `ensure-license`, `ensure-changelog`. The prefix reads as the desired state ("ensure the license is right") and composes predictably.
   - **Workflow skills** get a role name, with no verb: `skill-creator`, `release-manager`. The name describes what the skill *is*, not an action.
-- **metadata.hammock-level**: required for `ensure-*` skills. Adopters climb the levels in order, so the level says how much work the skill asks of a project:
-  - `essential` — touches only docs and metadata files (README, LICENSE, AGENTS.md). Nothing in the build, CI, or code changes.
-  - `recommended` — adds tooling or a CI check whose findings are mechanical to clear.
-  - `advanced` — can require changing project code or ongoing effort, and can fail CI on existing code.
-
-  One skill, one level. When parts of an invariant fall at different levels, split it into two skills — the higher one named after the lower one plus its subject (`ensure-golangci-lint`, `ensure-golangci-lint-golden-config`) — and have the higher skill state that it builds on the lower one instead of repeating it.
+- **metadata**: skip it unless the skill needs project-specific metadata (see References).
 - **description**: the only triggering mechanism. State what it does AND when to use it, including contexts where the user wouldn't name it explicitly. Slightly pushy descriptions counter undertriggering: instead of "Builds dashboards", write "Builds internal dashboards. Use whenever the user mentions dashboards, metrics, or displaying company data."
 - **compatibility**: optional and rarely needed. Only add it when the skill requires specific tools, commands, or dependencies to be present in the environment (e.g. "requires gh and jq").
 - **Body**: instructions only. All "when to use" info goes in the description, not the body.
@@ -48,10 +44,11 @@ Place skills in `.agents/skills/<skill-name>/`.
 ### Writing rules
 
 - Imperative form, explain the *why* instead of stacking MUSTs and NEVERs. Models follow reasoning better than rigid rules.
-- Keep the body well under 500 lines. If it grows past that, move detail into `references/*.md` files and point to them with clear guidance on when to read each one. For large reference files (>300 lines), include a table of contents.
+- Keep the body well under 500 lines. If it grows past that, move detail into `references/*.md` files. Describe every reference in a `## References` section at the end of the body — what it holds and when to read it — and nowhere else; never mention references inline in the body. For large reference files (>300 lines), include a table of contents.
 - Generalize: instructions should work across many prompts, not just the examples that inspired the skill. Watch for overfitted rules and all-caps rigidness — reframe them.
 - Harness-agnostic: don't assume subagents, special tools, browser access, or a specific product. Say "do X yourself or in parallel if the harness allows".
 - Scripts, if any, must be Python with stdlib only.
+- The `## References` section, if any, comes last in the body — after all instructions.
 - When a skill supports multiple domains or frameworks, organize by variant so the model only reads what's relevant:
 
   ```
@@ -83,13 +80,17 @@ Ask 1–3 test prompts a real user would type (share them with the user first). 
 Before finishing, check the skill structurally:
 
 ```sh
-python3 .agents/skills/skill-creator/scripts/validate_skill.py <skill-dir>
+python3 .agents/skills/skill-creator/scripts/validate_skill.py [--hammock] <skill-dir>
 ```
 
-Checks frontmatter format, name conventions, description limits, the `hammock-level` requirement, and that `ensure-*` skills have an `Invariant:` line and a `## Check (read-only)` section.
+Pass `--hammock` only when the current project is hammock. Checks frontmatter format, name conventions, description limits, and that `ensure-*` skills have an `Invariant:` line and a `## Check (read-only)` section.
 
 ## Editing an existing skill
 
 - Preserve the original name and directory.
 - Make targeted edits; don't rewrite wholesale unless asked.
 - After each meaningful change, rerun a test prompt and the validator.
+
+## References
+
+When the current project is hammock, read `references/hammock-project.md` — it adds a metadata requirement for `ensure-*` skills and an extra Capture-intent question (what level). For any other project, skip it: skill-creator stays generic.

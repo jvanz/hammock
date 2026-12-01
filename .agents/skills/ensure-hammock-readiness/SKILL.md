@@ -1,6 +1,8 @@
 ---
-name: hammock-readiness
+name: ensure-hammock-readiness
 description: Check or bring a project up to Hammock's maintenance readiness standard, one level at a time. Use when asked to check "everything", do a maintenance sweep, ensure hammock readiness, or get a project up to standard.
+metadata:
+  hammock-level: essential
 ---
 
 # Hammock readiness
@@ -11,17 +13,15 @@ Skills carry a `metadata.hammock-level` of `essential`, `recommended`, or `advan
 
 Idempotence: applying this skill twice produces no further changes.
 
-## Sweep
+## Check (read-only)
 
-1. Read the `hammock-level` of every `ensure-*` skill in your skill list.
+1. Read the `hammock-level` of every skill in your skill list.
 2. Run each skill at or below the target level in read-only check mode (its Check section), gathering findings. The target level is the next one above the highest level the project fully passes; when the user names a level or asks for "everything", that is the target.
 3. Report, then stop and let the user choose how to proceed.
 
 A skill that does not apply to the project (a Go skill in a non-Go repo) counts as passed.
 
-Not every `ensure-*` skill follows hammock's structure (an invariant plus a read-only Check section). Handle the ones that don't by marking the skill 🟡 with a one-line note that it couldn't be checked — never fail the sweep over a foreign skill's structure.
-
-Skills without a `hammock-level` are listed as unranked and never block a level.
+Not every skill follows hammock's structure (an invariant plus a read-only Check section) — workflow skills have no Check section at all. Handle the ones that don't by marking the skill 🟡 with a one-line note that it couldn't be checked — never fail the sweep over a foreign skill's structure.
 
 ## Report
 

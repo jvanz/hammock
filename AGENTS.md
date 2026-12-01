@@ -11,5 +11,5 @@ No backwards compatibility: do not add wrappers, compatibilty layers, etc. Corre
 # Coding rules
 
  - Use `skill-creator` to author or improve skills
- - Validate changed skills: `python3 .agents/skills/skill-creator/scripts/validate_skill.py .agents/skills/<name>`
+ - Validate changed skills: `python3 .agents/skills/skill-creator/scripts/validate_skill.py --hammock .agents/skills/<name>`
  - assume `sh` as the shell
