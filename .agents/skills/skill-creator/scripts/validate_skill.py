@@ -10,21 +10,36 @@ import sys
 from pathlib import Path
 
 ALLOWED_KEYS = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
+ALLOWED_METADATA_KEYS = {"hammock-level"}
+LEVELS = ("essential", "recommended", "advanced")
 
 
 def parse_frontmatter(text):
+    """Return (top-level keys, metadata keys, error). Values are strings."""
     match = re.match(r"^---\n(.*?)\n---\s*(?:\n|$)", text, re.DOTALL)
     if not match:
-        return None, "no valid YAML frontmatter block (--- ... ---)"
+        return None, None, "no valid YAML frontmatter block (--- ... ---)"
     frontmatter = {}
+    metadata = {}
+    section = frontmatter
     for line in match.group(1).splitlines():
-        if not line.strip() or line.startswith((" ", "\t", "#")):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line[0] in " \t":
+            if section is metadata:
+                key, _, value = line.strip().partition(":")
+                metadata[key.strip()] = value.strip().strip("'\"")
             continue
         key, _, value = line.partition(":")
+        key = key.strip()
+        if key == "metadata":
+            section = metadata
+            continue
+        section = frontmatter
         value = value.strip().strip("'\"")
         if value:
-            frontmatter[key.strip()] = value
-    return frontmatter, None
+            frontmatter[key] = value
+    return frontmatter, metadata, None
 
 
 def validate(skill_path):
@@ -33,9 +48,12 @@ def validate(skill_path):
     if not skill_md.is_file():
         return False, f"SKILL.md not found in {skill_path}"
 
-    fm, err = parse_frontmatter(skill_md.read_text())
+    text = skill_md.read_text()
+    fm, metadata, err = parse_frontmatter(text)
     if fm is None:
         return False, err
+
+    body = text.split("\n---\n", 1)[-1]
 
     extra = set(fm) - ALLOWED_KEYS
     if extra:
@@ -56,6 +74,21 @@ def validate(skill_path):
         return False, "description must not contain angle brackets"
     if len(description) > 1024:
         return False, f"description too long ({len(description)} chars, max 1024)"
+
+    extra = set(metadata) - ALLOWED_METADATA_KEYS
+    if extra:
+        return False, f"unexpected metadata keys: {', '.join(sorted(extra))}"
+    level = metadata.get("hammock-level")
+    if name.startswith("ensure-") and level is None:
+        return False, "missing 'metadata.hammock-level' (readiness skills need a level)"
+    if level is not None and level not in LEVELS:
+        return False, f"hammock-level '{level}' should be one of: {', '.join(LEVELS)}"
+
+    if name.startswith("ensure-"):
+        if not any(line.startswith("Invariant:") for line in body.splitlines()):
+            return False, "missing a line starting 'Invariant:' in the body"
+        if "## Check (read-only)" not in body:
+            return False, "missing a '## Check (read-only)' section"
 
     return True, "skill is valid"
 

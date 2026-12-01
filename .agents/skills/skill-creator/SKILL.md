@@ -15,13 +15,14 @@ The conversation often already contains the workflow ("turn this into a skill").
 2. When should it trigger?
 3. What does good output look like?
 4. What kind is it — does it enforce a fixed end state on the project (invariant, the default), or is it a multi-step process with no fixed end state (workflow)?
+5. What level — essential (docs only), recommended (tooling or CI), or advanced (can change project code)?
 
 ## Anatomy and frontmatter
 
 ```
 skill-name/
 ├── SKILL.md (required)
-│   ├── YAML frontmatter (name, description, optional compatibility)
+│   ├── YAML frontmatter (name, description, metadata, optional compatibility)
 │   └── Markdown instructions
 ├── references/  (optional — docs loaded into context as needed)
 └── scripts/  (optional — Python, stdlib only)
@@ -29,9 +30,15 @@ skill-name/
 
 Place skills in `.agents/skills/<skill-name>/`.
 
-- **name**: kebab-case identifier, same as the directory name. The name signals the kind decided in Capture intent:
+- **name**: kebab-case identifier, same as the directory name. The name says what the skill enforces, never its level. The name signals the kind decided in Capture intent:
   - **Invariant skills** (the default) get the `ensure-` prefix: `ensure-license`, `ensure-changelog`. The prefix reads as the desired state ("ensure the license is right") and composes predictably.
   - **Workflow skills** get a role name, with no verb: `skill-creator`, `release-manager`. The name describes what the skill *is*, not an action.
+- **metadata.hammock-level**: required for `ensure-*` skills. Adopters climb the levels in order, so the level says how much work the skill asks of a project:
+  - `essential` — touches only docs and metadata files (README, LICENSE, AGENTS.md). Nothing in the build, CI, or code changes.
+  - `recommended` — adds tooling or a CI check whose findings are mechanical to clear.
+  - `advanced` — can require changing project code or ongoing effort, and can fail CI on existing code.
+
+  One skill, one level. When parts of an invariant fall at different levels, split it into two skills — the higher one named after the lower one plus its subject (`ensure-golangci-lint`, `ensure-golangci-lint-golden-config`) — and have the higher skill state that it builds on the lower one instead of repeating it.
 - **description**: the only triggering mechanism. State what it does AND when to use it, including contexts where the user wouldn't name it explicitly. Slightly pushy descriptions counter undertriggering: instead of "Builds dashboards", write "Builds internal dashboards. Use whenever the user mentions dashboards, metrics, or displaying company data."
 - **compatibility**: optional and rarely needed. Only add it when the skill requires specific tools, commands, or dependencies to be present in the environment (e.g. "requires gh and jq").
 - **Body**: instructions only. All "when to use" info goes in the description, not the body.
@@ -79,7 +86,7 @@ Before finishing, check the skill structurally:
 python3 .agents/skills/skill-creator/scripts/validate_skill.py <skill-dir>
 ```
 
-Checks frontmatter format, name conventions, and description limits.
+Checks frontmatter format, name conventions, description limits, the `hammock-level` requirement, and that `ensure-*` skills have an `Invariant:` line and a `## Check (read-only)` section.
 
 ## Editing an existing skill
 
