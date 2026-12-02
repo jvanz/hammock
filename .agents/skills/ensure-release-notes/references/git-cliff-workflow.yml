@@ -1,0 +1,51 @@
+name: Release notes
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main  # replace with the repo's default branch
+
+permissions: {}
+
+concurrency:
+  group: release-notes
+  cancel-in-progress: true
+
+jobs:
+  update_release_draft:
+    runs-on: ubuntu-slim
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@<SHA> # <TAG>
+        with:
+          fetch-depth: 0  # git-cliff walks the full history
+      - name: Compute the next version and its notes
+        uses: orhun/git-cliff-action@<SHA> # <TAG>
+        id: git-cliff
+        with:
+          config: cliff.toml
+          version: <CLIFF_VERSION>  # pinned git-cliff release, e.g. v2.14.2
+          args: --bump --strip all
+        env:
+          GITHUB_REPO: ${{ github.repository }}  # enables the GitHub integration
+          OUTPUT: RELEASE_NOTES.md
+      - name: Refresh the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.git-cliff.outputs.version }}  # v-prefixed, e.g. v1.2.3
+        run: |
+          latest="$(git tag --list 'v*' --sort=-v:refname | head -n1 || true)"
+          if [ "$VERSION" = "$latest" ]; then
+            echo "No unreleased commits; draft unchanged"
+            exit 0
+          fi
+          # The draft is machine-owned: stale drafts are replaced so the tag
+          # target always matches the notes.
+          gh release list --json tagName,isDraft --jq \
+            '.[] | select(.isDraft) | .tagName' \
+            | xargs -r -n1 gh release delete --yes
+          gh release create "$VERSION" --draft --target "$GITHUB_SHA" \
+            --title "$VERSION" --notes-file RELEASE_NOTES.md
