@@ -24,13 +24,27 @@ def parse_frontmatter(text):
     frontmatter = {}
     metadata = {}
     section = frontmatter
+
+    def colon_error(key, raw):
+        # A plain scalar cannot contain ': ' — YAML reads it as a nested mapping.
+        if len(raw) > 1 and raw[0] in "'\"" and raw[0] == raw[-1]:
+            return None
+        if ": " in raw:
+            return (f"unquoted value for '{key}' contains ': ', which YAML reads as a nested mapping"
+                    " — quote the value or rephrase it")
+        return None
+
     for line in match.group(1).splitlines():
         if not line.strip() or line.lstrip().startswith("#"):
             continue
         if line[0] in " \t":
             if section is metadata:
                 key, _, value = line.strip().partition(":")
-                metadata[key.strip()] = value.strip().strip("'\"")
+                raw = value.strip()
+                err = colon_error(key.strip(), raw)
+                if err:
+                    return None, None, err
+                metadata[key.strip()] = raw.strip("'\"")
             continue
         key, _, value = line.partition(":")
         key = key.strip()
@@ -38,7 +52,11 @@ def parse_frontmatter(text):
             section = metadata
             continue
         section = frontmatter
-        value = value.strip().strip("'\"")
+        raw = value.strip()
+        err = colon_error(key, raw)
+        if err:
+            return None, None, err
+        value = raw.strip("'\"")
         if value:
             frontmatter[key] = value
     return frontmatter, metadata, None
