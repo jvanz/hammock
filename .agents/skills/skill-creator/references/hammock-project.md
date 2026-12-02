@@ -13,3 +13,10 @@ Required for every skill in hammock — the bundled validator (`scripts/validate
 - `advanced` — can require changing project code or ongoing effort, and can fail CI on existing code.
 
 One skill, one level. When parts of an invariant fall at different levels, split it into two skills — the higher one named after the lower one plus its subject (`ensure-golangci-lint`, `ensure-golangci-lint-golden-config`) — and have the higher skill state that it builds on the lower one instead of repeating it.
+
+## Invariant design principles
+
+Principles for `ensure-*` skills:
+
+- **Avoid special cases.** Prefer a design that works in every context — every org, every merge strategy, every shell. Add a context-specific branch only where no viable general design exists, and report to the user developing the skill why it is unavoidable.
+- **Leave working machinery alone.** When the invariant can be stated at input/output level, check existing setups against that bar, not against the skill's own canon: the references are what the skill offers when nothing exists, not what it demands. Machinery that meets the bar is reported satisfied, never migrated.
