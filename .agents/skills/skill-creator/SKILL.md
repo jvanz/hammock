@@ -37,7 +37,7 @@ Place skills in `.agents/skills/<skill-name>/`.
 - **metadata**: skip it unless the skill needs project-specific metadata (see References).
 - **description**: the only triggering mechanism. State what it does AND when to use it, including contexts where the user wouldn't name it explicitly. Slightly pushy descriptions counter undertriggering: instead of "Builds dashboards", write "Builds internal dashboards. Use whenever the user mentions dashboards, metrics, or displaying company data."
 - **compatibility**: optional and rarely needed. Only add it when the skill requires specific tools, commands, or dependencies to be present in the environment (e.g. "requires gh and jq").
-- **Body**: instructions only. All "when to use" info goes in the description, not the body.
+- **Body**: instructions only. All "when to use" info goes in the description, not the body. The body starts with an H1 heading equal to the skill name, e.g. `# ensure-license` — the title the harness and readers see must match what the skill is called.
 
 ## Writing the body
 
