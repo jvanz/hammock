@@ -3,6 +3,7 @@ package agent
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -33,4 +34,15 @@ func TestReadSummary(t *testing.T) {
 	// A summary that is only whitespace is no summary.
 	require.NoError(t, os.WriteFile(filepath.Join(dir, "summary.md"), []byte("  \n"), 0o644))
 	assert.Empty(t, readSummary(cfg), "a whitespace summary must be empty")
+}
+
+type failWriter struct{}
+
+func (failWriter) Write([]byte) (int, error) { return 0, assert.AnError }
+
+func TestStreamDrainsAfterWriteError(t *testing.T) {
+	t.Parallel()
+	in := strings.NewReader("{\"type\":\"x\"}\n{\"type\":\"y\"}\n")
+	require.ErrorIs(t, stream(in, failWriter{}), assert.AnError)
+	assert.Zero(t, in.Len(), "the pipe must be read to the end, so that pi never blocks")
 }

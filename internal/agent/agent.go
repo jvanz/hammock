@@ -94,8 +94,9 @@ func (c Config) Validate() error {
 }
 
 // Run starts the agent, verifies its change and writes the result files. It
-// returns the status value, and the error only for the breaks of the run
-// itself: a rejected patch or a failing check is a result, not an error.
+// returns the status value. A rejected patch, a failing check and a break of
+// the run are all results, recorded in the status file. The error means that
+// the run could not even start or record its status.
 func Run(ctx context.Context, cfg Config) (string, error) {
 	if err := cfg.Validate(); err != nil {
 		return StatusError, err
@@ -133,7 +134,7 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 		return writeStatus(cfg, StatusError, err)
 	}
 	if err = os.WriteFile(filepath.Join(cfg.OutDir, "candidate.patch"), []byte(patch), 0o600); err != nil {
-		return StatusError, err
+		return writeStatus(cfg, StatusError, err)
 	}
 	if patch == "" {
 		return writeStatus(cfg, StatusNoChange, nil)
@@ -171,7 +172,7 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 func verify(ctx context.Context, cfg Config, patch string) (string, error) {
 	logFile, err := os.Create(filepath.Join(cfg.OutDir, "verify.log"))
 	if err != nil {
-		return StatusError, err
+		return writeStatus(cfg, StatusError, err)
 	}
 	defer logFile.Close()
 
@@ -204,7 +205,7 @@ func verify(ctx context.Context, cfg Config, patch string) (string, error) {
 		return writeStatus(cfg, StatusChecksFail, nil)
 	}
 	if err = os.WriteFile(filepath.Join(cfg.OutDir, "fix.patch"), []byte(patch), 0o600); err != nil {
-		return StatusError, err
+		return writeStatus(cfg, StatusError, err)
 	}
 	return writeStatus(cfg, StatusFixed, nil)
 }
@@ -239,6 +240,7 @@ func runPi(ctx context.Context, cfg Config) error {
 	cmdCtx, cancel := context.WithTimeout(ctx, cfg.AgentLimit)
 	defer cancel()
 	cmd := exec.CommandContext(cmdCtx, "pi", piFlags...)
+	execx.Graceful(cmd)
 
 	errFile, err := os.Create(filepath.Join(cfg.OutDir, "agent.err"))
 	if err != nil {
@@ -260,24 +262,28 @@ func runPi(ctx context.Context, cfg Config) error {
 	if err = cmd.Start(); err != nil {
 		return err
 	}
-	stream(pipe, jsonl)
-	return cmd.Wait()
+	streamErr := stream(pipe, jsonl)
+	return errors.Join(cmd.Wait(), streamErr)
 }
 
 // stream copies the events of pi to the log: every event to the session file,
-// and the short progress line of an event to the log of the step.
-func stream(pipe io.Reader, jsonl io.Writer) {
+// and the short progress line of an event to the log of the step. When it
+// fails, it still reads the rest of the pipe, so that pi never blocks on a
+// full pipe.
+func stream(pipe io.Reader, jsonl io.Writer) error {
 	scanner := bufio.NewScanner(pipe)
 	scanner.Buffer(make([]byte, 0, scanBufferBytes), scanLimitBytes)
-	for scanner.Scan() {
+	var err error
+	for err == nil && scanner.Scan() {
 		line := scanner.Bytes()
-		if _, err := jsonl.Write(append(line, '\n')); err != nil {
-			return
-		}
+		_, err = fmt.Fprintf(jsonl, "%s\n", line)
 		if p, ok := progress.Line(line); ok {
 			fmt.Fprintln(os.Stdout, p)
 		}
 	}
+	err = errors.Join(err, scanner.Err())
+	_, _ = io.Copy(io.Discard, pipe)
+	return err
 }
 
 // textPrint writes text of the agent or of a build to the log, quoted.
