@@ -49,7 +49,15 @@ jobs:
           set -o pipefail
           git-cliff --unreleased --strip all > RELEASE_NOTES.md
           cat RELEASE_NOTES.md
-          echo "VERSION=$(git-cliff --bumped-version)" >> "$GITHUB_ENV"
+          # git-cliff emits the plain version; drafts carry the v-prefixed
+          # tag the Release workflow cuts, so the publisher can reconcile
+          # this draft without a tag-name mismatch.
+          version="$(git-cliff --bumped-version)"
+          case "$version" in
+            v*) ;;
+            *) version="v$version" ;;
+          esac
+          echo "VERSION=$version" >> "$GITHUB_ENV"
       - name: Refresh the draft release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
