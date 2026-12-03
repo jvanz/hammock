@@ -11,7 +11,7 @@ import (
 
 func TestRenderNamesTheBounds(t *testing.T) {
 	t.Parallel()
-	b, err := Render(Data{
+	b, err := render(Data{
 		Writable: []string{"policies"},
 		Protected: []config.Protected{
 			{Glob: "**/Makefile", Reason: "kept by people"},
@@ -28,7 +28,7 @@ func TestRenderNamesTheBounds(t *testing.T) {
 
 func TestRenderWithoutAddendum(t *testing.T) {
 	t.Parallel()
-	b, err := Render(Data{Writable: []string{"a"}, Protected: []config.Protected{}})
+	b, err := render(Data{Writable: []string{"a"}, Protected: []config.Protected{}})
 	require.NoError(t, err)
 	// An empty addendum must not leave an empty section behind.
 	assert.NotContains(t, string(b), "\n\n\n", "an empty addendum must not leave an empty section")

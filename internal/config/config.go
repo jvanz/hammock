@@ -94,7 +94,7 @@ type Sandbox struct {
 	Domains []string `json:"domains"`
 }
 
-// Prompt points to the text of the repository that the hall of the prompt gets.
+// Prompt points to the text of the repository that goes in the prompt.
 type Prompt struct {
 	// Addendum is the path, in the checkout, of the repository part of the
 	// prompt of the agent.
@@ -135,11 +135,11 @@ func Load(path string) (Config, error) {
 		return Config{}, fmt.Errorf("open the configuration: %w", err)
 	}
 	defer f.Close()
-	return Read(f)
+	return read(f)
 }
 
-// Read reads and validates the configuration from r.
-func Read(r io.Reader) (Config, error) {
+// read reads and validates the configuration from r.
+func read(r io.Reader) (Config, error) {
 	var c Config
 	dec := json.NewDecoder(r)
 	dec.DisallowUnknownFields()

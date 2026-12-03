@@ -115,14 +115,14 @@ func ignored(patterns []*regexp.Regexp, jobName string) bool {
 	return false
 }
 
-// LogLine removes the ANSI colors and the leading timestamp of a line of a log
+// logLine removes the ANSI colors and the leading timestamp of a line of a log
 // of a job of GitHub Actions, so that the text is easy to search.
-func LogLine(l string) string {
+func logLine(l string) string {
 	l = ansiEscapeRe.ReplaceAllString(l, "")
 	return logStampRe.ReplaceAllString(l, "")
 }
 
-// JobLog saves the log of one failed job to w, through LogLine. An unavailable
+// JobLog saves the log of one failed job to w, through logLine. An unavailable
 // log writes notAvailable instead of failing.
 func (c Client) JobLog(ctx context.Context, w io.Writer, repo string, jobID int64) error {
 	raw, err := c.api(ctx, "--allow-escape-sequences",
@@ -132,7 +132,7 @@ func (c Client) JobLog(ctx context.Context, w io.Writer, repo string, jobID int6
 		return werr
 	}
 	for line := range strings.SplitSeq(strings.TrimSuffix(string(raw), "\n"), "\n") {
-		if _, err = io.WriteString(w, LogLine(line)+"\n"); err != nil {
+		if _, err = io.WriteString(w, logLine(line)+"\n"); err != nil {
 			return err
 		}
 	}

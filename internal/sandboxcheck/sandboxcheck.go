@@ -41,27 +41,27 @@ type Check struct {
 	// Probe tries the action. It returns nil when the action worked, and the
 	// reason when it did not.
 	Probe func(ctx context.Context) error
-	// Limit is the time that the action gets. Zero means DefaultLimit.
+	// Limit is the time that the action gets. Zero means defaultLimit.
 	Limit time.Duration
 }
 
-// DefaultLimit is the time that a probe gets when its check sets no limit.
-const DefaultLimit = 5 * time.Second
+// defaultLimit is the time that a probe gets when its check sets no limit.
+const defaultLimit = 5 * time.Second
 
-// Result is the outcome of a check.
-type Result struct {
+// result is the outcome of a check.
+type result struct {
 	Check Check
 	// Err is what the probe returned: nil when the action worked.
 	Err error
 }
 
 // OK reports whether the sandbox did what the check wants.
-func (r Result) OK() bool {
+func (r result) OK() bool {
 	return (r.Err == nil) == (r.Check.Want == Allowed)
 }
 
 // String renders the result as one line of the log.
-func (r Result) String() string {
+func (r result) String() string {
 	switch {
 	case r.Check.Want == Blocked && r.OK():
 		return "blocked: " + r.Check.Name
@@ -81,10 +81,10 @@ func Run(ctx context.Context, w io.Writer, checks []Check) error {
 	for _, c := range checks {
 		limit := c.Limit
 		if limit == 0 {
-			limit = DefaultLimit
+			limit = defaultLimit
 		}
 		probeCtx, cancel := context.WithTimeout(ctx, limit)
-		res := Result{Check: c, Err: c.Probe(probeCtx)}
+		res := result{Check: c, Err: c.Probe(probeCtx)}
 		cancel()
 
 		fmt.Fprintln(w, res)
@@ -144,7 +144,7 @@ func Checks(cfg Config) []Check {
 
 		{Name: "git in the checkout", Want: Allowed,
 			Probe: func(ctx context.Context) error {
-				_, err := git.RunContext(ctx, nil, "-C", cfg.Checkout, "status", "--short")
+				_, err := git.Run(ctx, nil, "-C", cfg.Checkout, "status", "--short")
 				return err
 			}},
 	}

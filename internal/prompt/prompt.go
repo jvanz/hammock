@@ -4,6 +4,7 @@ import (
 	"bytes"
 	_ "embed"
 	"os"
+	"path/filepath"
 	"strings"
 	"text/template"
 
@@ -26,8 +27,8 @@ type Data struct {
 	Addendum string
 }
 
-// Render returns the prompt of the agent, ready to write to a file.
-func Render(d Data) ([]byte, error) {
+// render returns the prompt of the agent, ready to write to a file.
+func render(d Data) ([]byte, error) {
 	t := template.Must(template.New("core").Parse(core))
 	var b bytes.Buffer
 	if err := t.Execute(&b, d); err != nil {
@@ -47,21 +48,12 @@ func collapseBlankLines(s string) string {
 
 // Write renders the prompt of the agent to path, with its parent directory.
 func Write(path string, d Data) error {
-	b, err := Render(d)
+	b, err := render(d)
 	if err != nil {
 		return err
 	}
-	if err = os.MkdirAll(parent(path), 0o750); err != nil {
+	if err = os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return err
 	}
 	return os.WriteFile(path, b, 0o600)
-}
-
-func parent(p string) string {
-	for i := len(p) - 1; i >= 0; i-- {
-		if p[i] == '/' {
-			return p[:i]
-		}
-	}
-	return "."
 }

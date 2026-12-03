@@ -30,9 +30,9 @@ import (
 	"github.com/moio/hammock/internal/text"
 )
 
-// Defaults for the limits of a run; the caller applies them.
-// The limits of a run. A step of the workflow holds a time limit of its own,
-// these two keep a stuck build or a distracted agent from eating all of it.
+// Defaults for the limits of a run; the caller applies them. A step of the
+// workflow holds a time limit of its own, and these two keep a stuck build or
+// a distracted agent from eating all of it.
 const (
 	DefaultAgentLimit  = 35 * time.Minute
 	DefaultTargetLimit = 15 * time.Minute
@@ -114,10 +114,10 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 		return writeStatus(cfg, StatusError, err)
 	}
 
-	if _, err = git.Run(env, "add", "-A"); err != nil {
+	if _, err = git.Run(ctx, env, "add", "-A"); err != nil {
 		return writeStatus(cfg, StatusError, err)
 	}
-	patch, err := git.Patch(env, base)
+	patch, err := git.Patch(ctx, env, base)
 	if err != nil {
 		return writeStatus(cfg, StatusError, err)
 	}
@@ -129,14 +129,14 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 	}
 
 	fmt.Fprintf(os.Stdout, "%sthe change of the agent:\n", text.ProcPrefix)
-	stat, err := git.PatchStat(env, base)
+	stat, err := git.PatchStat(ctx, env, base)
 	if err != nil {
 		return writeStatus(cfg, StatusError, err)
 	}
-	textPrint(stat)
+	fmt.Fprint(os.Stdout, text.Quote(stat))
 
 	// The rules of the fix workflow, checked before any verification runs.
-	paths, err := git.PatchPaths(env, base)
+	paths, err := git.PatchPaths(ctx, env, base)
 	if err != nil {
 		return writeStatus(cfg, StatusError, err)
 	}
@@ -273,9 +273,6 @@ func stream(pipe io.Reader, jsonl io.Writer) error {
 	_, _ = io.Copy(io.Discard, pipe)
 	return err
 }
-
-// textPrint writes text of the agent or of a build to the log, quoted.
-func textPrint(s string) { fmt.Fprint(os.Stdout, text.Quote(s)) }
 
 // writeStatus records the outcome of the run and returns the status value to
 // the caller.

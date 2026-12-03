@@ -26,8 +26,8 @@ const (
 	tenthsPerSecond = 10
 )
 
-// Event is an event of pi, as far as the progress lines need it.
-type Event struct {
+// event is an event of pi, as far as the progress lines need it.
+type event struct {
 	Type       string         `json:"type"`
 	ToolName   string         `json:"toolName"`
 	DurationMs int64          `json:"durationMs"`
@@ -46,7 +46,7 @@ type Event struct {
 // that stay silent, and for lines that are not events. A result never starts
 // with "::": the runner reads such a line as a workflow command.
 func Line(raw []byte) (string, bool) {
-	var ev Event
+	var ev event
 	if json.Unmarshal(raw, &ev) != nil {
 		return "", false
 	}
@@ -73,7 +73,7 @@ func Line(raw []byte) (string, bool) {
 		return "[agent] says: " + text.Clip(t, clipMessage), true
 	case "auto_retry_start":
 		return fmt.Sprintf("[agent] retry %d of %d: %s", int(ev.Attempt), int(ev.MaxAttempt),
-			text.Clip(text.CleanControl(Value(ev.Error)), clipError)), true
+			text.Clip(text.CleanControl(value(ev.Error)), clipError)), true
 	default:
 		return "", false
 	}
@@ -81,10 +81,10 @@ func Line(raw []byte) (string, bool) {
 
 // arg is the value that says the most about the action of the tool, or the
 // whole argument object when the tool has none of the known fields.
-func (ev *Event) arg() string {
+func (ev *event) arg() string {
 	for _, key := range []string{"command", "path", "pattern"} {
 		if v, ok := ev.Args[key]; ok {
-			return Value(v)
+			return value(v)
 		}
 	}
 	b, err := json.Marshal(ev.Args)
@@ -121,8 +121,8 @@ func messageText(raw json.RawMessage) string {
 	return string(raw)
 }
 
-// Value renders an untrusted JSON value as text.
-func Value(v any) string {
+// value renders an untrusted JSON value as text.
+func value(v any) string {
 	switch t := v.(type) {
 	case nil:
 		return "null"

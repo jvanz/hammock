@@ -48,13 +48,13 @@ func TestVersion(t *testing.T) {
 
 func TestUnknownFieldIsRefused(t *testing.T) {
 	t.Parallel()
-	_, err := Read(strings.NewReader(`{"version":1,"checkot":{"writable":["policies"]}}`))
+	_, err := read(strings.NewReader(`{"version":1,"checkot":{"writable":["policies"]}}`))
 	require.ErrorContains(t, err, "checkot", "a wrong field name must be refused")
 }
 
 func TestTrailingContentIsRefused(t *testing.T) {
 	t.Parallel()
-	_, err := Read(strings.NewReader(`{"version":1} {}`))
+	_, err := read(strings.NewReader(`{"version":1} {}`))
 	require.Error(t, err, "content after the object must be refused")
 }
 
@@ -94,7 +94,7 @@ func TestProtectedChecks(t *testing.T) {
 	require.Error(t, c.Validate(), "a protection without a reason must be refused")
 	c = testConfig()
 	require.NoError(t, c.Validate())
-	// The same glob twice is fine: the check must not name its own dedup as an error.
+	// The same glob twice is fine.
 	c.Checkout.Protected = append(c.Checkout.Protected, Protected{Glob: "**/Makefile", Reason: "again"})
 	require.NoError(t, c.Validate(), "a repeated glob with its own reason is accepted")
 }

@@ -15,6 +15,6 @@ func TestLogLine(t *testing.T) {
 		{"no timestamp", "no timestamp"},
 	}
 	for _, c := range cases {
-		assert.Equal(t, c.want, LogLine(c.in), "LogLine(%q)", c.in)
+		assert.Equal(t, c.want, logLine(c.in), "logLine(%q)", c.in)
 	}
 }

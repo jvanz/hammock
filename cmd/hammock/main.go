@@ -91,9 +91,6 @@ func loadConf() (config.Config, error) {
 	return config.Load(envOr("HAMMOCK_CONFIG", defaultConfig))
 }
 
-// env returns the value of an environment variable.
-func env(name string) string { return os.Getenv(name) }
-
 // envOr reads the environment, or the default when the name is not set.
 func envOr(name, def string) string {
 	if v := os.Getenv(name); v != "" {
@@ -106,7 +103,7 @@ func envOr(name, def string) string {
 // the default; a value that is not a duration is an error worth showing, so it
 // is reported and the default applies.
 func durationEnv(name string, def time.Duration) time.Duration {
-	v := env(name)
+	v := os.Getenv(name)
 	if v == "" {
 		return def
 	}

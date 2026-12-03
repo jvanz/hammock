@@ -19,14 +19,14 @@ func cmdCollectLogs(ctx context.Context, _ *cli.Command) error {
 		return err
 	}
 	cfg := collect.Config{
-		Repo:     env("GITHUB_REPOSITORY"),
-		RunID:    env("GITHUB_RUN_ID"),
-		OutDir:   env("OUT_DIR"),
+		Repo:     os.Getenv("GITHUB_REPOSITORY"),
+		RunID:    os.Getenv("GITHUB_RUN_ID"),
+		OutDir:   os.Getenv("OUT_DIR"),
 		Conf:     conf,
-		PRNumber: env("PR_NUMBER"),
-		HeadRef:  env("HEAD_REF"),
-		HeadSHA:  env("HEAD_SHA"),
-		BaseRef:  env("BASE_REF"),
+		PRNumber: os.Getenv("PR_NUMBER"),
+		HeadRef:  os.Getenv("HEAD_REF"),
+		HeadSHA:  os.Getenv("HEAD_SHA"),
+		BaseRef:  os.Getenv("BASE_REF"),
 	}
 	jobs, err := collect.Run(ctx, cfg)
 	if err != nil {

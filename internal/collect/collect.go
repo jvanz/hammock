@@ -4,6 +4,7 @@
 package collect
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -131,16 +132,9 @@ func writeFailedJobs(path string, jobs []gh.Job) error {
 func writeContext(cfg Config) error {
 	var b strings.Builder
 	b.WriteString("# Failure context\n\n")
-	fmt.Fprintf(&b, "- Pull request: #%s\n", orUnknown(cfg.PRNumber))
-	fmt.Fprintf(&b, "- Branch: %s (commit %s)\n", orUnknown(cfg.HeadRef), orUnknown(cfg.HeadSHA))
-	fmt.Fprintf(&b, "- Base branch: %s\n", orUnknown(cfg.BaseRef))
+	fmt.Fprintf(&b, "- Pull request: #%s\n", cmp.Or(cfg.PRNumber, "unknown"))
+	fmt.Fprintf(&b, "- Branch: %s (commit %s)\n", cmp.Or(cfg.HeadRef, "unknown"), cmp.Or(cfg.HeadSHA, "unknown"))
+	fmt.Fprintf(&b, "- Base branch: %s\n", cmp.Or(cfg.BaseRef, "unknown"))
 	fmt.Fprintf(&b, "- Workflow run: https://github.com/%s/actions/runs/%s\n", cfg.Repo, cfg.RunID)
 	return os.WriteFile(filepath.Join(cfg.OutDir, "context.md"), []byte(b.String()), 0o600)
-}
-
-func orUnknown(s string) string {
-	if s == "" {
-		return "unknown"
-	}
-	return s
 }

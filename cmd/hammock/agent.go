@@ -26,11 +26,11 @@ func cmdRunAgent(ctx context.Context, _ *cli.Command) error {
 		return err
 	}
 	cfg := agent.Config{
-		LogsDir:     env("HAMMOCK_LOGS"),
-		OutDir:      env("HAMMOCK_OUT"),
-		PromptFile:  env("HAMMOCK_PROMPT"),
-		Model:       envOr("HAMMOCK_MODEL", ""),
-		PIDir:       env("HAMMOCK_PI_DIR"),
+		LogsDir:     os.Getenv("HAMMOCK_LOGS"),
+		OutDir:      os.Getenv("HAMMOCK_OUT"),
+		PromptFile:  os.Getenv("HAMMOCK_PROMPT"),
+		Model:       os.Getenv("HAMMOCK_MODEL"),
+		PIDir:       os.Getenv("HAMMOCK_PI_DIR"),
 		AgentLimit:  durationEnv("HAMMOCK_AGENT_TIMEOUT", agentLimit),
 		TargetLimit: durationEnv("HAMMOCK_TARGET_TIMEOUT", targetLimit),
 		Conf:        conf,

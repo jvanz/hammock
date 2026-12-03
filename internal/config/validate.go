@@ -52,13 +52,9 @@ func (c Checkout) validate() error {
 			return fmt.Errorf("checkout.writable: %w", err)
 		}
 	}
-	globs := map[string]bool{}
 	for _, p := range c.Protected {
-		if !globs[p.Glob] {
-			if err := validGlob(p.Glob); err != nil {
-				return fmt.Errorf("checkout.protected: %w", err)
-			}
-			globs[p.Glob] = true
+		if err := validGlob(p.Glob); err != nil {
+			return fmt.Errorf("checkout.protected: %w", err)
 		}
 		if p.Reason == "" {
 			return fmt.Errorf("checkout.protected %q: reason must not be empty", p.Glob)

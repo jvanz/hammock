@@ -28,13 +28,9 @@ var safeConfig = []string{
 }
 
 // Run runs git with the safe configuration and returns its standard output. env
-// replaces the environment of the process when it is not nil.
-func Run(env []string, args ...string) (string, error) {
-	return RunContext(context.Background(), env, args...)
-}
-
-// RunContext is like Run, and stops git when ctx is done.
-func RunContext(ctx context.Context, env []string, args ...string) (string, error) {
+// replaces the environment of the process when it is not nil. git stops when
+// ctx is done.
+func Run(ctx context.Context, env []string, args ...string) (string, error) {
 	//nolint:gosec // the program is git, and the callers pass the arguments
 	cmd := exec.CommandContext(ctx, "git", append(slices.Clip(safeConfig), args...)...)
 	if env != nil {
@@ -84,25 +80,25 @@ func ScratchEnv(outDir string) ([]string, error) {
 
 // Patch returns the diff of the staged changes against base, in the format of
 // git apply.
-func Patch(env []string, base string) (string, error) {
-	return diff(env, base)
+func Patch(ctx context.Context, env []string, base string) (string, error) {
+	return diff(ctx, env, base)
 }
 
 // PatchStat is the --stat form of Patch.
-func PatchStat(env []string, base string) (string, error) {
-	return diff(env, base, "--stat")
+func PatchStat(ctx context.Context, env []string, base string) (string, error) {
+	return diff(ctx, env, base, "--stat")
 }
 
 // diff runs git diff on the staged changes, with the options that keep it from
 // running program code of the checkout.
-func diff(env []string, base string, opts ...string) (string, error) {
+func diff(ctx context.Context, env []string, base string, opts ...string) (string, error) {
 	args := append([]string{"diff", "--cached", "--no-ext-diff", "--no-textconv", "--no-color"}, opts...)
-	return Run(env, append(args, base)...)
+	return Run(ctx, env, append(args, base)...)
 }
 
 // PatchPaths lists the files that the staged changes touch, separated by NUL.
-func PatchPaths(env []string, base string) ([]string, error) {
-	raw, err := Run(env, "diff", "--cached", "--name-only", "-z", base)
+func PatchPaths(ctx context.Context, env []string, base string) ([]string, error) {
+	raw, err := Run(ctx, env, "diff", "--cached", "--name-only", "-z", base)
 	if err != nil {
 		return nil, err
 	}

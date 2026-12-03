@@ -32,7 +32,7 @@ func TestResult(t *testing.T) {
 		{Check{Name: "b", Want: Allowed}, failed, false, "BROKEN: b: denied"},
 	}
 	for _, c := range cases {
-		r := Result{Check: c.check, Err: c.err}
+		r := result{Check: c.check, Err: c.err}
 		assert.Equal(t, c.ok, r.OK(), "%v", c.check)
 		assert.Equal(t, c.line, r.String(), "%v", c.check)
 	}

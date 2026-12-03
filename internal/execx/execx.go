@@ -14,15 +14,15 @@ import (
 	"time"
 )
 
-// Grace is the time between the termination signal and the kill signal.
-const Grace = 60 * time.Second
+// grace is the time between the termination signal and the kill signal.
+const grace = 60 * time.Second
 
 // Graceful makes cmd stop in two steps when its context ends: SIGTERM to let
-// the process clean up, and SIGKILL after Grace if it survived. Call it before
+// the process clean up, and SIGKILL after grace if it survived. Call it before
 // cmd starts. The default of [exec.CommandContext] is an immediate SIGKILL.
 func Graceful(cmd *exec.Cmd) {
 	cmd.Cancel = func() error { return cmd.Process.Signal(syscall.SIGTERM) }
-	cmd.WaitDelay = Grace
+	cmd.WaitDelay = grace
 }
 
 // Run waits for cmd, and stops it in two steps (see Graceful) when ctx is done

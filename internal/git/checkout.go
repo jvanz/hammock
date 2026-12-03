@@ -17,7 +17,7 @@ type Checkout struct {
 
 // Fetch downloads a branch of origin and returns the commit it points to.
 func (Checkout) Fetch(ctx context.Context, branch string) (string, error) {
-	if _, err := RunContext(ctx, nil, "fetch", "--quiet", "origin", branch); err != nil {
+	if _, err := Run(ctx, nil, "fetch", "--quiet", "origin", branch); err != nil {
 		return "", err
 	}
 	return revParse(ctx, "FETCH_HEAD")
@@ -30,7 +30,7 @@ func (Checkout) Head(ctx context.Context) (string, error) {
 
 // Apply applies a patch file to the working tree and to the index.
 func (Checkout) Apply(ctx context.Context, patchFile string) error {
-	_, err := RunContext(ctx, nil, "apply", "--index", patchFile)
+	_, err := Run(ctx, nil, "apply", "--index", patchFile)
 	return err
 }
 
@@ -44,18 +44,18 @@ func (c Checkout) Commit(ctx context.Context, author config.Author, message stri
 	if c.Signoff {
 		args = append(args, "--signoff")
 	}
-	_, err := RunContext(ctx, nil, args...)
+	_, err := Run(ctx, nil, args...)
 	return err
 }
 
 // ForcePush makes branch on origin point to HEAD. The branches of the tool
 // belong to the tool, and a new attempt replaces the old one.
 func (Checkout) ForcePush(ctx context.Context, branch string) error {
-	_, err := RunContext(ctx, nil, "push", "--quiet", "--force", "origin", "HEAD:refs/heads/"+branch)
+	_, err := Run(ctx, nil, "push", "--quiet", "--force", "origin", "HEAD:refs/heads/"+branch)
 	return err
 }
 
 func revParse(ctx context.Context, rev string) (string, error) {
-	out, err := RunContext(ctx, nil, "rev-parse", rev)
+	out, err := Run(ctx, nil, "rev-parse", rev)
 	return strings.TrimSpace(out), err
 }

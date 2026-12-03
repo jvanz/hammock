@@ -20,17 +20,17 @@ func cmdOpenPR(ctx context.Context, _ *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	number, err := openpr.ParseNumber(env("PR_NUMBER"))
+	number, err := openpr.ParseNumber(os.Getenv("PR_NUMBER"))
 	if err != nil {
 		return err
 	}
 	cfg := openpr.Config{
-		Repo:        env("GITHUB_REPOSITORY"),
+		Repo:        os.Getenv("GITHUB_REPOSITORY"),
 		PRNumber:    number,
-		BaseBranch:  env("BASE_BRANCH"),
-		HeadSHA:     env("HEAD_SHA"),
-		ResultDir:   env("RESULT_DIR"),
-		Model:       envOr("HAMMOCK_MODEL", ""),
+		BaseBranch:  os.Getenv("BASE_BRANCH"),
+		HeadSHA:     os.Getenv("HEAD_SHA"),
+		ResultDir:   os.Getenv("RESULT_DIR"),
+		Model:       os.Getenv("HAMMOCK_MODEL"),
 		Label:       envOr("PR_LABEL", conf.PullRequest.Label),
 		TitlePrefix: conf.PullRequest.TitlePrefix,
 		Signoff:     conf.PullRequest.Signoff,
