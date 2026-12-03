@@ -33,8 +33,8 @@ type event struct {
 	DurationMs int64          `json:"durationMs"`
 	IsError    bool           `json:"isError"`
 	Args       map[string]any `json:"args"`
-	Attempt    float64        `json:"attempt"`
-	MaxAttempt float64        `json:"maxAttempts"`
+	Attempt    int            `json:"attempt"`
+	MaxAttempt int            `json:"maxAttempts"`
 	Error      any            `json:"errorMessage"`
 	Message    struct {
 		Role    string          `json:"role"`
@@ -72,7 +72,7 @@ func Line(raw []byte) (string, bool) {
 		}
 		return "[agent] says: " + text.Clip(t, clipMessage), true
 	case "auto_retry_start":
-		return fmt.Sprintf("[agent] retry %d of %d: %s", int(ev.Attempt), int(ev.MaxAttempt),
+		return fmt.Sprintf("[agent] retry %d of %d: %s", ev.Attempt, ev.MaxAttempt,
 			text.Clip(text.CleanControl(value(ev.Error)), clipError)), true
 	default:
 		return "", false

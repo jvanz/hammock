@@ -15,7 +15,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 	"text/template"
 
@@ -247,15 +246,4 @@ func renderBody(cfg Config, r agentResult) (string, error) {
 		Summary string
 	}{cfg.PRNumber, "`" + cfg.BaseBranch + "`", r.Passed, r.Summary})
 	return b.String(), err
-}
-
-// ParseNumber turns the value of PR_NUMBER into the number of the pull
-// request. The workflow hands the value over, so a wrong one is an error of
-// the run, not a silent zero.
-func ParseNumber(s string) (int, error) {
-	n, err := strconv.Atoi(s)
-	if err != nil {
-		return 0, fmt.Errorf("PR_NUMBER is not a number: %w", err)
-	}
-	return n, nil
 }

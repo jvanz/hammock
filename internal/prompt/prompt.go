@@ -1,3 +1,5 @@
+// Package prompt renders the prompt of the agent from the core text and from the
+// configuration of the run.
 package prompt
 
 import (
@@ -14,6 +16,9 @@ import (
 //go:embed core.md
 var core string
 
+//nolint:gochecknoglobals // parsed once, read-only
+var coreTemplate = template.Must(template.New("core").Parse(core))
+
 // Data is the part of the prompt that comes from the configuration and from
 // the repository.
 type Data struct {
@@ -29,9 +34,8 @@ type Data struct {
 
 // render returns the prompt of the agent, ready to write to a file.
 func render(d Data) ([]byte, error) {
-	t := template.Must(template.New("core").Parse(core))
 	var b bytes.Buffer
-	if err := t.Execute(&b, d); err != nil {
+	if err := coreTemplate.Execute(&b, d); err != nil {
 		return nil, err
 	}
 	return []byte(collapseBlankLines(b.String())), nil

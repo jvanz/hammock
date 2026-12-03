@@ -54,8 +54,10 @@ func TestUnknownFieldIsRefused(t *testing.T) {
 
 func TestTrailingContentIsRefused(t *testing.T) {
 	t.Parallel()
-	_, err := read(strings.NewReader(`{"version":1} {}`))
-	require.Error(t, err, "content after the object must be refused")
+	for _, tail := range []string{"{}", "}", "]", "x"} {
+		_, err := read(strings.NewReader(`{"version":1} ` + tail))
+		require.Error(t, err, "content %q after the object must be refused", tail)
+	}
 }
 
 func TestWritableChecks(t *testing.T) {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strconv"
 
 	"github.com/moio/hammock/internal/gh"
 	"github.com/moio/hammock/internal/git"
@@ -20,9 +21,9 @@ func cmdOpenPR(ctx context.Context, _ *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	number, err := openpr.ParseNumber(os.Getenv("PR_NUMBER"))
+	number, err := strconv.Atoi(os.Getenv("PR_NUMBER"))
 	if err != nil {
-		return err
+		return fmt.Errorf("PR_NUMBER is not a number: %w", err)
 	}
 	cfg := openpr.Config{
 		Repo:        os.Getenv("GITHUB_REPOSITORY"),

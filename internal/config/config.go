@@ -11,6 +11,7 @@ package config
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"maps"
@@ -147,7 +148,7 @@ func read(r io.Reader) (Config, error) {
 		return Config{}, fmt.Errorf("read the configuration: %w", err)
 	}
 	// A decoder with a strict set of fields must also see the end of the document.
-	if dec.More() {
+	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
 		return Config{}, fmt.Errorf("read the configuration: unexpected content after the JSON object")
 	}
 	if err := c.Validate(); err != nil {

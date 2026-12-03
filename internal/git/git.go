@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -32,7 +33,7 @@ var safeConfig = []string{
 // ctx is done.
 func Run(ctx context.Context, env []string, args ...string) (string, error) {
 	//nolint:gosec // the program is git, and the callers pass the arguments
-	cmd := exec.CommandContext(ctx, "git", append(slices.Clip(safeConfig), args...)...)
+	cmd := exec.CommandContext(ctx, "git", slices.Concat(safeConfig, args)...)
 	if env != nil {
 		cmd.Env = env
 	}
@@ -57,7 +58,7 @@ func ScratchEnv(outDir string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	objectsDir := outDir + "/git-objects"
+	objectsDir := filepath.Join(outDir, "git-objects")
 	if err = os.MkdirAll(objectsDir, 0o750); err != nil {
 		return nil, err
 	}
@@ -65,7 +66,7 @@ func ScratchEnv(outDir string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("read the git index of the checkout: %w", err)
 	}
-	indexPath := outDir + "/git-index"
+	indexPath := filepath.Join(outDir, "git-index")
 	//nolint:gosec // outDir is the result directory of the run
 	if err = os.WriteFile(indexPath, index, 0o600); err != nil {
 		return nil, err
@@ -73,7 +74,7 @@ func ScratchEnv(outDir string) ([]string, error) {
 	env := append(os.Environ(),
 		"GIT_INDEX_FILE="+indexPath,
 		"GIT_OBJECT_DIRECTORY="+objectsDir,
-		"GIT_ALTERNATE_OBJECT_DIRECTORIES="+cwd+"/.git/objects",
+		"GIT_ALTERNATE_OBJECT_DIRECTORIES="+filepath.Join(cwd, ".git", "objects"),
 	)
 	return env, nil
 }

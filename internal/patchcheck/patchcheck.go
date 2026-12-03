@@ -11,6 +11,7 @@ package patchcheck
 import (
 	"fmt"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/moio/hammock/internal/config"
@@ -19,13 +20,13 @@ import (
 
 // violation describes one file that the agent must not change.
 type violation struct {
-	paths  string
+	path   string
 	reason string
 }
 
 // Error makes violation satisfy error.
 func (v violation) Error() string {
-	return fmt.Sprintf("%s: %s", text.CleanControl(v.paths), text.CleanControl(v.reason))
+	return fmt.Sprintf("%s: %s", text.CleanControl(v.path), text.CleanControl(v.reason))
 }
 
 // Check inspects the paths that the staged changes touch. It returns one
@@ -33,30 +34,27 @@ func (v violation) Error() string {
 func Check(c config.Checkout, paths []string) []error {
 	var rejections []error
 	for _, p := range paths {
-		rejections = append(rejections, checkOne(c, p)...)
+		if err := checkOne(c, p); err != nil {
+			rejections = append(rejections, err)
+		}
 	}
 	return rejections
 }
 
 // checkOne checks one file of the change against the boundary of the checkout.
-func checkOne(c config.Checkout, p string) []error {
+// It returns nil when the file is inside the rules.
+func checkOne(c config.Checkout, p string) error {
 	p = path.Clean(p)
-	var inWritable bool
-	for _, w := range c.Writable {
-		if p == w || strings.HasPrefix(p, w+"/") {
-			inWritable = true
-			break
-		}
-	}
+	inWritable := slices.ContainsFunc(c.Writable, func(w string) bool {
+		return p == w || strings.HasPrefix(p, w+"/")
+	})
 	if !inWritable {
-		return []error{violation{p, "the fix may only touch " + strings.Join(c.Writable, ", ")}}
+		return violation{p, "the fix may only touch " + strings.Join(c.Writable, ", ")}
 	}
-	var out []error
 	for _, prot := range c.Protected {
 		if config.Match(prot.Glob, p) {
-			out = append(out, violation{p, prot.Reason})
-			break
+			return violation{p, prot.Reason}
 		}
 	}
-	return out
+	return nil
 }

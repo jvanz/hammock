@@ -179,7 +179,7 @@ func verify(ctx context.Context, cfg Config, patch string) (string, error) {
 				check,
 				int(time.Since(started).Seconds()),
 			)
-			fmt.Fprint(os.Stdout, text.Quote(text.TailLines(strings.TrimSuffix(string(out), "\n"), verifyTailLines)))
+			fmt.Fprint(os.Stdout, text.Quote(text.TailLines(string(out), verifyTailLines)))
 			ok = false
 		} else {
 			fmt.Fprintf(logFile, "%smake %s\n", PassPrefix, check)
@@ -303,6 +303,6 @@ func readSummary(cfg Config) string {
 // so that the log of the step stays short.
 func printSummary(summary string) {
 	fmt.Fprintln(os.Stdout, "::group::[hammock] summary of the agent")
-	fmt.Fprint(os.Stdout, text.Quote(strings.Join(text.HeadLines(summary, summaryHeadLines), "\n")+"\n"))
+	fmt.Fprint(os.Stdout, text.Quote(text.HeadLines(summary, summaryHeadLines)+"\n"))
 	fmt.Fprintln(os.Stdout, "::endgroup::")
 }

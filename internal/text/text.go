@@ -59,14 +59,11 @@ func escape(line string) string {
 	b.Grow(len(line))
 	for i := range len(line) {
 		c := line[i]
-		switch {
-		case c == '\t' || (c >= 0x20 && c < 0x7f):
+		// Multi-byte UTF-8 stays: the log of the runner shows it fine.
+		if c == '\t' || (c >= 0x20 && c < 0x7f) || c >= utf8.RuneSelf {
 			b.WriteByte(c)
-		case c < utf8.RuneSelf:
+		} else {
 			b.WriteByte('?')
-		default:
-			// Multi-byte UTF-8: keep it, the log of the runner shows it fine.
-			b.WriteByte(c)
 		}
 	}
 	return b.String()
@@ -79,12 +76,9 @@ func DefuseMentions(s string) string {
 }
 
 // HeadLines returns at most n lines from the start of s.
-func HeadLines(s string, n int) []string {
+func HeadLines(s string, n int) string {
 	lines := strings.Split(strings.TrimSuffix(s, "\n"), "\n")
-	if len(lines) > n {
-		lines = lines[:n]
-	}
-	return lines
+	return strings.Join(lines[:min(n, len(lines))], "\n")
 }
 
 const goDownloadPrefix = "go: downloading "
@@ -94,7 +88,7 @@ const goDownloadPrefix = "go: downloading "
 func TailLines(s string, n int) string {
 	var lines []string
 	for l := range strings.SplitSeq(strings.TrimSuffix(s, "\n"), "\n") {
-		if len(l) > 0 && strings.HasPrefix(l, goDownloadPrefix) {
+		if strings.HasPrefix(l, goDownloadPrefix) {
 			continue
 		}
 		lines = append(lines, l)

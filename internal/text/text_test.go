@@ -50,3 +50,9 @@ func TestFileName(t *testing.T) {
 	assert.Equal(t, "Policy__policies_raw-mutation-policy____linter",
 		FileName("Policy (policies/raw-mutation-policy) / linter"))
 }
+
+func TestHeadLines(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, "1\n2", HeadLines("1\n2\n3\n", 2))
+	assert.Equal(t, "1\n2", HeadLines("1\n2\n", 5))
+}

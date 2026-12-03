@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 
 	"github.com/moio/hammock/internal/config"
 )
@@ -74,7 +75,7 @@ func Render(in Input) ([]byte, error) {
 		"groups": map[string]any{
 			// The groups of the repository first, so that the order of the file
 			// follows the order of the configuration.
-			"include": append(copyOf(in.Conf.Sandbox.Groups), groupsBuiltIn...),
+			"include": slices.Concat(in.Conf.Sandbox.Groups, groupsBuiltIn),
 		},
 		"security": map[string]any{
 			"signal_mode":          "isolated",
@@ -88,14 +89,14 @@ func Render(in Input) ([]byte, error) {
 			"read":  in.Conf.Sandbox.Read,
 		},
 		"environment": map[string]any{
-			"allow_vars": append(copyOf(envBuiltIn), in.Conf.Sandbox.Env...),
+			"allow_vars": slices.Concat(envBuiltIn, in.Conf.Sandbox.Env),
 			"set_vars":   map[string]string{"GIT_CONFIG_NOSYSTEM": "1"},
 		},
 		"network": map[string]any{
 			"block": false,
 			// The values of the validated configuration are already clean; the
 			// built-in hosts go last, and never on top of the values of one run.
-			"allow_domain": append(copyOf(in.Conf.Sandbox.Domains), GitHubDomains...),
+			"allow_domain": slices.Concat(in.Conf.Sandbox.Domains, GitHubDomains),
 			"credentials":  []string{"llm"},
 			"custom_credentials": map[string]any{
 				"llm": map[string]string{ //nolint:gosec // env:// names the variable of the key, not a key
@@ -111,10 +112,6 @@ func Render(in Input) ([]byte, error) {
 	}
 	return json.MarshalIndent(profile, "", "  ")
 }
-
-// copyOf copies a list before appending to it, so that the built-in lists of
-// this package stay what they are, whatever one profile adds to them.
-func copyOf(s []string) []string { return append([]string(nil), s...) }
 
 // Write creates the profile file of path, with its parent directory. The file
 // must not exist yet: a profile from an earlier attempt must not be silently
