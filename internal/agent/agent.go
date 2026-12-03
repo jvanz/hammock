@@ -1,11 +1,12 @@
 // Package agent runs the pi agent on the failing checkout and verifies its
-// change: the change counts only when the failed make targets pass again.
+// change: the change counts only when the test suite and the linters of the
+// checkout pass again.
 //
 // Everything the agent produces goes to the result directory of the run:
 //
-//	fix.patch      the change of the agent, only when the targets pass
+//	fix.patch      the change of the agent, only when the checks pass
 //	summary.md     the text of the agent for the pull request
-//	status         fixed | rejected | no-change | not-verified | targets-fail | error
+//	status         fixed | rejected | no-change | checks-fail | error
 //	candidate.patch, verify.log, agent.jsonl, agent.err, sessions/
 package agent
 
@@ -27,7 +28,6 @@ import (
 	"github.com/moio/hammock/internal/git"
 	"github.com/moio/hammock/internal/patchcheck"
 	"github.com/moio/hammock/internal/progress"
-	"github.com/moio/hammock/internal/targets"
 	"github.com/moio/hammock/internal/text"
 )
 
@@ -41,7 +41,7 @@ const (
 
 // Sizes of the output that the agent run prints or reads.
 const (
-	verifyTailLines  = 30               // lines of a failed verify command in the log
+	verifyTailLines  = 30               // lines of a failed check in the log
 	summaryHeadLines = 60               // lines of the summary of the agent in the log
 	scanBufferBytes  = 64 * 1024        // first size of the buffer for a line of pi
 	scanLimitBytes   = 32 * 1024 * 1024 // the longest line of pi
@@ -49,12 +49,11 @@ const (
 
 // Result statuses, written to the status file of the run.
 const (
-	StatusFixed       = "fixed"        // the targets pass again, fix.patch is the change
-	StatusRejected    = "rejected"     // the change breaks the rules of the fix workflow
-	StatusNoChange    = "no-change"    // the agent changed nothing
-	StatusNotVerified = "not-verified" // no target runs the check that failed
-	StatusTargetsFail = "targets-fail" // the change does not fix the failure
-	StatusError       = "error"        // the run broke before any of the above
+	StatusFixed      = "fixed"       // the checks pass again, fix.patch is the change
+	StatusRejected   = "rejected"    // the change breaks the rules of the fix workflow
+	StatusNoChange   = "no-change"   // the agent changed nothing
+	StatusChecksFail = "checks-fail" // the change does not make the checks pass
+	StatusError      = "error"       // the run broke before any of the above
 )
 
 // Config is everything a run needs. The caller fills it in; the package never
@@ -96,7 +95,7 @@ func (c Config) Validate() error {
 
 // Run starts the agent, verifies its change and writes the result files. It
 // returns the status value, and the error only for the breaks of the run
-// itself: a rejected patch or a failing target is a result, not an error.
+// itself: a rejected patch or a failing check is a result, not an error.
 func Run(ctx context.Context, cfg Config) (string, error) {
 	if err := cfg.Validate(); err != nil {
 		return StatusError, err
@@ -161,81 +160,62 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 		return writeStatus(cfg, StatusRejected, nil)
 	}
 
-	return verifyTargets(ctx, cfg, patch)
+	return verify(ctx, cfg, patch)
 }
 
-// verifyTargets runs the commands that verify the fix for what failed in CI,
-// on the changed tree. The patch is what the agent wrote; the files that the
-// commands write are not part of it.
-func verifyTargets(ctx context.Context, cfg Config, patch string) (string, error) {
-	targetList, err := targets.ReadFile(filepath.Join(cfg.LogsDir, "targets.json"))
-	if err != nil {
-		return writeStatus(cfg, StatusError, err)
-	}
-	verify, err := os.Create(filepath.Join(cfg.OutDir, "verify.log"))
+// verify runs the checks of the checkout on the changed tree. The patch is
+// what the agent wrote; the files that the checks write are not part of it.
+// A hammock-ready repository runs its test suite and its linters with
+// `make test` and `make lint`, and every job of CI runs at least one of the
+// two.
+func verify(ctx context.Context, cfg Config, patch string) (string, error) {
+	logFile, err := os.Create(filepath.Join(cfg.OutDir, "verify.log"))
 	if err != nil {
 		return StatusError, err
 	}
-	defer verify.Close()
+	defer logFile.Close()
 
 	ok := true
-	verified := 0
-	for _, t := range targetList {
-		if err = t.Safe(); err != nil {
-			fmt.Fprintf(verify, "== skip: %s: %v\n", t.String(), err)
-			fmt.Fprintf(os.Stdout, "%sverify: skipped %s: %v\n", text.ProcPrefix, t.String(), err)
-			ok = false
-			continue
-		}
-		verified++
-		fmt.Fprintf(verify, "== %s\n", t.String())
-		fmt.Fprintf(os.Stdout, "%sverify: %s\n", text.ProcPrefix, t.String())
+	for _, check := range []string{"test", "lint"} {
+		fmt.Fprintf(logFile, "== make %s\n", check)
+		fmt.Fprintf(os.Stdout, "%sverify: make %s\n", text.ProcPrefix, check)
 		started := time.Now()
-		out, targetErr := runTarget(ctx, cfg, t)
-		if targetErr != nil {
-			fmt.Fprintf(verify, "== FAIL: %s\n", t.String())
+		out, checkErr := runCheck(ctx, cfg, check)
+		if checkErr != nil {
+			fmt.Fprintf(logFile, "== FAIL: make %s\n", check)
 			fmt.Fprintf(
 				os.Stdout,
-				"%sverify: FAIL %s (%d seconds). The end of its output, without the download lines:\n",
+				"%sverify: FAIL make %s (%d seconds). The end of its output, without the download lines:\n",
 				text.ProcPrefix,
-				t.String(),
+				check,
 				int(time.Since(started).Seconds()),
 			)
 			fmt.Fprint(os.Stdout, text.Quote(text.TailLines(strings.TrimSuffix(string(out), "\n"), verifyTailLines)))
 			ok = false
 		} else {
-			fmt.Fprintf(verify, "== PASS: %s\n", t.String())
-			fmt.Fprintf(os.Stdout, "%sverify: PASS %s (%d seconds)\n",
-				text.ProcPrefix, t.String(), int(time.Since(started).Seconds()))
+			fmt.Fprintf(logFile, "== PASS: make %s\n", check)
+			fmt.Fprintf(os.Stdout, "%sverify: PASS make %s (%d seconds)\n",
+				text.ProcPrefix, check, int(time.Since(started).Seconds()))
 		}
-		fmt.Fprintf(verify, "%s\n", strings.TrimSuffix(string(out), "\n"))
+		fmt.Fprintf(logFile, "%s\n", strings.TrimSuffix(string(out), "\n"))
 	}
 
-	switch {
-	case verified == 0:
-		return writeStatus(cfg, StatusNotVerified, nil)
-	case ok:
-		if err = os.WriteFile(filepath.Join(cfg.OutDir, "fix.patch"), []byte(patch), 0o600); err != nil {
-			return StatusError, err
-		}
-		return writeStatus(cfg, StatusFixed, nil)
-	default:
-		return writeStatus(cfg, StatusTargetsFail, nil)
+	if !ok {
+		return writeStatus(cfg, StatusChecksFail, nil)
 	}
+	if err = os.WriteFile(filepath.Join(cfg.OutDir, "fix.patch"), []byte(patch), 0o600); err != nil {
+		return StatusError, err
+	}
+	return writeStatus(cfg, StatusFixed, nil)
 }
 
-// runTarget runs one command that verifies the fix, from the root of the
-// checkout, and returns its output.
-func runTarget(ctx context.Context, cfg Config, t targets.Target) ([]byte, error) {
+// runCheck runs one of the checks from the root of the checkout and returns
+// its output.
+func runCheck(ctx context.Context, cfg Config, check string) ([]byte, error) {
 	cmdCtx, cancel := context.WithTimeout(ctx, cfg.TargetLimit)
 	defer cancel()
-	//nolint:gosec // the target passed Safe, and it comes from the validated configuration
-	cmd := exec.CommandContext(cmdCtx, t.Argv[0], t.Argv[1:]...)
-	out, err := execx.File(cmdCtx, cmd, cfg.OutDir)
-	if err != nil && cmdCtx.Err() == nil {
-		return out, err
-	}
-	return out, err
+	cmd := exec.CommandContext(cmdCtx, "make", check)
+	return execx.File(cmdCtx, cmd, cfg.OutDir)
 }
 
 // runPi starts pi in the JSON mode and streams its events to the log. The call

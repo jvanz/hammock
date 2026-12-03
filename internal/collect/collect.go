@@ -1,7 +1,6 @@
 // Package collect saves what the agent needs to know about the failure of the
-// current workflow run: the log of every failed job, the commands that verify
-// a fix for what those jobs checked, the changes of the pull request, and the
-// context of the run.
+// current workflow run: the log of every failed job, the changes of the pull
+// request, and the context of the run.
 package collect
 
 import (
@@ -15,7 +14,6 @@ import (
 
 	"github.com/moio/hammock/internal/config"
 	"github.com/moio/hammock/internal/gh"
-	"github.com/moio/hammock/internal/targets"
 	"github.com/moio/hammock/internal/text"
 )
 
@@ -62,73 +60,44 @@ func (c Config) Validate() error {
 }
 
 // Run collects the failure context into cfg.OutDir. It reports how many failed
-// jobs and how many commands to verify it found.
-func Run(ctx context.Context, cfg Config) (int, int, error) {
+// jobs it found.
+func Run(ctx context.Context, cfg Config) (int, error) {
 	if err := cfg.Validate(); err != nil {
-		return 0, 0, err
+		return 0, err
 	}
 	logsDir := filepath.Join(cfg.OutDir, "logs")
 	if err := os.MkdirAll(logsDir, 0o750); err != nil {
-		return 0, 0, err
+		return 0, err
 	}
 
-	rules, err := cfg.Conf.Rules()
-	if err != nil {
-		return 0, 0, err
-	}
 	client := gh.Client{}
 	failed, err := client.FailedJobs(ctx, cfg.Repo, cfg.RunID, ignoreJobs(cfg.Conf))
 	if err != nil {
-		return 0, 0, err
+		return 0, err
 	}
 
-	var collected []targets.Target
 	for _, job := range failed {
 		logFile, createErr := os.Create(filepath.Join(logsDir, text.FileName(job.Name)+".log"))
 		if createErr != nil {
-			return 0, 0, createErr
+			return 0, createErr
 		}
 		err = client.JobLog(ctx, logFile, cfg.Repo, job.ID)
 		_ = logFile.Close()
 		if err != nil {
-			return 0, 0, err
-		}
-		if argv, ok, matchErr := ruleMatch(rules, job.Name); matchErr != nil {
-			fmt.Fprintf(
-				os.Stderr,
-				"hammock: the job %q matched a rule with a value outside the rules, and no command was made for it: %v\n",
-				job.Name,
-				matchErr,
-			)
-		} else if ok {
-			collected = append(collected, targets.Target{Argv: argv})
+			return 0, err
 		}
 	}
 
-	if err = targets.WriteFile(filepath.Join(cfg.OutDir, "targets.json"), collected); err != nil {
-		return 0, 0, err
-	}
 	if err = writeFailedJobs(filepath.Join(cfg.OutDir, "failed-jobs.json"), failed); err != nil {
-		return 0, 0, err
+		return 0, err
 	}
 	if err = collectPRDiff(ctx, cfg); err != nil {
-		return 0, 0, err
+		return 0, err
 	}
 	if err = writeContext(cfg); err != nil {
-		return 0, 0, err
+		return 0, err
 	}
-	return len(failed), len(collected), nil
-}
-
-// ruleMatch returns the first rule that matches a name of a job.
-func ruleMatch(rules []config.Rule, jobName string) ([]string, bool, error) {
-	for _, r := range rules {
-		argv, ok, err := r.Match(jobName)
-		if err != nil || ok {
-			return argv, ok, err
-		}
-	}
-	return nil, false, nil
+	return len(failed), nil
 }
 
 // ignoreJobs names the jobs of hammock itself, as the configuration wrote them,

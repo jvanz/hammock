@@ -11,8 +11,7 @@ import (
 )
 
 // cmdRunAgent runs the pi agent on the failing checkout and verifies its
-// change: the change counts only when the commands that failed in CI pass
-// again.
+// change: the change counts only when `make test` and `make lint` pass again.
 func cmdRunAgent(ctx context.Context, _ *cli.Command) error {
 	conf, err := loadConf()
 	if err != nil {

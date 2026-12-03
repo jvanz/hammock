@@ -3,7 +3,7 @@
 // in HAMMOCK_CONFIG (".github/hammock/ci-fix.json" by default).
 //
 // The file defines the trust boundary of a run: the paths that the agent may
-// write, the check for every failed job and the access of the sandbox. The
+// write and the access of the sandbox. The
 // loader of this package keeps it honest: it refuses fields that it does not
 // know, so that a typo cannot remove a protection without a word, and the
 // tests of the other packages drive what they build from the values here.
@@ -28,13 +28,11 @@ type Config struct {
 	Version int `json:"version"`
 	// Checkout says where the agent may write inside the checkout.
 	Checkout Checkout `json:"checkout"`
-	// Verify maps the failed jobs of CI to the commands that check a fix.
-	Verify []VerifyRule `json:"verify"`
 	// IgnoreJobs names the jobs of the run that hammock must not react to:
 	// the jobs of hammock itself. An absent value gives IgnoreJobsDefault.
 	IgnoreJobs []string `json:"ignoreJobs"`
 	// Sandbox extends the built-in sandbox base with the access that the
-	// target checks and the build tools of the repository need.
+	// build tools of the repository need.
 	Sandbox Sandbox `json:"sandbox"`
 	// Prompt names the repository text that the agent reads.
 	Prompt Prompt `json:"prompt"`
@@ -64,17 +62,6 @@ type Checkout struct {
 type Protected struct {
 	Glob   string `json:"glob"`
 	Reason string `json:"reason"`
-}
-
-// VerifyRule maps a name of a job to the command that checks the fix for what
-// that job runs. The rules are tried in order, and the first match wins.
-type VerifyRule struct {
-	// Job is a regular expression on the name of the job. It may carry named
-	// captures, which Run can place in its arguments.
-	Job string `json:"job"`
-	// Run is the command as an argv vector. Values of the named captures
-	// replace {name} in the arguments. It never runs through a shell.
-	Run []string `json:"run"`
 }
 
 // Sandbox is the access of the sandbox beyond the built-in base. The tool

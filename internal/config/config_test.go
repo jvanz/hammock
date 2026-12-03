@@ -19,7 +19,6 @@ func testConfig() Config {
 				{Glob: "**/Cargo.lock", Reason: "follows Cargo.toml"},
 			},
 		},
-		Verify: []VerifyRule{{Job: "^x \\((?P<dir>[a-z0-9./_-]+)\\)$", Run: []string{"make", "-C", "{dir}", "lint"}}},
 		Sandbox: Sandbox{
 			Groups:  []string{"go_runtime"},
 			Read:    []string{"/opt/hostedtoolcache", "$HOME/.kwctl"},
@@ -93,22 +92,6 @@ func TestProtectedChecks(t *testing.T) {
 	require.NoError(t, c.Validate(), "a repeated glob with its own reason is accepted")
 }
 
-func TestVerifyChecks(t *testing.T) {
-	t.Parallel()
-	c := testConfig()
-	c.Verify = []VerifyRule{{Job: "^x [", Run: []string{"make"}}}
-	require.Error(t, c.Validate(), "a broken regular expression must be refused")
-	c = testConfig()
-	c.Verify = []VerifyRule{{Job: "^x$", Run: []string{}}}
-	require.Error(t, c.Validate(), "a rule without a command must be refused")
-	c = testConfig()
-	c.Verify = []VerifyRule{{Job: "^x$", Run: []string{"make", "-C", "{dir}"}}}
-	require.Error(t, c.Validate(), "a placeholder without a named capture must be refused")
-	c = testConfig()
-	c.Verify = []VerifyRule{{Job: "(?P<dir>.*)$", Run: []string{"make", "-C", "{dir}"}}}
-	require.NoError(t, c.Validate(), "a capture with a loose regular expression is accepted at load")
-}
-
 func TestSandboxChecks(t *testing.T) {
 	t.Parallel()
 	c := testConfig()
@@ -148,47 +131,6 @@ func TestLimitsDefaults(t *testing.T) {
 	assert.Equal(t, 15*time.Minute, d)
 }
 
-func TestTargetFor(t *testing.T) {
-	t.Parallel()
-	c := testConfig()
-	_, err := c.Rules()
-	require.NoError(t, err)
-	argv, ok, err := c.TargetFor("x (policies/y)")
-	require.NoError(t, err)
-	require.True(t, ok)
-	assert.Equal(t, []string{"make", "-C", "policies/y", "lint"}, argv)
-	_, ok, err = c.TargetFor("other job")
-	require.NoError(t, err)
-	assert.False(t, ok, "an unmatched job must report not ok")
-}
-
-func TestTargetForRefusesAnUnsafeCapture(t *testing.T) {
-	t.Parallel()
-	c := testConfig()
-	_, ok, err := c.TargetFor("x (../etc)")
-	assert.True(t, ok)
-	require.Error(t, err, "a capture that escapes the checkout must be refused")
-	c.Verify = []VerifyRule{{Job: "(?P<v>.*)", Run: []string{"t", "{v}"}}}
-	for _, job := range []string{"a; rm", "/etc", "a\tb"} {
-		_, ok, err = c.TargetFor(job)
-		assert.True(t, ok)
-		require.Error(t, err, "the capture value %q must be refused", job)
-	}
-}
-
-func TestFirstRuleWins(t *testing.T) {
-	t.Parallel()
-	c := testConfig()
-	c.Verify = []VerifyRule{
-		{Job: "^a (?P<v>c)$", Run: []string{"one", "{v}"}},
-		{Job: "^a b$", Run: []string{"two"}},
-	}
-	argv, ok, err := c.TargetFor("a c")
-	require.NoError(t, err)
-	require.True(t, ok)
-	assert.Equal(t, []string{"one", "c"}, argv, "the first rule must win")
-}
-
 func TestMatch(t *testing.T) {
 	t.Parallel()
 	cases := []struct {
@@ -208,16 +150,5 @@ func TestMatch(t *testing.T) {
 	}
 	for _, c := range cases {
 		assert.Equal(t, c.want, Match(c.glob, c.path), "Match(%q, %q)", c.glob, c.path)
-	}
-}
-
-func TestValueSafe(t *testing.T) {
-	t.Parallel()
-	cases := map[string]bool{
-		"policies/x": true, "a_b.c": true, "": false, ".": false, "..": false,
-		"../etc": false, "a/../b": false, "/etc": false, "a b": false, "a/..": false,
-	}
-	for s, want := range cases {
-		assert.Equal(t, want, valueSafe(s), "valueSafe(%q)", s)
 	}
 }

@@ -11,16 +11,6 @@
     ]
   },
   "ignoreJobs": ["^Hammock CI fix"],
-  "verify": [
-    { "job": "^Policy \\((?P<dir>policies/[A-Za-z0-9._-]+)\\) / linter$", "run": ["make", "-C", "{dir}", "lint"] },
-    { "job": "^Policy \\((?P<dir>policies/[A-Za-z0-9._-]+)\\) / build$", "run": ["make", "-C", "{dir}", "policy.wasm"] },
-    { "job": "^Policy \\((?P<dir>policies/[A-Za-z0-9._-]+)\\) / unit-test$", "run": ["make", "-C", "{dir}", "test"] },
-    { "job": "^Policy \\((?P<dir>policies/[A-Za-z0-9._-]+)\\) / e2e-test$", "run": ["make", "-C", "{dir}", "e2e-tests"] },
-    { "job": "^Check \\((?P<crate>[A-Za-z0-9._-]+)\\)$", "run": ["make", "-C", "policies/crates/{crate}", "check"] },
-    { "job": "^Unit tests \\((?P<crate>[A-Za-z0-9._-]+)\\)$", "run": ["make", "-C", "policies/crates/{crate}", "test"] },
-    { "job": "^Rustfmt \\((?P<crate>[A-Za-z0-9._-]+)\\)$", "run": ["make", "-C", "policies/crates/{crate}", "fmt"] },
-    { "job": "^Clippy \\((?P<crate>[A-Za-z0-9._-]+)\\)$", "run": ["make", "-C", "policies/crates/{crate}", "lint"] }
-  ],
   "sandbox": {
     "groups": ["go_runtime", "go_runtime_linux", "rust_runtime"],
     "read": ["/usr/include", "/usr/libexec", "/opt/hostedtoolcache", "$HOME/.kwctl", "$HOME/.binaryen", "$HOME/.opa"],

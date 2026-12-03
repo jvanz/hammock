@@ -11,8 +11,8 @@ import (
 )
 
 // cmdCollectLogs saves what the agent needs to know about the failed run: the
-// log of every failed job, the commands that verify a fix, the diff of the pull
-// request and the context of the run.
+// log of every failed job, the diff of the pull request and the context of the
+// run.
 func cmdCollectLogs(ctx context.Context, _ *cli.Command) error {
 	conf, err := loadConf()
 	if err != nil {
@@ -28,10 +28,10 @@ func cmdCollectLogs(ctx context.Context, _ *cli.Command) error {
 		HeadSHA:  env("HEAD_SHA"),
 		BaseRef:  env("BASE_REF"),
 	}
-	jobs, targets, err := collect.Run(ctx, cfg)
+	jobs, err := collect.Run(ctx, cfg)
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(os.Stdout, "failed jobs: %d, commands to verify: %d\n", jobs, targets)
+	fmt.Fprintf(os.Stdout, "failed jobs: %d\n", jobs)
 	return nil
 }

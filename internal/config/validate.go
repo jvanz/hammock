@@ -18,14 +18,6 @@ func (c Config) Validate() error {
 	if err := c.Checkout.validate(); err != nil {
 		return err
 	}
-	if len(c.Verify) == 0 {
-		return fmt.Errorf("verify must hold at least one rule")
-	}
-	for _, r := range c.Verify {
-		if err := r.validate(); err != nil {
-			return fmt.Errorf("verify: %w", err)
-		}
-	}
 	for _, re := range c.IgnoreJobs {
 		if _, err := regexp.Compile(re); err != nil {
 			return fmt.Errorf("ignoreJobs %q: %w", re, err)
@@ -102,19 +94,4 @@ func validRelPath(p string) error {
 		return fmt.Errorf("%q is not a path inside the checkout", p)
 	}
 	return nil
-}
-
-// Anchor accepts the names of directories, files and branches: the characters
-// that need no quoting anywhere on a command line.
-const Anchor = "^[A-Za-z0-9._/-]+$"
-
-var anchorRe = regexp.MustCompile(Anchor)
-
-// valueSafe checks a value that comes out of a log, or of a name of a job,
-// before it replaces a placeholder of a command: it must not escape the
-// checkout with "..", and it must not carry characters that a command line
-// reads as syntax.
-func valueSafe(s string) bool {
-	return anchorRe.MatchString(s) && !strings.HasPrefix(s, "/") &&
-		!strings.Contains(s, "..") && s != "."
 }
