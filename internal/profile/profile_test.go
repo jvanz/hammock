@@ -48,10 +48,15 @@ func TestRefusesTheWrongInput(t *testing.T) {
 	require.Error(t, err, "a profile without a configuration must be refused")
 }
 
-func TestWriteKeepsTheOldFile(t *testing.T) {
+func TestWriteReplacesTheOldFile(t *testing.T) {
 	t.Parallel()
 	path := filepath.Join(t.TempDir(), "profile.json")
-	in := Input{Conf: conf(t), Upstream: "https://upstream", Description: "d"}
+	in := Input{Conf: conf(t), Upstream: "https://upstream", Description: "first"}
 	require.NoError(t, Write(path, in))
-	require.Error(t, Write(path, in), "a second write must be refused: the file belongs to this attempt only")
+	in.Description = "second"
+	require.NoError(t, Write(path, in))
+	b, err := os.ReadFile(path)
+	require.NoError(t, err)
+	assert.Contains(t, string(b), "second", "the second write must replace the file")
+	assert.NotContains(t, string(b), "first")
 }

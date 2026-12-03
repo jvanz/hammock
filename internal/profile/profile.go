@@ -113,9 +113,8 @@ func Render(in Input) ([]byte, error) {
 	return json.MarshalIndent(profile, "", "  ")
 }
 
-// Write creates the profile file of path, with its parent directory. The file
-// must not exist yet: a profile from an earlier attempt must not be silently
-// reused.
+// Write writes the profile file of path, with its parent directory. A file
+// that is already there is replaced.
 func Write(path string, in Input) error {
 	b, err := Render(in)
 	if err != nil {
@@ -123,9 +122,6 @@ func Write(path string, in Input) error {
 	}
 	if err = os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
 		return err
-	}
-	if _, err = os.Stat(path); err == nil {
-		return fmt.Errorf("%s is already there", path)
 	}
 	return os.WriteFile(path, b, 0o600)
 }
