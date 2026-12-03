@@ -80,6 +80,12 @@ func TestWritableChecks(t *testing.T) {
 func TestProtectedChecks(t *testing.T) {
 	t.Parallel()
 	c := testConfig()
+	c.Checkout.Protected = []Protected{{Glob: "v0/*.go", Reason: "kept by people"}}
+	require.NoError(t, c.Validate(), "a glob with the digit 0 must be accepted")
+	c = testConfig()
+	c.Checkout.Protected = []Protected{{Glob: "a\x00b", Reason: "kept by people"}}
+	require.Error(t, c.Validate(), "a glob with a NUL byte must be refused")
+	c = testConfig()
 	c.Checkout.Protected = append(c.Checkout.Protected, Protected{Glob: "a[b"})
 	require.Error(t, c.Validate(), "a glob with broken syntax must be refused")
 	c = testConfig()

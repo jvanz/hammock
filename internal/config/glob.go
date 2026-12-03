@@ -2,73 +2,37 @@ package config
 
 import (
 	"fmt"
-	"path"
 	"strings"
+
+	"github.com/bmatcuk/doublestar/v4"
 )
 
-// validGlob checks the syntax of a glob. `**` matches any number of directory
+// validGlob checks a protected glob. `**` matches any number of directory
 // levels, including none; `*` matches any run of characters within one level.
-// The check runs a match on two harmless segments, so that a pattern of broken
-// syntax, as `[a-`, becomes an error now instead of a match that is never hit.
+// A glob of broken syntax, as `[a-`, is an error now instead of a match that
+// is never hit.
 func validGlob(glob string) error {
+	if strings.ContainsAny(glob, "\\\x00") {
+		return fmt.Errorf("the glob %q must use / as the separator and hold no NUL", glob)
+	}
 	if glob == "" {
 		return fmt.Errorf("the glob must not be empty")
 	}
-	if strings.ContainsAny(glob, "\\\\0") {
-		return fmt.Errorf("the glob %q must use / as the separator", glob)
+	if strings.Contains(glob, "//") {
+		return fmt.Errorf("the glob %q must not have an empty level", glob)
 	}
-	cleaned, err := cleanGlob(glob)
-	if err != nil {
-		return err
+	if !doublestar.ValidatePattern(glob) {
+		return fmt.Errorf("the glob %q has broken syntax", glob)
 	}
-	for seg := range strings.SplitSeq(cleaned, "/") {
-		if seg == "**" {
-			continue
-		}
-		if _, err = path.Match(seg, "x"); err != nil {
-			return fmt.Errorf("the glob %q: %w", glob, err)
-		}
+	if base := glob[strings.LastIndex(glob, "/")+1:]; base == "" || base == "." || base == ".." {
+		return fmt.Errorf("the glob %q must name a file", glob)
 	}
 	return nil
 }
 
-// cleanGlob cleans the levels of a glob: `**/x` and `x` must behave alike at
-// the root, so the leading `**/` of a glob only stays when something follows
-// the names after it. Anything else is not a clean path.
-func cleanGlob(glob string) (string, error) {
-	levels := strings.Split(glob, "/")
-	base := levels[len(levels)-1]
-	if base == "" || base == "." || base == ".." {
-		return "", fmt.Errorf("the glob %q must name a file", glob)
-	}
-	return path.Clean(glob), nil
-}
-
 // Match reports whether the path, relative to the checkout, matches the glob.
+// The rules of the glob are the ones of doublestar.
 func Match(glob, p string) bool {
-	return matchSegs(strings.Split(glob, "/"), strings.Split(p, "/"))
-}
-
-// matchSegs matches the levels of a glob against the levels of a path, one by
-// one. A `**` level consumes any number of path levels, including none, and
-// the rest of the glob must match the rest of the path.
-func matchSegs(globs, parts []string) bool {
-	for len(globs) > 0 {
-		if globs[0] == "**" {
-			for used := 0; used <= len(parts); used++ {
-				if matchSegs(globs[1:], parts[used:]) {
-					return true
-				}
-			}
-			return false
-		}
-		if len(parts) == 0 {
-			return false
-		}
-		if ok, err := path.Match(globs[0], parts[0]); err != nil || !ok {
-			return false
-		}
-		globs, parts = globs[1:], parts[1:]
-	}
-	return len(parts) == 0
+	ok, err := doublestar.Match(glob, p)
+	return err == nil && ok
 }
