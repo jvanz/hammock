@@ -1,7 +1,5 @@
 name: Test
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, edited]
@@ -14,7 +12,6 @@ jobs:
   commitlint:
     name: Commitlint
     runs-on: ubuntu-slim
-    if: github.event_name == 'pull_request'
     permissions:
       contents: read
     env:
@@ -28,10 +25,10 @@ jobs:
       - name: Install commitlint
         run: npm install --no-save @commitlint/cli@$COMMITLINT_VERSION @commitlint/config-conventional@$COMMITLINT_VERSION
       - name: Validate PR commits with commitlint
-        env:
-          FROM: ${{ github.event.pull_request.base.sha }}
-          TO: ${{ github.event.pull_request.head.sha }}
-        run: npx commitlint --from "$FROM" --to "$TO" --verbose
+        # actions/checkout checks out a merge commit of the PR; its first
+        # parent is the base branch tip, so this range covers only the PR's
+        # own commits, no matter when the base branch moved.
+        run: npx commitlint --from HEAD^1 --verbose
       - name: Validate PR title with commitlint
         env:
           TITLE: ${{ github.event.pull_request.title }}
