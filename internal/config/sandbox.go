@@ -71,15 +71,17 @@ func validHostPath(p string) error {
 
 // AgentLimit limits the time of the agent itself, or def when the file sets none.
 func (l Limits) AgentLimit(def time.Duration) (time.Duration, error) {
-	return duration(l.Agent, def)
+	return Duration(l.Agent, def)
 }
 
 // TargetLimit limits the time of one check of a fix, or def when the file sets none.
 func (l Limits) TargetLimit(def time.Duration) (time.Duration, error) {
-	return duration(l.Target, def)
+	return Duration(l.Target, def)
 }
 
-func duration(s string, def time.Duration) (time.Duration, error) {
+// Duration parses a positive Go duration such as "35m", or returns def when s is
+// empty.
+func Duration(s string, def time.Duration) (time.Duration, error) {
 	if s == "" {
 		return def, nil
 	}

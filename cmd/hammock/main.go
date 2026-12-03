@@ -99,18 +99,13 @@ func envOr(name, def string) string {
 	return def
 }
 
-// durationEnv reads a Go duration from the environment. An unset variable gives
-// the default; a value that is not a duration is an error worth showing, so it
-// is reported and the default applies.
-func durationEnv(name string, def time.Duration) time.Duration {
-	v := os.Getenv(name)
-	if v == "" {
-		return def
-	}
-	d, err := time.ParseDuration(v)
+// durationEnv reads a positive Go duration from the environment. An unset
+// variable gives the default; a value that is not a duration is an error, the
+// same as in the configuration file.
+func durationEnv(name string, def time.Duration) (time.Duration, error) {
+	d, err := config.Duration(os.Getenv(name), def)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "hammock: %s=%q is not a duration, using %s\n", name, v, def)
-		return def
+		return 0, fmt.Errorf("%s: %w", name, err)
 	}
-	return d
+	return d, nil
 }
