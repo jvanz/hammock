@@ -58,14 +58,18 @@ const (
 	StatusError      = "error"       // the run broke before any of the above
 )
 
+// seconds is the whole number of seconds since t.
+func seconds(t time.Time) int { return int(time.Since(t).Seconds()) }
+
 // Config is everything a run needs. The caller fills it in; the package never
 // reads the environment.
 type Config struct {
-	LogsDir     string // read-only: the failure context of collect
-	OutDir      string // writable: the results of the run
-	PromptFile  string // the instructions of the agent
-	Model       string // the pi model of the run
-	PIDir       string // the configuration directory of pi
+	LogsDir     string    // read-only: the failure context of collect
+	OutDir      string    // writable: the results of the run
+	PromptFile  string    // the instructions of the agent
+	Model       string    // the pi model of the run
+	PIDir       string    // the configuration directory of pi
+	Log         io.Writer // the log of the step: progress lines and results
 	AgentLimit  time.Duration
 	TargetLimit time.Duration
 	// Conf is the validated configuration of the run: the rules for the
@@ -78,7 +82,7 @@ type Config struct {
 func (c Config) Validate() error {
 	return config.Required("agent", map[string]bool{
 		"LogsDir": c.LogsDir != "", "OutDir": c.OutDir != "", "PromptFile": c.PromptFile != "",
-		"Model": c.Model != "", "PIDir": c.PIDir != "", "Conf": c.Conf.Version == config.Version,
+		"Model": c.Model != "", "PIDir": c.PIDir != "", "Log": c.Log != nil, "Conf": c.Conf.Version == config.Version,
 	})
 }
 
@@ -99,10 +103,10 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 		return writeStatus(cfg, StatusError, err)
 	}
 
-	fmt.Fprintf(os.Stdout, "%sagent: model %s, time limit %s\n", text.ProcPrefix, cfg.Model, cfg.AgentLimit)
+	fmt.Fprintf(cfg.Log, "%sagent: model %s, time limit %s\n", text.ProcPrefix, cfg.Model, cfg.AgentLimit)
 	started := time.Now()
 	agentErr := runPi(ctx, cfg)
-	fmt.Fprintf(os.Stdout, "%sagent finished after %d seconds\n", text.ProcPrefix, int(time.Since(started).Seconds()))
+	fmt.Fprintf(cfg.Log, "%sagent finished after %d seconds\n", text.ProcPrefix, seconds(started))
 	if agentErr != nil {
 		return writeStatus(cfg, StatusError, agentErr)
 	}
@@ -128,12 +132,12 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 		return writeStatus(cfg, StatusNoChange, nil)
 	}
 
-	fmt.Fprintf(os.Stdout, "%sthe change of the agent:\n", text.ProcPrefix)
+	fmt.Fprintf(cfg.Log, "%sthe change of the agent:\n", text.ProcPrefix)
 	stat, err := git.PatchStat(ctx, env, base)
 	if err != nil {
 		return writeStatus(cfg, StatusError, err)
 	}
-	fmt.Fprint(os.Stdout, text.Quote(stat))
+	fmt.Fprint(cfg.Log, text.Quote(stat))
 
 	// The rules of the fix workflow, checked before any verification runs.
 	paths, err := git.PatchPaths(ctx, env, base)
@@ -142,9 +146,9 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 	}
 	rejections := patchcheck.Check(cfg.Conf.Checkout, paths)
 	if len(rejections) > 0 {
-		fmt.Fprintf(os.Stdout, "%sthe agent changed files that it must not change:\n", text.ProcPrefix)
+		fmt.Fprintf(cfg.Log, "%sthe agent changed files that it must not change:\n", text.ProcPrefix)
 		for _, r := range rejections {
-			fmt.Fprintf(os.Stdout, "%s  %v\n", text.ProcPrefix, r)
+			fmt.Fprintf(cfg.Log, "%s  %v\n", text.ProcPrefix, r)
 		}
 		return writeStatus(cfg, StatusRejected, nil)
 	}
@@ -167,24 +171,24 @@ func verify(ctx context.Context, cfg Config, patch string) (string, error) {
 	ok := true
 	for _, check := range []string{"test", "lint"} {
 		fmt.Fprintf(logFile, "== make %s\n", check)
-		fmt.Fprintf(os.Stdout, "%sverify: make %s\n", text.ProcPrefix, check)
+		fmt.Fprintf(cfg.Log, "%sverify: make %s\n", text.ProcPrefix, check)
 		started := time.Now()
 		out, checkErr := runCheck(ctx, cfg, check)
 		if checkErr != nil {
 			fmt.Fprintf(logFile, "== FAIL: make %s\n", check)
 			fmt.Fprintf(
-				os.Stdout,
+				cfg.Log,
 				"%sverify: FAIL make %s (%d seconds). The end of its output, without the download lines:\n",
 				text.ProcPrefix,
 				check,
-				int(time.Since(started).Seconds()),
+				seconds(started),
 			)
-			fmt.Fprint(os.Stdout, text.Quote(text.TailLines(string(out), verifyTailLines)))
+			fmt.Fprint(cfg.Log, text.Quote(text.TailLines(string(out), verifyTailLines)))
 			ok = false
 		} else {
 			fmt.Fprintf(logFile, "%smake %s\n", PassPrefix, check)
-			fmt.Fprintf(os.Stdout, "%sverify: PASS make %s (%d seconds)\n",
-				text.ProcPrefix, check, int(time.Since(started).Seconds()))
+			fmt.Fprintf(cfg.Log, "%sverify: PASS make %s (%d seconds)\n",
+				text.ProcPrefix, check, seconds(started))
 		}
 		fmt.Fprintf(logFile, "%s\n", strings.TrimSuffix(string(out), "\n"))
 	}
@@ -250,7 +254,7 @@ func runPi(ctx context.Context, cfg Config) error {
 	if err = cmd.Start(); err != nil {
 		return err
 	}
-	streamErr := stream(pipe, jsonl)
+	streamErr := stream(pipe, jsonl, cfg.Log)
 	return errors.Join(cmd.Wait(), streamErr)
 }
 
@@ -258,7 +262,7 @@ func runPi(ctx context.Context, cfg Config) error {
 // and the short progress line of an event to the log of the step. When it
 // fails, it still reads the rest of the pipe, so that pi never blocks on a
 // full pipe.
-func stream(pipe io.Reader, jsonl io.Writer) error {
+func stream(pipe io.Reader, jsonl, log io.Writer) error {
 	scanner := bufio.NewScanner(pipe)
 	scanner.Buffer(make([]byte, 0, scanBufferBytes), scanLimitBytes)
 	var err error
@@ -266,7 +270,7 @@ func stream(pipe io.Reader, jsonl io.Writer) error {
 		line := scanner.Bytes()
 		_, err = fmt.Fprintf(jsonl, "%s\n", line)
 		if p, ok := progress.Line(line); ok {
-			fmt.Fprintln(os.Stdout, p)
+			fmt.Fprintln(log, p)
 		}
 	}
 	err = errors.Join(err, scanner.Err())
@@ -281,10 +285,10 @@ func writeStatus(cfg Config, status string, err error) (string, error) {
 		return StatusError, werr
 	}
 	if status == StatusError && err != nil && !errors.Is(err, context.Canceled) {
-		fmt.Fprintf(os.Stdout, "%serror: %v\n", text.ProcPrefix, err)
+		fmt.Fprintf(cfg.Log, "%serror: %v\n", text.ProcPrefix, err)
 	}
 	if summary := readSummary(cfg); summary != "" {
-		printSummary(summary)
+		printSummary(cfg.Log, summary)
 	}
 	return status, nil
 }
@@ -301,8 +305,8 @@ func readSummary(cfg Config) string {
 
 // printSummary shows the first lines of the summary in a group of the runner,
 // so that the log of the step stays short.
-func printSummary(summary string) {
-	fmt.Fprintln(os.Stdout, "::group::[hammock] summary of the agent")
-	fmt.Fprint(os.Stdout, text.Quote(text.HeadLines(summary, summaryHeadLines)+"\n"))
-	fmt.Fprintln(os.Stdout, "::endgroup::")
+func printSummary(w io.Writer, summary string) {
+	fmt.Fprintln(w, "::group::[hammock] summary of the agent")
+	fmt.Fprint(w, text.Quote(text.HeadLines(summary, summaryHeadLines)+"\n"))
+	fmt.Fprintln(w, "::endgroup::")
 }

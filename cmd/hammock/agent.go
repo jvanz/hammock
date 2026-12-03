@@ -39,6 +39,7 @@ func cmdRunAgent(ctx context.Context, _ *cli.Command) error {
 		PromptFile:  os.Getenv("HAMMOCK_PROMPT"),
 		Model:       os.Getenv("HAMMOCK_MODEL"),
 		PIDir:       os.Getenv("HAMMOCK_PI_DIR"),
+		Log:         os.Stdout,
 		AgentLimit:  agentLimit,
 		TargetLimit: targetLimit,
 		Conf:        conf,

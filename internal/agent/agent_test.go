@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,16 +11,20 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/moio/hammock/internal/config"
+	"github.com/moio/hammock/internal/text"
 )
 
 func TestValidate(t *testing.T) {
 	t.Parallel()
 	conf := config.Config{Version: config.Version}
-	full := Config{LogsDir: "/logs", OutDir: "/out", PromptFile: "/p.md", Model: "m", PIDir: "/pi", Conf: conf}
+	full := Config{
+		LogsDir: "/logs", OutDir: "/out", PromptFile: "/p.md", Model: "m", PIDir: "/pi",
+		Log: io.Discard, Conf: conf,
+	}
 	require.NoError(t, full.Validate(), "a complete config must be valid")
 	err := Config{}.Validate()
 	require.Error(t, err, "an empty config must be invalid")
-	for _, field := range []string{"LogsDir", "OutDir", "PromptFile", "Model", "PIDir", "Conf"} {
+	for _, field := range []string{"LogsDir", "OutDir", "PromptFile", "Model", "PIDir", "Log", "Conf"} {
 		require.ErrorContains(t, err, field, "the error must name %s", field)
 	}
 }
@@ -43,6 +48,29 @@ func (failWriter) Write([]byte) (int, error) { return 0, assert.AnError }
 func TestStreamDrainsAfterWriteError(t *testing.T) {
 	t.Parallel()
 	in := strings.NewReader("{\"type\":\"x\"}\n{\"type\":\"y\"}\n")
-	require.ErrorIs(t, stream(in, failWriter{}), assert.AnError)
+	require.ErrorIs(t, stream(in, failWriter{}, io.Discard), assert.AnError)
 	assert.Zero(t, in.Len(), "the pipe must be read to the end, so that pi never blocks")
+}
+
+func TestStreamLogsProgress(t *testing.T) {
+	t.Parallel()
+	const event = `{"type":"tool_execution_start","toolName":"bash","args":{"command":"ls"}}`
+	var jsonl, log strings.Builder
+	require.NoError(t, stream(strings.NewReader(event+"\nnot json\n"), &jsonl, &log))
+	assert.Equal(t, 2, strings.Count(jsonl.String(), "\n"), "every line goes to the session file")
+	assert.Contains(t, jsonl.String(), "not json")
+	assert.Equal(t, "[agent] bash: ls\n", log.String(), "only the events go to the log")
+}
+
+func TestWriteStatusLogsTheError(t *testing.T) {
+	t.Parallel()
+	var log strings.Builder
+	cfg := Config{OutDir: t.TempDir(), Log: &log}
+	status, err := writeStatus(cfg, StatusError, assert.AnError)
+	require.NoError(t, err)
+	assert.Equal(t, StatusError, status)
+	assert.Contains(t, log.String(), text.ProcPrefix+"error: "+assert.AnError.Error())
+	b, err := os.ReadFile(filepath.Join(cfg.OutDir, "status"))
+	require.NoError(t, err)
+	assert.Equal(t, StatusError, string(b))
 }
