@@ -1,0 +1,66 @@
+name: Publish release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish
+        required: true
+        type: string
+
+permissions: {}
+
+# custom: serialize delivery per tag, as the handoff requires.
+concurrency:
+  group: publish-${{ github.event.inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish tagged release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the release from the tag
+    env:
+      TAG: ${{ github.event.inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ github.event.inputs.tag }} # the exact tag; all following checks bind to its commit
+          persist-credentials: false
+
+      - name: Verify the tag qualifies for delivery
+        run: |
+          set -euo pipefail
+          # Policy gate: matching the version scheme and tag format in
+          # AGENTS.md, and the tag_pattern cliff.toml accepts.
+          printf '%s\n' "$TAG" | grep -qE '^v[0-9]+(\.[0-9]+){2}$' \
+            || { echo "$TAG is not a release tag"; exit 1; }
+          # The annotated tag message holds the computed notes; a tag
+          # without it was not cut by the gated check-and-tag path.
+          git tag -l --format='%(contents)' "$TAG" | grep -q . \
+            || { echo "$TAG has no annotation; not cut by the gated path"; exit 1; }
+
+      - name: Publish or resume the GitHub release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Delivery starts from the tag, never from branch HEAD. A
+          # machine-owned draft for this version is reconciled here: it
+          # becomes the published release, so previews never drift.
+          if state=$(gh release view "$TAG" --json isDraft --jq '.isDraft'); then
+            if [ "$state" = true ]; then
+              gh release edit "$TAG" --draft=false
+              echo "Reconciled and published the draft for $TAG"
+            else
+              echo "Existing published release for $TAG; verified, nothing to do"
+            fi
+            exit 0
+          fi
+          # A GITHUB_TOKEN release does not fire downstream release:
+          # workflows; the hammock-star consumers receive explicit
+          # handoff (none exist today, so the release record suffices).
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-from-tag \
+            || { echo "Failed to publish $TAG; retry: gh workflow run publish.yml -f tag=$TAG"; exit 1; }
+          echo "Published $TAG"

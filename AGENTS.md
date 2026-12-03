@@ -17,3 +17,27 @@ No backwards compatibility: do not add wrappers, compatibilty layers, etc. Corre
 # Commits
 
 Write commit messages and pull request titles in the Conventional Commits format, for example `feat: add X` or `fix(scope): correct Y`. CI checks them with commitlint.
+
+# Tests
+
+Run the battery once per change:
+
+```sh
+for dir in .agents/skills/*/; do
+  python3 .agents/skills/skill-creator/scripts/validate_skill.py --hammock "$dir" || exit 1
+done
+```
+
+Hermetic, stdlib only, takes seconds. After dependency changes re-run the battery (none today: the validator has no dependencies). CI runs the battery on every pull request and push to `main`.
+
+# Releases
+
+Release owner: the maintainers. Scheme: SemVer with v-prefixed tags; the first release is `v0.1.0` (no stable baseline). Cadence: monthly, off the hour (`17 4 1 * *` UTC), plus manual dispatch of the `Release` workflow for urgent cuts.
+
+Gates: the run tags the candidate SHA only when git-cliff finds eligible commits and the `Validate skills` battery is green on exactly that SHA (Workflow `Publish release` then publishes from the tag; its notes are stored on the annotated tag).
+
+Retry a failed delivery for one tag:
+
+```sh
+gh workflow run publish.yml -f tag=<tag>
+```

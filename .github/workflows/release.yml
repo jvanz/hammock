@@ -1,0 +1,107 @@
+name: Release
+
+# custom: monthly cadence, off the hour as offered by ensure-autoreleases.
+on:
+  schedule:
+    - cron: "17 4 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# custom: queue overlapping runs behind each other instead of cancelling,
+# so a slow month still tags exactly one candidate.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check_and_tag:
+    name: Check and tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the release tag
+      actions: write # dispatch the publisher
+    env:
+      # renovate: datasource=github-releases depName=orhun/git-cliff
+      CLIFF_VERSION: v2.14.2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # the repo's default branch; release from a trusted checkout
+          fetch-depth: 0 # full history and tags
+          persist-credentials: false
+      # Same first-party installer as release-notes.yml: no third-party
+      # uses:, sha512-verified against the release itself.
+      - name: Install git-cliff
+        run: |
+          set -euo pipefail
+          ver="${CLIFF_VERSION#v}"
+          name="git-cliff-${ver}-x86_64-unknown-linux-gnu.tar.gz"
+          base="https://github.com/orhun/git-cliff/releases/download/${CLIFF_VERSION}"
+          curl -sLo "$name" "$base/$name"
+          curl -sLo "$name.sha512" "$base/$name.sha512"
+          sha512sum --check --strict "$name.sha512"
+          tar xzf "$name"
+          sudo mv "git-cliff-${ver}/git-cliff" /usr/local/bin/
+          git-cliff --version
+
+      - name: Require eligible commits since the stable baseline
+        id: eligible
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # resolves PR titles
+          GITHUB_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Resumes from the tag boundary the cliff.toml tag_pattern makes
+          # visible (v-prefixed and unprefixed); none today, so every
+          # commit is eligible on the first run.
+          git-cliff --unreleased --strip all > RELEASE_NOTES.md
+          if [ ! -s RELEASE_NOTES.md ]; then
+            echo "Nothing to release" # ineligible, not failed
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Require every needed test on the candidate SHA
+        id: tested
+        if: steps.eligible.outputs.skip == 'false'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # The trusted suite runs from the default branch on push; count
+          # only a run whose head_sha is the candidate and whose battery
+          # jobs finished green. Overall green is not enough; skipped,
+          # cancelled or missing tests never authorize a tag.
+          found=0
+          for run_id in $(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/test.yml/runs?branch=main&head_sha=${GITHUB_SHA}&status=success" --paginate --jq '.workflow_runs[].id'); do
+            for job in $(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs" --jq '.jobs[] | select(.name | startswith("Validate")) | select(.conclusion == "success") | .id'); do
+              echo "battery green on candidate: job $job"
+              found=1
+            done
+          done
+          if [ "$found" != 1 ]; then
+            echo "No successful validate-skills run on ${GITHUB_SHA}; not tagging"
+            exit 1
+          fi
+
+      - name: Tag the tested candidate
+        if: steps.eligible.outputs.skip == 'false'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          version=$(git-cliff --bumped-version)
+          version=${version#v}
+          if gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${version}" > /dev/null 2>&1; then
+            echo "Tag v${version} already exists; not retagging"
+            exit 1
+          fi
+          # The annotated tag carries the notes durably, bound to the
+          # tested revision, so delivery can resume from the tag alone.
+          git config user.name "hammock-release[bot]"
+          git config user.email "${GITHUB_REPOSITORY/%\/*}-release@users.noreply.github.com"
+          git tag --cleanup=verbatim -F RELEASE_NOTES.md -- "v${version}" "${GITHUB_SHA}"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/v${version}"
+          gh workflow run publish.yml --ref main -f "tag=v${version}"
+          echo "Tagged v${version} at ${GITHUB_SHA}; dispatched publish.yml"

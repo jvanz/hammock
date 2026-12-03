@@ -30,7 +30,7 @@ Skills carry a `hammock-level`, so a project can climb instead of facing everyth
 | Level | What it asks | Skills |
 |---|---|---|
 | `essential` | Only docs and metadata files change | readme, license, agents, contributing, github-templates |
-| `recommended` | Adds tooling and CI checks, with mechanical fixes | zizmor, commitlint, golangci-lint, tests |
+| `recommended` | Adds tooling and CI checks, with mechanical fixes | zizmor, commitlint, golangci-lint, tests, renovate, release-notes, autoreleases |
 | `advanced` | Can require changing project code or ongoing effort | golangci-lint golden config |
 
 A project at a level passes every skill at that level and below.
