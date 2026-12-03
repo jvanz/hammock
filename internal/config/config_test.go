@@ -65,6 +65,7 @@ func TestWritableChecks(t *testing.T) {
 		"policies/":   "trailing slash",
 		"/policies":   "absolute",
 		"..":          "parent",
+		"../etc":      "outside the checkout",
 		"policies/..": "sneaks out",
 		".":           "the whole checkout",
 		".github":     "the files of the tool",

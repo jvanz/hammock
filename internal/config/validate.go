@@ -90,7 +90,7 @@ func validRelPath(p string) error {
 	if path.IsAbs(p) {
 		return fmt.Errorf("%q must be a path in the checkout, not an absolute one", p)
 	}
-	if p == "." || path.Base(p) == ".." || strings.ContainsRune(p, 0) {
+	if p == "." || p == ".." || strings.HasPrefix(p, "../") || strings.ContainsRune(p, 0) {
 		return fmt.Errorf("%q is not a path inside the checkout", p)
 	}
 	return nil
