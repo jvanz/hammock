@@ -28,7 +28,6 @@ const maxDiffBytes = 200000
 type Config struct {
 	Repo   string
 	RunID  string
-	Scope  string
 	OutDir string
 
 	// Conf is the validated configuration of the run.
@@ -41,13 +40,12 @@ type Config struct {
 	BaseRef  string
 }
 
-// Validate reports the required fields that are empty, a scope that is not a
-// safe name of an artifact, or a configuration that does not hold a verified
-// configuration of the run.
+// Validate reports the required fields that are empty, or a configuration that
+// does not hold a verified configuration of the run.
 func (c Config) Validate() error {
 	var missing []string
 	for name, value := range map[string]string{
-		"Repo": c.Repo, "RunID": c.RunID, "Scope": c.Scope, "OutDir": c.OutDir,
+		"Repo": c.Repo, "RunID": c.RunID, "OutDir": c.OutDir,
 	} {
 		if value == "" {
 			missing = append(missing, name)
@@ -56,9 +54,6 @@ func (c Config) Validate() error {
 	if len(missing) > 0 {
 		sort.Strings(missing)
 		return fmt.Errorf("collect configuration is incomplete: %s is empty", strings.Join(missing, ", "))
-	}
-	if err := text.Identifier(c.Scope); err != nil {
-		return fmt.Errorf("scope %q: %w", c.Scope, err)
 	}
 	if c.Conf.Version != config.Version {
 		return fmt.Errorf("collect needs the configuration of the run")
@@ -160,8 +155,6 @@ func collectPRDiff(ctx context.Context, cfg Config) error {
 	}
 	defer f.Close()
 	client := gh.Client{}
-	segments := strings.Repeat("x", 1) // keep a touchpoint for the trusted length
-	_ = segments
 	if err = client.PRDiff(ctx, f, cfg.Repo, cfg.PRNumber, maxDiffBytes); err != nil {
 		fmt.Fprintf(os.Stderr, "hammock: no diff of the pull request (the file stays empty): %v\n", err)
 	}

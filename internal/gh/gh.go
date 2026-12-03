@@ -154,12 +154,10 @@ func (c Client) PRDiff(ctx context.Context, w io.Writer, repo, pr string, limit 
 	if err = cmd.Start(); err != nil {
 		return err
 	}
-	_, copyErr := io.CopyN(w, pipe, limit)
+	_, _ = io.CopyN(w, pipe, limit)  // io.EOF just means the diff is under the limit
 	_, _ = io.Copy(io.Discard, pipe) // let gh finish writing, so that Wait is not early
-	if cmdErr := cmd.Wait(); cmdErr != nil && copyErr != nil {
-		return fmt.Errorf("gh pr diff %s: %w", pr, cmdErr)
-	} else if cmdErr != nil {
-		return fmt.Errorf("gh pr diff %s: %w", pr, cmdErr)
+	if err = cmd.Wait(); err != nil {
+		return fmt.Errorf("gh pr diff %s: %w", pr, err)
 	}
 	return nil
 }

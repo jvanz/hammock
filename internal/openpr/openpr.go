@@ -36,7 +36,6 @@ type Config struct {
 	PRNumber    int        // the failing pull request
 	BaseBranch  string     // its branch; the new pull request targets it
 	HeadSHA     string     // the commit of BaseBranch that CI ran on
-	Scope       string     // a free-form name, part of the branch that holds the fix
 	ResultDir   string     // fix.patch, summary.md and verify.log of the agent job
 	Model       string     // the model of the agent, for the commit message
 	Label       string     // label of the new pull request
@@ -67,19 +66,16 @@ func (c Config) Validate() error {
 	if !branchRe.MatchString(c.BaseBranch) {
 		errs = append(errs, fmt.Errorf("branch name %q is not valid", c.BaseBranch))
 	}
-	if err := text.Identifier(c.Scope); err != nil {
-		errs = append(errs, fmt.Errorf("scope %q: %w", c.Scope, err))
-	}
 	if c.Author.Name == "" || c.Author.Email == "" {
 		errs = append(errs, fmt.Errorf("the author must have a name and an email"))
 	}
 	return errors.Join(errs...)
 }
 
-// FixBranch is the branch that holds the fix for a branch in a scope. A new
+// FixBranch is the branch that holds the fix for a branch. A new
 // attempt for the same branch replaces the previous one.
 func (c Config) FixBranch() string {
-	return "hammock/ci-fix/" + c.Scope + "/" + c.BaseBranch
+	return "hammock/ci-fix/" + c.BaseBranch
 }
 
 // Repository is the part of git that publishing needs.

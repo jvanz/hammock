@@ -21,7 +21,6 @@ func cmdCollectLogs(ctx context.Context, _ *cli.Command) error {
 	cfg := collect.Config{
 		Repo:     env("GITHUB_REPOSITORY"),
 		RunID:    env("GITHUB_RUN_ID"),
-		Scope:    env("HAMMOCK_SCOPE"),
 		OutDir:   env("OUT_DIR"),
 		Conf:     conf,
 		PRNumber: env("PR_NUMBER"),

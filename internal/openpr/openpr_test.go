@@ -72,7 +72,7 @@ func config(t *testing.T) Config {
 	)
 	return Config{
 		Repo: "o/r", PRNumber: 7, BaseBranch: "renovate/go", HeadSHA: "abc",
-		Scope: "policies", ResultDir: dir, Model: "m1", Label: "kind/automation",
+		ResultDir: dir, Model: "m1", Label: "kind/automation",
 		TitlePrefix: "chore(deps):", Signoff: true, Author: git.Author{Name: "Test bot", Email: "t@example.org"},
 	}
 }
@@ -85,14 +85,14 @@ func TestRunCreates(t *testing.T) {
 	assert.Equal(t, Created, res.Outcome)
 	assert.Equal(t, "https://github.com/o/r/pull/9", res.Ref)
 	assert.Equal(t, []string{
-		"fetch renovate/go", "apply fix.patch", "commit", "push hammock/ci-fix/policies/renovate/go",
+		"fetch renovate/go", "apply fix.patch", "commit", "push hammock/ci-fix/renovate/go",
 	}, repo.calls)
 	assert.Contains(t, repo.message, "Assisted-by: m1")
 	assert.Equal(t, "t@example.org", repo.author.Email)
 	pr := forge.created
 	require.NotNil(t, pr)
 	assert.Equal(t, "renovate/go", pr.Base)
-	assert.Equal(t, "hammock/ci-fix/policies/renovate/go", pr.Head)
+	assert.Equal(t, "hammock/ci-fix/renovate/go", pr.Head)
 	assert.Equal(t, "kind/automation", pr.Label)
 	for _, want := range []string{"- `policies/x lint`", "- `policies/x test`", "cc @\u200bsomeone", "#7"} {
 		assert.Contains(t, pr.Body, want)
@@ -150,7 +150,6 @@ func TestValidate(t *testing.T) {
 		"branch with a flag":    func(c *Config) { c.BaseBranch = "x;rm" },
 		"empty branch":          func(c *Config) { c.BaseBranch = "" },
 		"pull request number 0": func(c *Config) { c.PRNumber = 0 },
-		"unknown scope":         func(c *Config) { c.Scope = "all;rm" },
 		"empty title primitive": func(c *Config) { c.TitlePrefix = "" },
 		"no author":             func(c *Config) { c.Author = git.Author{} },
 		"no repository":         func(c *Config) { c.Repo = "" },

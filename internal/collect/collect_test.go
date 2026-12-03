@@ -1,7 +1,6 @@
 package collect
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -12,7 +11,7 @@ import (
 
 func testConfig() Config {
 	return Config{
-		Repo: "o/r", RunID: "1", Scope: "policies", OutDir: "/out",
+		Repo: "o/r", RunID: "1", OutDir: "/out",
 		Conf: config.Config{Version: config.Version},
 	}
 }
@@ -25,7 +24,7 @@ func TestValidate(t *testing.T) {
 	ok.PRNumber = "12"
 	require.NoError(t, ok.Validate())
 
-	err := Config{Scope: "policies"}.Validate()
+	err := Config{}.Validate()
 	require.Error(t, err)
 	for _, field := range []string{"Repo", "RunID", "OutDir"} {
 		require.ErrorContains(t, err, field, "all the empty required fields must be named")
@@ -33,20 +32,6 @@ func TestValidate(t *testing.T) {
 	missingConf := testConfig()
 	missingConf.Conf.Version = 0
 	require.ErrorContains(t, missingConf.Validate(), "configuration", "a run without its configuration must be refused")
-}
-
-func TestScopeIsAFreeFormName(t *testing.T) {
-	t.Parallel()
-	for _, s := range []string{"policies", "crates", "wasm-builds.2", "policy-ci"} {
-		cfg := testConfig()
-		cfg.Scope = s
-		require.NoError(t, cfg.Validate(), "scope %q must be accepted", s)
-	}
-	for _, s := range []string{"", "../escapes", "a b", "-lead", strings.Repeat("x", 65)} {
-		cfg := testConfig()
-		cfg.Scope = s
-		require.Error(t, cfg.Validate(), "scope %q must be refused", s)
-	}
 }
 
 func TestIgnoreJobs(t *testing.T) {

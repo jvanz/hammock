@@ -8,8 +8,6 @@
 package text
 
 import (
-	"fmt"
-	"regexp"
 	"strings"
 	"unicode"
 	"unicode/utf8"
@@ -117,24 +115,6 @@ func FileName(name string) string {
 		}
 		return '_'
 	}, name)
-}
-
-// identifierRe accepts the values that name an artifact or a branch segment of
-// the workflow: the scope of the run, for example. A value with another shape
-// is refused, not mapped to one: the caller, not this package, decides what a
-// name means.
-var identifierRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
-
-// Identifier checks a name that the workflow hands to hammock and that becomes
-// part of a path on GitHub, such as an artifact name or a segment of a branch.
-func Identifier(s string) error {
-	if !identifierRe.MatchString(s) {
-		return fmt.Errorf(
-			"%q is not a name of up to 64 letters, digits, dots, dashes or underscores that starts with one",
-			s,
-		)
-	}
-	return nil
 }
 
 // ProcPrefix marks a line as a line of the tool itself. Lines of the agent and

@@ -29,7 +29,6 @@ func cmdOpenPR(ctx context.Context, _ *cli.Command) error {
 		PRNumber:    number,
 		BaseBranch:  env("BASE_BRANCH"),
 		HeadSHA:     env("HEAD_SHA"),
-		Scope:       env("SCOPE"),
 		ResultDir:   env("RESULT_DIR"),
 		Model:       envOr("HAMMOCK_MODEL", ""),
 		Label:       envOr("PR_LABEL", conf.PullRequest.Label),
