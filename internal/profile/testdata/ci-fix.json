@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "checkout": {
+    "writable": ["policies"],
+    "protected": [
+      { "glob": "**/Makefile", "reason": "the build files are maintained by people; propose the change in a comment instead" },
+      { "glob": "**/Cargo.toml", "reason": "the dependencies are maintained by people; propose the change in a comment instead" },
+      { "glob": "**/Cargo.lock", "reason": "the lock file follows Cargo.toml; it must not change on its own" },
+      { "glob": "**/*.mk", "reason": "the make includes are maintained by people; propose the change in a comment instead" },
+      { "glob": "**/metadata.yml", "reason": "the policy metadata is maintained by people; propose the change in a comment instead" }
+    ]
+  },
+  "ignoreJobs": ["^Hammock CI fix"],
+  "verify": [
+    { "job": "^Policy \\((?P<dir>policies/[A-Za-z0-9._-]+)\\) / linter$", "run": ["make", "-C", "{dir}", "lint"] },
+    { "job": "^Policy \\((?P<dir>policies/[A-Za-z0-9._-]+)\\) / build$", "run": ["make", "-C", "{dir}", "policy.wasm"] },
+    { "job": "^Policy \\((?P<dir>policies/[A-Za-z0-9._-]+)\\) / unit-test$", "run": ["make", "-C", "{dir}", "test"] },
+    { "job": "^Policy \\((?P<dir>policies/[A-Za-z0-9._-]+)\\) / e2e-test$", "run": ["make", "-C", "{dir}", "e2e-tests"] },
+    { "job": "^Check \\((?P<crate>[A-Za-z0-9._-]+)\\)$", "run": ["make", "-C", "policies/crates/{crate}", "check"] },
+    { "job": "^Unit tests \\((?P<crate>[A-Za-z0-9._-]+)\\)$", "run": ["make", "-C", "policies/crates/{crate}", "test"] },
+    { "job": "^Rustfmt \\((?P<crate>[A-Za-z0-9._-]+)\\)$", "run": ["make", "-C", "policies/crates/{crate}", "fmt"] },
+    { "job": "^Clippy \\((?P<crate>[A-Za-z0-9._-]+)\\)$", "run": ["make", "-C", "policies/crates/{crate}", "lint"] }
+  ],
+  "sandbox": {
+    "groups": ["go_runtime", "go_runtime_linux", "rust_runtime"],
+    "read": ["/usr/include", "/usr/libexec", "/opt/hostedtoolcache", "$HOME/.kwctl", "$HOME/.binaryen", "$HOME/.opa"],
+    "caches": ["$HOME/.cargo/registry", "$HOME/.cargo/git", "$HOME/go/pkg", "$HOME/.cache/wasmtime", "$HOME/.cache/golangci-lint"],
+    "created": ["$HOME/.cache/go-build"],
+    "env": ["GOROOT", "GOPATH", "GOFLAGS", "GOTOOLCHAIN", "CARGO_HOME", "RUSTUP_HOME"],
+    "domains": ["proxy.golang.org", "sum.golang.org", "storage.googleapis.com", "index.crates.io", "static.crates.io", "crates.io", "static.rust-lang.org"]
+  },
+  "prompt": {
+    "addendum": ".github/hammock/ci-fix-prompt.md"
+  },
+  "limits": {
+    "agent": "35m",
+    "target": "15m"
+  },
+  "pullRequest": {
+    "label": "kind/automation",
+    "titlePrefix": "chore(deps):",
+    "signoff": true,
+    "author": { "name": "Kubewarden bot", "email": "cncf-kubewarden-maintainers@lists.cncf.io" }
+  }
+}

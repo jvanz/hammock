@@ -14,6 +14,12 @@ No backwards compatibility: do not add wrappers, compatibilty layers, etc. Corre
  - Validate changed skills: `python3 .agents/skills/skill-creator/scripts/validate_skill.py --hammock .agents/skills/<name>`
  - assume `sh` as the shell
 
+# Tests
+
+Minimal test battery (Go, about 2 seconds): `make test`. Run it after every dependency change.
+
+Linters: `make lint`. Run it after every code change.
+
 # Commits
 
 Write commit messages and pull request titles in the Conventional Commits format, for example `feat: add X` or `fix(scope): correct Y`. CI checks them with commitlint.

@@ -1,3 +1,4 @@
 worktrees/
 .githuman/
 __pycache__/
+bin/

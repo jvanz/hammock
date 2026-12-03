@@ -1,0 +1,100 @@
+{
+  "environment": {
+    "allow_vars": [
+      "PATH",
+      "HOME",
+      "USER",
+      "LOGNAME",
+      "LANG",
+      "LC_*",
+      "TERM",
+      "TZ",
+      "CI",
+      "HAMMOCK_OUT",
+      "HAMMOCK_LOGS",
+      "HAMMOCK_PROMPT",
+      "HAMMOCK_MODEL",
+      "HAMMOCK_PI_DIR",
+      "HAMMOCK_CONFIG",
+      "GOROOT",
+      "GOPATH",
+      "GOFLAGS",
+      "GOTOOLCHAIN",
+      "CARGO_HOME",
+      "RUSTUP_HOME"
+    ],
+    "set_vars": {
+      "GIT_CONFIG_NOSYSTEM": "1"
+    }
+  },
+  "extends": "default",
+  "filesystem": {
+    "allow": [
+      "$WORKDIR/policies",
+      "$HOME/.cargo/registry",
+      "$HOME/.cargo/git",
+      "$HOME/go/pkg",
+      "$HOME/.cache/wasmtime",
+      "$HOME/.cache/golangci-lint"
+    ],
+    "read": [
+      "/usr/include",
+      "/usr/libexec",
+      "/opt/hostedtoolcache",
+      "$HOME/.kwctl",
+      "$HOME/.binaryen",
+      "$HOME/.opa"
+    ]
+  },
+  "groups": {
+    "include": [
+      "go_runtime",
+      "go_runtime_linux",
+      "rust_runtime",
+      "node_runtime",
+      "git_config",
+      "linux_temp_read"
+    ]
+  },
+  "linux": {
+    "af_unix_mediation": "pathname"
+  },
+  "meta": {
+    "description": "Sandbox of the AI agent that proposes a fix for a failing Renovate pull request",
+    "name": "hammock"
+  },
+  "network": {
+    "allow_domain": [
+      "proxy.golang.org",
+      "sum.golang.org",
+      "storage.googleapis.com",
+      "index.crates.io",
+      "static.crates.io",
+      "crates.io",
+      "static.rust-lang.org",
+      "github.com",
+      "codeload.github.com",
+      "objects.githubusercontent.com"
+    ],
+    "block": false,
+    "credentials": [
+      "llm"
+    ],
+    "custom_credentials": {
+      "llm": {
+        "credential_format": "Bearer {}",
+        "credential_key": "env://HAMMOCK_LLM_KEY",
+        "env_var": "HAMMOCK_LLM_TOKEN",
+        "inject_header": "Authorization",
+        "upstream": "https://api.githubcopilot.com"
+      }
+    }
+  },
+  "security": {
+    "capability_elevation": false,
+    "signal_mode": "isolated"
+  },
+  "workdir": {
+    "access": "read"
+  }
+}

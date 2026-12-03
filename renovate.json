@@ -2,11 +2,26 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    "customManagers:githubActionsVersions"
+    "customManagers:githubActionsVersions",
+    "customManagers:makefileVersions"
   ],
   "semanticCommits": "enabled",
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "osvVulnerabilityAlerts": true,
-  "automerge": true
+  "automerge": true,
+  "postUpdateOptions": [
+    "gomodTidyAll",
+    "gomodUpdateImportPaths"
+  ],
+  "packageRules": [
+    {
+      "description": "Go toolchain releases routinely carry security fixes: no soak",
+      "matchDepNames": [
+        "go",
+        "golang"
+      ],
+      "minimumReleaseAge": null
+    }
+  ]
 }

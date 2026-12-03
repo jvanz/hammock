@@ -1,12 +1,28 @@
 # Contributing to Hammock
 
+## Build and run the tests
+
+You need Go. The version is in `go.mod`.
+
+1. Run `make build` to build the `hammock` binary into `bin/`.
+2. Run `make test` to run the tests. The run takes about 2 seconds.
+
+CI runs `make test` on every pull request to `main`. A pull request must pass it.
+
+## Write tests
+
+Unit tests live next to the code they test, in files that end in `_test.go`. They use the `testing` package of the Go standard library. Test data lives in `testdata/` directories.
+
+A test must not use the network or credentials.
+
 ## Open a pull request
 
 1. Fork the repository and create a branch.
-2. Make your change.
-3. Write commit messages and the pull request title in the Conventional Commits format, for example `feat: add X` or `fix(scope): correct Y`. CI checks them. Pull request titles become release notes entries, so write them for users to read.
-4. Open a pull request to `main`. Fill in the pull request template. It asks for a description, the issue that the change fixes, notes for the reviewer, and a checklist.
-5. A reviewer reads the change. Fix the points that the reviewer raises, and push to the same branch.
+2. Make your change. Add tests for new code.
+3. Run `make test`.
+4. Write commit messages and the pull request title in the Conventional Commits format, for example `feat: add X` or `fix(scope): correct Y`. CI checks them. Pull request titles become release notes entries, so write them for users to read.
+5. Open a pull request to `main`. Fill in the pull request template. It asks for a description, the issue that the change fixes, notes for the reviewer, and a checklist.
+6. A reviewer reads the change. Fix the points that the reviewer raises, and push to the same branch.
 
 ## Tests
 

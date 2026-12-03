@@ -23,6 +23,10 @@ Skills follow the [Agent Skills](https://agentskills.io) spec: symlink or copy t
 
 To check Hammock readiness or improve a project, ask your agent **is this project hammock ready?**: it sweeps the `ensure-*` skills one level at a time and proposes to apply fixes for the next level with your approval.
 
+## Build the CLI
+
+The `hammock` command line tool is written in Go. Run `make build` to build it into `bin/hammock`. Run `make test` to run the tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
+
 ## Levels
 
 Skills carry a `hammock-level`, so a project can climb instead of facing everything at once:
