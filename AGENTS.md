@@ -20,7 +20,7 @@ Write commit messages and pull request titles in the Conventional Commits format
 
 # Tests
 
-Run the battery once per change:
+Run the testsuite once per change:
 
 ```sh
 for dir in .agents/skills/*/; do
@@ -28,13 +28,13 @@ for dir in .agents/skills/*/; do
 done
 ```
 
-Hermetic, stdlib only, takes seconds. After dependency changes re-run the battery (none today: the validator has no dependencies). CI runs the battery on every pull request and push to `main`.
+Hermetic, stdlib only, takes seconds. After dependency changes re-run the testsuite (none today: the validator has no dependencies). CI runs the testsuite on every pull request and push to `main`.
 
 # Releases
 
 Release owner: the maintainers — release notes, tags, and the next version are machine-generated (git-cliff); never hand-write them. An agent asked to prepare a release publishes the draft, it does not edit notes. Scheme: SemVer with v-prefixed tags; the first release is `v0.1.0` (no stable baseline). Cadence: monthly, off the hour (`17 4 1 * *` UTC), plus manual dispatch of the `Release` workflow for urgent cuts.
 
-Gates: the run tags the candidate SHA only when git-cliff finds eligible commits and the `Validate skills` battery is green on exactly that SHA (Workflow `Publish release` then publishes from the tag; its notes are stored on the annotated tag).
+Gates: the run tags the candidate SHA only when git-cliff finds eligible commits and the `Validate skills` testsuite is green on exactly that SHA (Workflow `Publish release` then publishes from the tag; its notes are stored on the annotated tag).
 
 Retry a failed delivery for one tag:
 

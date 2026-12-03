@@ -8,7 +8,7 @@
 
 Framework: pytest.
 
-## Battery and coverage
+## Testsuite and coverage
 
 ```sh
 python -m pytest tests/ -x -q --cov=<import-name> --cov-report=term-missing
@@ -47,4 +47,4 @@ No plugin required:
 for i in 1 2 3 4 5 6 7 8 9 10; do python -m pytest tests/ -q || exit 1; done
 ```
 
-Flaky findings: often time-, ordering-, or randomness-dependent — pin clocks, sort inputs, use `random.seed`. Flaky tests get fixed, not skipped — a skipped battery test counts as uncovered, both for the dependency it exercised and for the coverage floor; never leave red.
+Flaky findings: often time-, ordering-, or randomness-dependent — pin clocks, sort inputs, use `random.seed`. Flaky tests get fixed, not skipped — a skipped testsuite test counts as uncovered, both for the dependency it exercised and for the coverage floor; never leave red.

@@ -10,7 +10,7 @@ Framework: RSpec (or Minitest when the repo already uses it). Use the one the re
 
 ## Classify actual usage (measure, do not guess)
 
-Method-level coverage of gem code during the battery. Keep these helper files outside the repo's tracked files.
+Method-level coverage of gem code during the testsuite. Keep these helper files outside the repo's tracked files.
 
 ```ruby
 # gemcov_start.rb, loaded via RUBYOPT=-r/path/gemcov_start.rb
@@ -40,9 +40,9 @@ A gem with `called == 0` is not exercised. Caveats:
 - Gems that define methods through string `eval` report 0 methods; verify by reading the code.
 - Gems whose real service is replaced by a mock or spy also report 0. Add a test through the real client with HTTP stubbed (WebMock), or flag the gap when real infrastructure is needed.
 
-## Battery and coverage
+## Testsuite and coverage
 
-SimpleCov prints `Line coverage: X / Y (Z%)` at the end of a run. Coverage is per run, so for a sharded battery use the highest shard or merge the result sets.
+SimpleCov prints `Line coverage: X / Y (Z%)` at the end of a run. Coverage is per run, so for a sharded testsuite use the highest shard or merge the result sets.
 
 Exclude browser/system tests and anything needing services beyond a database. Measure hermeticity by running with those services stopped.
 
@@ -55,7 +55,7 @@ Exclude browser/system tests and anything needing services beyond a database. Me
 
 ## Stability probe
 
-Repeat the whole battery, ideally in CI where runs are independent and free:
+Repeat the whole testsuite, ideally in CI where runs are independent and free:
 
 ```sh
 for i in 1 2 3 4 5 6 7 8 9 10; do bundle exec rspec <paths> --format progress || exit 1; done

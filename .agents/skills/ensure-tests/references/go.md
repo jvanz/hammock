@@ -8,7 +8,7 @@ If a dependency is in `go.mod` but no longer imported by any source file, report
 
 Framework: `go test` (stdlib) — no test framework install needed.
 
-## Battery and coverage
+## Testsuite and coverage
 
 ```sh
 go test ./...
@@ -37,7 +37,7 @@ Hermetic replacements for common I/O dependencies:
 - Databases → SQLite/driver pointed at a temp file or in-memory DB; interfaces faked with simple in-memory structs.
 - Redis, queues, object storage → lightweight local fakes or the driver against an embedded server.
 - Filesystem → `t.TempDir()`.
-- Time → inject a clock interface or use `time.Sleep`-free designs; avoid real sleeps in battery tests.
+- Time → inject a clock interface or use `time.Sleep`-free designs; avoid real sleeps in testsuite tests.
 
 Prefer one test per uncovered dependency calling the deepest realistic API that needs no infrastructure.
 
@@ -49,4 +49,4 @@ Prefer one test per uncovered dependency calling the deepest realistic API that 
 go test -count=10 ./...
 ```
 
-Flaky findings: usually map iteration order, `t.Parallel()` races, ports, or timing — seed maps deterministically, use `t.TempDir()`, pick free ports via listeners on `:0`. Flaky tests get fixed, not skipped — a skipped battery test counts as uncovered, both for the dependency it exercised and for the coverage floor; never leave red.
+Flaky findings: usually map iteration order, `t.Parallel()` races, ports, or timing — seed maps deterministically, use `t.TempDir()`, pick free ports via listeners on `:0`. Flaky tests get fixed, not skipped — a skipped testsuite test counts as uncovered, both for the dependency it exercised and for the coverage floor; never leave red.

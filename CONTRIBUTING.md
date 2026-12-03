@@ -10,7 +10,7 @@
 
 ## Tests
 
-Hammock's test battery is skill-creator's validator: it checks every skill in `.agents/skills/` structurally, per AGENTS.md, and takes seconds:
+Hammock's testsuite is skill-creator's validator: it checks every skill in `.agents/skills/` structurally, per AGENTS.md, and takes seconds:
 
 ```sh
 for dir in .agents/skills/*/; do
@@ -18,7 +18,7 @@ for dir in .agents/skills/*/; do
 done
 ```
 
-Run it after dependency changes and before opening a pull request; CI runs the same battery, plus commitlint on every pull request commit and title. There are no further test suites: the skillset is Markdown instructions and one stdlib-only Python script.
+Run it after dependency changes and before opening a pull request; CI runs the same testsuite, plus commitlint on every pull request commit and title. There are no further testsuites: the skillset is Markdown instructions and one stdlib-only Python script.
 
 ## Releases
 

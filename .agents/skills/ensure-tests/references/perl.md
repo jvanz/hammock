@@ -8,7 +8,7 @@
 
 Framework: `Test::More` with `prove`.
 
-## Battery and coverage
+## Testsuite and coverage
 
 ```sh
 prove -I. t/
