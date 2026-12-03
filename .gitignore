@@ -2,3 +2,4 @@ worktrees/
 .githuman/
 __pycache__/
 bin/
+docs/book/

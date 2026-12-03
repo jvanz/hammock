@@ -17,3 +17,11 @@ lint: ## Run golangci-lint.
 .PHONY: lint-fix
 lint-fix: ## Run golangci-lint and apply fixes.
 	$(GOLANGCI_LINT) run --fix
+
+.PHONY: docs
+docs: ## Build the mdbook documentation into docs/book/.
+	mdbook build docs
+
+.PHONY: docs-serve
+docs-serve: ## Serve the mdbook documentation and rebuild it on changes.
+	mdbook serve docs
