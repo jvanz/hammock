@@ -85,12 +85,19 @@ func ScratchEnv(outDir string) ([]string, error) {
 // Patch returns the diff of the staged changes against base, in the format of
 // git apply.
 func Patch(env []string, base string) (string, error) {
-	return Run(env, "diff", "--cached", "--no-ext-diff", "--no-textconv", "--no-color", base)
+	return diff(env, base)
 }
 
 // PatchStat is the --stat form of Patch.
 func PatchStat(env []string, base string) (string, error) {
-	return Run(env, "diff", "--cached", "--no-ext-diff", "--no-textconv", "--no-color", "--stat", base)
+	return diff(env, base, "--stat")
+}
+
+// diff runs git diff on the staged changes, with the options that keep it from
+// running program code of the checkout.
+func diff(env []string, base string, opts ...string) (string, error) {
+	args := append([]string{"diff", "--cached", "--no-ext-diff", "--no-textconv", "--no-color"}, opts...)
+	return Run(env, append(args, base)...)
 }
 
 // PatchPaths lists the files that the staged changes touch, separated by NUL.

@@ -9,7 +9,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 
 	"github.com/moio/hammock/internal/config"
@@ -41,22 +40,10 @@ type Config struct {
 // Validate reports the required fields that are empty, or a configuration that
 // does not hold a verified configuration of the run.
 func (c Config) Validate() error {
-	var missing []string
-	for name, value := range map[string]string{
-		"Repo": c.Repo, "RunID": c.RunID, "OutDir": c.OutDir,
-	} {
-		if value == "" {
-			missing = append(missing, name)
-		}
-	}
-	if len(missing) > 0 {
-		sort.Strings(missing)
-		return fmt.Errorf("collect configuration is incomplete: %s is empty", strings.Join(missing, ", "))
-	}
-	if c.Conf.Version != config.Version {
-		return fmt.Errorf("collect needs the configuration of the run")
-	}
-	return nil
+	return config.Required("collect", map[string]bool{
+		"Repo": c.Repo != "", "RunID": c.RunID != "", "OutDir": c.OutDir != "",
+		"Conf": c.Conf.Version == config.Version,
+	})
 }
 
 // Run collects the failure context into cfg.OutDir. It reports how many failed
@@ -91,7 +78,7 @@ func Run(ctx context.Context, cfg Config) (int, error) {
 	if err = writeFailedJobs(filepath.Join(cfg.OutDir, "failed-jobs.json"), failed); err != nil {
 		return 0, err
 	}
-	if err = collectPRDiff(ctx, cfg); err != nil {
+	if err = collectPRDiff(ctx, client, cfg); err != nil {
 		return 0, err
 	}
 	if err = writeContext(cfg); err != nil {
@@ -113,7 +100,7 @@ func ignoreJobs(c config.Config) []string {
 // pull request can be closed between the collection and this call, and the
 // agent can work from the logs alone, so a failure here only means that
 // pr.diff stays empty.
-func collectPRDiff(ctx context.Context, cfg Config) error {
+func collectPRDiff(ctx context.Context, client gh.Client, cfg Config) error {
 	path := filepath.Join(cfg.OutDir, "pr.diff")
 	if cfg.PRNumber == "" {
 		return os.WriteFile(path, nil, 0o600)
@@ -123,7 +110,6 @@ func collectPRDiff(ctx context.Context, cfg Config) error {
 		return err
 	}
 	defer f.Close()
-	client := gh.Client{}
 	if err = client.PRDiff(ctx, f, cfg.Repo, cfg.PRNumber, maxDiffBytes); err != nil {
 		fmt.Fprintf(os.Stderr, "hammock: no diff of the pull request (the file stays empty): %v\n", err)
 	}

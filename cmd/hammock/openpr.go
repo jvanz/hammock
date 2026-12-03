@@ -34,7 +34,7 @@ func cmdOpenPR(ctx context.Context, _ *cli.Command) error {
 		Label:       envOr("PR_LABEL", conf.PullRequest.Label),
 		TitlePrefix: conf.PullRequest.TitlePrefix,
 		Signoff:     conf.PullRequest.Signoff,
-		Author:      git.Author{Name: conf.PullRequest.Author.Name, Email: conf.PullRequest.Author.Email},
+		Author:      conf.PullRequest.Author,
 	}
 	res, err := openpr.Run(ctx, cfg, git.Checkout{Signoff: cfg.Signoff}, gh.Client{})
 	if err != nil {

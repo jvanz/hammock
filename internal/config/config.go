@@ -13,7 +13,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"os"
+	"slices"
+	"strings"
 )
 
 // Version is the only version of the format that this code reads.
@@ -151,4 +154,20 @@ func Read(r io.Reader) (Config, error) {
 		return Config{}, err
 	}
 	return c, nil
+}
+
+// Required reports the fields that are not set, in name order. The caller maps
+// the name of each field to whether it is set; what names the package of the
+// caller in the message.
+func Required(what string, set map[string]bool) error {
+	var missing []string
+	for _, name := range slices.Sorted(maps.Keys(set)) {
+		if !set[name] {
+			missing = append(missing, name)
+		}
+	}
+	if len(missing) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%s configuration is incomplete: %s is empty", what, strings.Join(missing, ", "))
 }

@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/moio/hammock/internal/config"
@@ -50,19 +51,9 @@ func Run(r Runner) error {
 		return fmt.Errorf("find the home directory: %w", err)
 	}
 
-	for _, cache := range r.Conf.Sandbox.Caches {
-		// The checked configuration starts every cache either at $HOME or at the
-		// root of the file system.
-		path := cache
-		if rest, ok := strings.CutPrefix(cache, "$HOME/"); ok {
-			path = filepath.Join(home, rest)
-		}
-		if err = os.MkdirAll(path, 0o750); err != nil {
-			return fmt.Errorf("create the cache %s: %w", cache, err)
-		}
-	}
-
-	for _, dir := range r.Conf.Sandbox.Created {
+	// The checked configuration starts every one of these paths either at $HOME
+	// or at the root of the file system.
+	for _, dir := range slices.Concat(r.Conf.Sandbox.Caches, r.Conf.Sandbox.Created) {
 		path := dir
 		if rest, ok := strings.CutPrefix(dir, "$HOME/"); ok {
 			path = filepath.Join(home, rest)
@@ -85,19 +76,9 @@ func Run(r Runner) error {
 	}
 	return prompt.Write(filepath.Join(r.Base, "prompt.md"), prompt.Data{
 		Writable:  r.Conf.Checkout.Writable,
-		Protected: protected(r.Conf),
+		Protected: r.Conf.Checkout.Protected,
 		Addendum:  text,
 	})
-}
-
-// protected turns the rules of the configuration into the part of the prompt
-// that tells the agent what it must not change.
-func protected(c config.Config) []struct{ Glob, Reason string } {
-	out := make([]struct{ Glob, Reason string }, 0, len(c.Checkout.Protected))
-	for _, p := range c.Checkout.Protected {
-		out = append(out, struct{ Glob, Reason string }{p.Glob, p.Reason})
-	}
-	return out
 }
 
 // addendum reads the file that the configuration names, relative to the

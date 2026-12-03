@@ -3,13 +3,9 @@ package git
 import (
 	"context"
 	"strings"
-)
 
-// Author is the identity of a commit that the tool makes.
-type Author struct {
-	Name  string
-	Email string
-}
+	"github.com/moio/hammock/internal/config"
+)
 
 // Checkout is the git checkout in the working directory. Its methods are the
 // operations that publishing a fix needs, and they all run git with the safe
@@ -40,7 +36,7 @@ func (Checkout) Apply(ctx context.Context, patchFile string) error {
 
 // Commit commits the index. When the checkout is set to sign off, the commit
 // carries a "Signed-off-by" line, as the DCO check of the repository requires.
-func (c Checkout) Commit(ctx context.Context, author Author, message string) error {
+func (c Checkout) Commit(ctx context.Context, author config.Author, message string) error {
 	args := []string{
 		"-c", "user.name=" + author.Name, "-c", "user.email=" + author.Email,
 		"commit", "--quiet", "-m", message,

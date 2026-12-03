@@ -159,3 +159,10 @@ func TestMatch(t *testing.T) {
 		assert.Equal(t, c.want, Match(c.glob, c.path), "Match(%q, %q)", c.glob, c.path)
 	}
 }
+
+func TestRequired(t *testing.T) {
+	t.Parallel()
+	require.NoError(t, Required("x", map[string]bool{"A": true}))
+	err := Required("x", map[string]bool{"B": false, "A": false, "C": true})
+	require.EqualError(t, err, "x configuration is incomplete: A, B is empty", "the names must come in order")
+}

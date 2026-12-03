@@ -19,7 +19,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
 	"strings"
 	"time"
 
@@ -46,6 +45,9 @@ const (
 	scanBufferBytes  = 64 * 1024        // first size of the buffer for a line of pi
 	scanLimitBytes   = 32 * 1024 * 1024 // the longest line of pi
 )
+
+// PassPrefix starts the line of verify.log that reports a passed check.
+const PassPrefix = "== PASS: "
 
 // Result statuses, written to the status file of the run.
 const (
@@ -74,23 +76,10 @@ type Config struct {
 // Validate reports the fields of the configuration that are empty, and a
 // configuration of the run that is missing.
 func (c Config) Validate() error {
-	var missing []string
-	for name, value := range map[string]string{
-		"LogsDir": c.LogsDir, "OutDir": c.OutDir, "PromptFile": c.PromptFile,
-		"Model": c.Model, "PIDir": c.PIDir,
-	} {
-		if value == "" {
-			missing = append(missing, name)
-		}
-	}
-	if c.Conf.Version != config.Version {
-		missing = append(missing, "Conf")
-	}
-	if len(missing) > 0 {
-		sort.Strings(missing)
-		return fmt.Errorf("agent configuration is incomplete: %s is empty", strings.Join(missing, ", "))
-	}
-	return nil
+	return config.Required("agent", map[string]bool{
+		"LogsDir": c.LogsDir != "", "OutDir": c.OutDir != "", "PromptFile": c.PromptFile != "",
+		"Model": c.Model != "", "PIDir": c.PIDir != "", "Conf": c.Conf.Version == config.Version,
+	})
 }
 
 // Run starts the agent, verifies its change and writes the result files. It
@@ -105,11 +94,10 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 		return StatusError, err
 	}
 
-	base, err := git.Run(nil, "rev-parse", "HEAD")
+	base, err := git.Checkout{}.Head(ctx)
 	if err != nil {
 		return writeStatus(cfg, StatusError, err)
 	}
-	base = strings.TrimSpace(base)
 
 	fmt.Fprintf(os.Stdout, "%sagent: model %s, time limit %s\n", text.ProcPrefix, cfg.Model, cfg.AgentLimit)
 	started := time.Now()
@@ -194,7 +182,7 @@ func verify(ctx context.Context, cfg Config, patch string) (string, error) {
 			fmt.Fprint(os.Stdout, text.Quote(text.TailLines(strings.TrimSuffix(string(out), "\n"), verifyTailLines)))
 			ok = false
 		} else {
-			fmt.Fprintf(logFile, "== PASS: make %s\n", check)
+			fmt.Fprintf(logFile, "%smake %s\n", PassPrefix, check)
 			fmt.Fprintf(os.Stdout, "%sverify: PASS make %s (%d seconds)\n",
 				text.ProcPrefix, check, int(time.Since(started).Seconds()))
 		}

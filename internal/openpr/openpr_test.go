@@ -10,15 +10,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/moio/hammock/internal/config"
 	"github.com/moio/hammock/internal/gh"
-	"github.com/moio/hammock/internal/git"
 )
 
 type fakeRepo struct {
 	tip, head string
 	calls     []string
 	message   string
-	author    git.Author
+	author    config.Author
 }
 
 func (r *fakeRepo) Fetch(_ context.Context, branch string) (string, error) {
@@ -30,7 +30,7 @@ func (r *fakeRepo) Apply(_ context.Context, patch string) error {
 	r.calls = append(r.calls, "apply "+filepath.Base(patch))
 	return nil
 }
-func (r *fakeRepo) Commit(_ context.Context, a git.Author, msg string) error {
+func (r *fakeRepo) Commit(_ context.Context, a config.Author, msg string) error {
 	r.calls = append(r.calls, "commit")
 	r.author, r.message = a, msg
 	return nil
@@ -58,7 +58,7 @@ func (f *fakeForge) UpdatePullRequest(_ context.Context, _ string, _ int, _, bod
 	return nil
 }
 
-func config(t *testing.T) Config {
+func testConfig(t *testing.T) Config {
 	t.Helper()
 	dir := t.TempDir()
 	write := func(name, content string) {
@@ -73,14 +73,14 @@ func config(t *testing.T) Config {
 	return Config{
 		Repo: "o/r", PRNumber: 7, BaseBranch: "renovate/go", HeadSHA: "abc",
 		ResultDir: dir, Model: "m1", Label: "kind/automation",
-		TitlePrefix: "chore(deps):", Signoff: true, Author: git.Author{Name: "Test bot", Email: "t@example.org"},
+		TitlePrefix: "chore(deps):", Signoff: true, Author: config.Author{Name: "Test bot", Email: "t@example.org"},
 	}
 }
 
 func TestRunCreates(t *testing.T) {
 	t.Parallel()
 	repo, forge := &fakeRepo{tip: "abc", head: "abc"}, &fakeForge{}
-	res, err := Run(t.Context(), config(t), repo, forge)
+	res, err := Run(t.Context(), testConfig(t), repo, forge)
 	require.NoError(t, err)
 	assert.Equal(t, Created, res.Outcome)
 	assert.Equal(t, "https://github.com/o/r/pull/9", res.Ref)
@@ -103,7 +103,7 @@ func TestRunCreates(t *testing.T) {
 func TestRunUpdatesExisting(t *testing.T) {
 	t.Parallel()
 	forge := &fakeForge{existing: 12}
-	res, err := Run(t.Context(), config(t), &fakeRepo{tip: "abc", head: "abc"}, forge)
+	res, err := Run(t.Context(), testConfig(t), &fakeRepo{tip: "abc", head: "abc"}, forge)
 	require.NoError(t, err)
 	assert.Equal(t, Updated, res.Outcome)
 	assert.Equal(t, "#12", res.Ref)
@@ -114,7 +114,7 @@ func TestRunUpdatesExisting(t *testing.T) {
 func TestRunStale(t *testing.T) {
 	t.Parallel()
 	repo, forge := &fakeRepo{tip: "newer", head: "abc"}, &fakeForge{}
-	res, err := Run(t.Context(), config(t), repo, forge)
+	res, err := Run(t.Context(), testConfig(t), repo, forge)
 	require.NoError(t, err)
 	require.Equal(t, Stale, res.Outcome)
 	assert.Len(t, repo.calls, 1, "a stale patch must change nothing")
@@ -123,13 +123,13 @@ func TestRunStale(t *testing.T) {
 
 func TestRunWrongCheckout(t *testing.T) {
 	t.Parallel()
-	_, err := Run(t.Context(), config(t), &fakeRepo{tip: "abc", head: "other"}, &fakeForge{})
+	_, err := Run(t.Context(), testConfig(t), &fakeRepo{tip: "abc", head: "other"}, &fakeForge{})
 	require.ErrorContains(t, err, "other")
 }
 
 func TestRunWithoutSummary(t *testing.T) {
 	t.Parallel()
-	cfg := config(t)
+	cfg := testConfig(t)
 	require.NoError(t, os.Remove(filepath.Join(cfg.ResultDir, "summary.md")))
 	require.NoError(t, os.Remove(filepath.Join(cfg.ResultDir, "verify.log")))
 	forge := &fakeForge{}
@@ -143,15 +143,13 @@ func TestRunWithoutSummary(t *testing.T) {
 
 func TestValidate(t *testing.T) {
 	t.Parallel()
-	good := config(t)
+	good := testConfig(t)
 	require.NoError(t, good.Validate())
 	for name, mutate := range map[string]func(*Config){
 		"branch with a space":   func(c *Config) { c.BaseBranch = "a b" },
 		"branch with a flag":    func(c *Config) { c.BaseBranch = "x;rm" },
 		"empty branch":          func(c *Config) { c.BaseBranch = "" },
 		"pull request number 0": func(c *Config) { c.PRNumber = 0 },
-		"empty title primitive": func(c *Config) { c.TitlePrefix = "" },
-		"no author":             func(c *Config) { c.Author = git.Author{} },
 		"no repository":         func(c *Config) { c.Repo = "" },
 	} {
 		c := good

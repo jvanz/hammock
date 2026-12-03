@@ -19,8 +19,9 @@ import (
 	"strings"
 	"text/template"
 
+	"github.com/moio/hammock/internal/agent"
+	"github.com/moio/hammock/internal/config"
 	"github.com/moio/hammock/internal/gh"
-	"github.com/moio/hammock/internal/git"
 	"github.com/moio/hammock/internal/text"
 )
 
@@ -32,42 +33,34 @@ const maxChecks = 20
 
 // Config is everything that opening the pull request needs.
 type Config struct {
-	Repo        string     // owner/name
-	PRNumber    int        // the failing pull request
-	BaseBranch  string     // its branch; the new pull request targets it
-	HeadSHA     string     // the commit of BaseBranch that CI ran on
-	ResultDir   string     // fix.patch, summary.md and verify.log of the agent job
-	Model       string     // the model of the agent, for the commit message
-	Label       string     // label of the new pull request
-	TitlePrefix string     // the start of the title, from the configuration
-	Signoff     bool       // add "Signed-off-by", as repositories with a DCO need
-	Author      git.Author // the identity of the commit author
+	Repo        string        // owner/name
+	PRNumber    int           // the failing pull request
+	BaseBranch  string        // its branch; the new pull request targets it
+	HeadSHA     string        // the commit of BaseBranch that CI ran on
+	ResultDir   string        // fix.patch, summary.md and verify.log of the agent job
+	Model       string        // the model of the agent, for the commit message
+	Label       string        // label of the new pull request
+	TitlePrefix string        // the start of the title, from the configuration
+	Signoff     bool          // add "Signed-off-by", as repositories with a DCO need
+	Author      config.Author // the identity of the commit author
 }
 
 // branchRe accepts the names that git allows and that need no quoting anywhere
 // they go. The branch comes from the pull request, so it is not trusted.
 var branchRe = regexp.MustCompile(`^[A-Za-z0-9._/-]+$`)
 
-// Validate checks every field. The values come from the pull request, so they
-// are checked before they reach a command.
+// Validate checks the fields that the workflow hands over. The values come from
+// the pull request, so they are checked before they reach a command. The
+// fields of the configuration file are checked when it loads.
 func (c Config) Validate() error {
-	var errs []error
-	for name, value := range map[string]string{
-		"Repo": c.Repo, "HeadSHA": c.HeadSHA, "ResultDir": c.ResultDir,
-		"Model": c.Model, "Label": c.Label, "TitlePrefix": c.TitlePrefix,
-	} {
-		if value == "" {
-			errs = append(errs, fmt.Errorf("%s is empty", name))
-		}
-	}
+	errs := []error{config.Required("openpr", map[string]bool{
+		"Repo": c.Repo != "", "HeadSHA": c.HeadSHA != "", "ResultDir": c.ResultDir != "", "Model": c.Model != "",
+	})}
 	if c.PRNumber <= 0 {
 		errs = append(errs, fmt.Errorf("pull request number %d is not valid", c.PRNumber))
 	}
 	if !branchRe.MatchString(c.BaseBranch) {
 		errs = append(errs, fmt.Errorf("branch name %q is not valid", c.BaseBranch))
-	}
-	if c.Author.Name == "" || c.Author.Email == "" {
-		errs = append(errs, fmt.Errorf("the author must have a name and an email"))
 	}
 	return errors.Join(errs...)
 }
@@ -87,7 +80,7 @@ type Repository interface {
 	// Apply applies a patch file to the working tree and to the index.
 	Apply(ctx context.Context, patchFile string) error
 	// Commit commits the index.
-	Commit(ctx context.Context, author git.Author, message string) error
+	Commit(ctx context.Context, author config.Author, message string) error
 	// ForcePush makes a branch of origin point to HEAD.
 	ForcePush(ctx context.Context, branch string) error
 }
@@ -215,14 +208,12 @@ func readResult(dir string) (agentResult, error) {
 	return r, nil
 }
 
-const passPrefix = "== PASS: "
-
 // passedTargets lists the targets that the verification log reports as passed,
 // at most maxChecks.
 func passedTargets(verifyLog string) []string {
 	var passed []string
 	for line := range strings.SplitSeq(verifyLog, "\n") {
-		if target, ok := strings.CutPrefix(line, passPrefix); ok && len(passed) < maxChecks {
+		if target, ok := strings.CutPrefix(line, agent.PassPrefix); ok && len(passed) < maxChecks {
 			passed = append(passed, target)
 		}
 	}

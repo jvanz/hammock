@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 	"text/template"
+
+	"github.com/moio/hammock/internal/config"
 )
 
 //go:embed core.md
@@ -18,7 +20,7 @@ type Data struct {
 	Writable []string
 	// Protected holds the globs of the files that a person maintains, with the
 	// reason for each one.
-	Protected []struct{ Glob, Reason string }
+	Protected []config.Protected
 	// Addendum is the text of the repository, from the file that the
 	// configuration names. It may be empty.
 	Addendum string

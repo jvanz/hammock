@@ -5,14 +5,16 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/moio/hammock/internal/config"
 )
 
 func TestRenderNamesTheBounds(t *testing.T) {
 	t.Parallel()
 	b, err := Render(Data{
 		Writable: []string{"policies"},
-		Protected: []struct{ Glob, Reason string }{
-			{"**/Makefile", "kept by people"},
+		Protected: []config.Protected{
+			{Glob: "**/Makefile", Reason: "kept by people"},
 		},
 		Addendum: "## This repository\n\nIt has policies.",
 	})
@@ -26,7 +28,7 @@ func TestRenderNamesTheBounds(t *testing.T) {
 
 func TestRenderWithoutAddendum(t *testing.T) {
 	t.Parallel()
-	b, err := Render(Data{Writable: []string{"a"}, Protected: []struct{ Glob, Reason string }{}})
+	b, err := Render(Data{Writable: []string{"a"}, Protected: []config.Protected{}})
 	require.NoError(t, err)
 	// An empty addendum must not leave an empty section behind.
 	assert.NotContains(t, string(b), "\n\n\n", "an empty addendum must not leave an empty section")
