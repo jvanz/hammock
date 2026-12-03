@@ -1,5 +1,7 @@
 name: Test
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, edited]
@@ -12,6 +14,7 @@ jobs:
   commitlint:
     name: Commitlint
     runs-on: ubuntu-slim
+    if: github.event_name == 'pull_request'
     permissions:
       contents: read
     env:
@@ -25,12 +28,30 @@ jobs:
       - name: Install commitlint
         run: npm install --no-save @commitlint/cli@$COMMITLINT_VERSION @commitlint/config-conventional@$COMMITLINT_VERSION
       - name: Validate PR commits with commitlint
-        # actions/checkout checks out a merge commit of the PR; its first
-        # parent is the base branch tip, so this range covers only the PR's
-        # own commits, no matter when the base branch moved.
+        # custom: lint from HEAD^1 (the checked-out merge commit's first
+        # parent, i.e. the base branch tip) instead of the event's base
+        # SHA, which can go stale when the base branch moves while this
+        # workflow runs; the parent is recomputed at run time.
         run: npx commitlint --from HEAD^1 --verbose
       - name: Validate PR title with commitlint
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: printf '%s\n' "$TITLE" | npx commitlint --verbose
 
+  validate-skills:
+    name: Validate skills
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate every skill with skill-creator's validator
+        run: |
+          set -e
+          for skill_dir in .agents/skills/*/; do
+            echo "::group::$skill_dir"
+            python3 .agents/skills/skill-creator/scripts/validate_skill.py --hammock "$skill_dir" || exit 1
+            echo "::endgroup::"
+          done
