@@ -1,6 +1,7 @@
 name: "Bug report"
 labels: ["bug", "triage"]
 description: Create a report to help Hammock improve
+title: "Bug report: "
 body:
   - type: checkboxes
     attributes:
