@@ -1,6 +1,6 @@
 # Stages of the CI fix workflow
 
-The `hammock ci-fix` command runs in a GitHub Actions workflow with the name "Hammock CI fix". The workflow file is in the repository that uses Hammock, not in this repository. Each stage of the workflow is one subcommand. [Architecture of the hammock CLI](architecture.md) defines the terms that this chapter uses.
+The `hammock ci-fix` command runs in a GitHub Actions workflow with the name "Hammock CI fix". The repository that uses Hammock calls it through [the reusable parts](reusable-workflow.md). Each stage of the workflow is one subcommand. [Architecture of the hammock CLI](architecture.md) defines the terms that this chapter uses.
 
 ## Overview
 

@@ -1,0 +1,150 @@
+name: Hammock CI fix
+description: >-
+  Runs the AI agent of Hammock in a sandbox, on the checkout of a failed pull request. Run it after
+  the checkout and the setup of the toolchain of the repository. It reads the logs of
+  ci-fix-collect.yml and writes the result for ci-fix-open-pr.yml.
+
+inputs:
+  name:
+    description: Name of this fix. It must be the same in the three parts, and unique in the run.
+    required: true
+  hammock-version:
+    description: Release tag of Hammock to run, for example v0.1.0
+    required: true
+  config:
+    description: Path of the configuration of Hammock in the checkout
+    default: .github/hammock/ci-fix.json
+  model:
+    description: Model of the agent
+    default: claude-sonnet-5.5
+  llm-key:
+    description: Key of the model provider. The default uses the Copilot models that the token of the job can reach.
+    default: ${{ github.token }}
+  llm-url:
+    description: URL of the model provider
+    default: https://api.githubcopilot.com
+  llm-api:
+    description: API of the model provider, as pi names it
+    default: openai-completions
+  llm-headers:
+    description: Headers for the model provider, as a JSON object
+    default: '{"Copilot-Integration-Id":"agentic-workflows"}'
+
+runs:
+  using: composite
+  steps:
+    - name: Check the event
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+        HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+      run: |
+        if [ "$EVENT" != pull_request ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+          echo "::error::Hammock runs only on a pull_request event of a branch of this repository"
+          exit 1
+        fi
+
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: "24"
+        package-manager-cache: false
+
+    # The sandbox, the agent and Hammock live outside of the workspace, so they do not end up in
+    # the patch. The steps call them by path: a step before this one cannot replace them.
+    - name: Install Hammock, the sandbox and the agent
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        HAMMOCK_VERSION: ${{ inputs.hammock-version }}
+      run: |
+        source "$ACTION_PATH/versions.env"
+        base="$RUNNER_TEMP/hammock"
+        mkdir -p "$base/bin" "$base/support" "$base/pi"
+
+        archive="hammock_linux_amd64.tar.gz"
+        url="https://github.com/moio/hammock/releases/download/${HAMMOCK_VERSION}"
+        curl -sSfL --retry 3 -o "$RUNNER_TEMP/$archive" "$url/$archive"
+        curl -sSfL --retry 3 -o "$RUNNER_TEMP/checksums.txt" "$url/checksums.txt"
+        (cd "$RUNNER_TEMP" && grep " $archive\$" checksums.txt | sha256sum -c -)
+        tar -xzf "$RUNNER_TEMP/$archive" -C "$base/support" hammock
+
+        archive="nono-${NONO_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+        curl -sSfL --retry 3 -o "$RUNNER_TEMP/$archive" \
+          "https://github.com/nolabs-ai/nono/releases/download/${NONO_VERSION}/${archive}"
+        echo "${NONO_CHECKSUM}  $RUNNER_TEMP/$archive" | sha256sum -c -
+        tar -xzf "$RUNNER_TEMP/$archive" -C "$base/bin" nono
+
+        cp "$ACTION_PATH/package.json" "$ACTION_PATH/package-lock.json" "$base/pi/"
+        npm ci --ignore-scripts --no-audit --no-fund --prefix "$base/pi"
+
+    - name: Download the logs
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      with:
+        name: hammock-ci-fix-logs-${{ inputs.name }}
+        path: ${{ runner.temp }}/hammock/logs
+
+    # The files that the sandbox reads are in a directory outside of the workspace. The sandbox
+    # cannot change them.
+    - name: Prepare the sandbox
+      shell: bash
+      env:
+        HAMMOCK_CONFIG: ${{ inputs.config }}
+        HAMMOCK_LLM_URL: ${{ inputs.llm-url }}
+        LLM_API: ${{ inputs.llm-api }}
+        LLM_HEADERS: ${{ inputs.llm-headers }}
+        MODEL: ${{ inputs.model }}
+      run: |
+        base="$RUNNER_TEMP/hammock"
+        mkdir -p "$base/pi-home" "$base/out"
+        echo canary > "$base/canary"
+        # This also creates the caches of the build tools: the sandbox can write in them, but it
+        # cannot create them.
+        "$base/support/hammock" ci-fix prepare "$base"
+
+        # The agent calls the proxy of nono on this port. The proxy adds the key of the model.
+        jq -n --arg api "$LLM_API" --arg model "$MODEL" --argjson headers "$LLM_HEADERS" \
+          '{providers: {llm: {baseUrl: "http://127.0.0.1:18080/llm", api: $api, apiKey: "$HAMMOCK_LLM_TOKEN",
+            headers: $headers, models: [{id: $model, name: $model}]}}}' >"$base/pi-home/models.json"
+
+    # Stops the job when the runner cannot enforce the profile
+    - name: Check the sandbox
+      shell: bash
+      env:
+        HAMMOCK_CONFIG: ${{ inputs.config }}
+      run: |
+        base="$RUNNER_TEMP/hammock"
+        "$base/bin/nono" setup --check-only
+        "$base/bin/nono" run --profile "$base/profile.json" --silent --proxy-port 18080 --allow-cwd \
+          --read "$base/support" -- "$base/support/hammock" ci-fix sandbox-check "$base/canary"
+
+    - name: Run the agent
+      shell: bash
+      env:
+        # nono keeps this key. The agent only gets a token that works with the proxy of nono.
+        HAMMOCK_LLM_KEY: ${{ inputs.llm-key }}
+        HAMMOCK_CONFIG: ${{ inputs.config }}
+        HAMMOCK_MODEL: ${{ inputs.model }}
+      run: |
+        base="$RUNNER_TEMP/hammock"
+        export HAMMOCK_LOGS="$base/logs" HAMMOCK_OUT="$base/out" HAMMOCK_PI_DIR="$base/pi-home" \
+          HAMMOCK_PROMPT="$base/prompt.md" PATH="$base/pi/node_modules/.bin:$PATH"
+        "$base/bin/nono" run --profile "$base/profile.json" --silent --proxy-port 18080 --allow-cwd \
+          --allow "$HAMMOCK_OUT" --allow "$HAMMOCK_PI_DIR" \
+          --read "$HAMMOCK_LOGS" --read "$base/support" --read "$base/pi" \
+          -- "$base/support/hammock" ci-fix run-agent
+
+    # Only look at the file that the agent cannot make into something else than text
+    - name: Read the result
+      shell: bash
+      run: |
+        status=$(head -c 40 "$RUNNER_TEMP/hammock/out/status" 2>/dev/null | tr -cd 'a-z-')
+        echo "The result of the agent: ${status:-none}" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Upload the result
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: hammock-ci-fix-result-${{ inputs.name }}
+        path: ${{ runner.temp }}/hammock/out
+        retention-days: 3
+        if-no-files-found: ignore

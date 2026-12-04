@@ -14,6 +14,17 @@
     "gomodTidyAll",
     "gomodUpdateImportPaths"
   ],
+  "customManagers": [
+    {
+      "description": "the sandbox that the ci-fix action installs",
+      "customType": "regex",
+      "managerFilePatterns": ["/^actions/ci-fix/versions\\.env$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\w+_VERSION=\"(?<currentValue>[^\"]+)\"",
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) digestVersion=(?<currentValue>\\S+)\\s*\\n\\w+_CHECKSUM=\"(?<currentDigest>[a-f0-9]{64})\""
+      ]
+    }
+  ],
   "packageRules": [
     {
       "description": "Go toolchain releases routinely carry security fixes: no soak",

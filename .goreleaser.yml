@@ -15,7 +15,8 @@ builds:
       - amd64
       - arm64
 archives:
-  - wrap_in_directory: true
+  # The ci-fix action and workflows download this name.
+  - name_template: hammock_{{ .Os }}_{{ .Arch }}
 checksum:
   name_template: checksums.txt
 snapshot:
