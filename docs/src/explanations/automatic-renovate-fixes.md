@@ -26,7 +26,7 @@ Hammock never changes the Renovate branch by itself.
 1. Collect: a job with no secret reads the logs of the failed checks and the diff of the pull request.
 2. Prepare: Hammock writes the sandbox rules and the instructions for the agent.
 3. Check the sandbox: Hammock tests that the sandbox blocks what it must block.
-4. Fix: the agent reads the failure and changes the code in the sandbox. Then Hammock makes sure that the change obeys the rules and that `make test` and `make lint` pass.
+4. Fix: the agent reads the failure and changes the code in the sandbox. Then Hammock makes sure that the change obeys the rules. The checks of your repository verify the fix later, on the draft pull request.
 5. Open: a job with a write token applies the change and opens the draft pull request. It never runs code from your repository.
 
 ## Safety

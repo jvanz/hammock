@@ -14,7 +14,7 @@ Hammock uses these layers, in the order of a run:
 3. The proxy of the sandbox reads the key of the model provider from `HAMMOCK_LLM_KEY` and adds it to each request. The agent never sees the key.
 4. The `sandbox-check` stage tests the sandbox before the agent starts. If one test fails, the job stops.
 5. pi starts with `--no-extensions`, `--no-skills`, `--no-mcp`, `--no-prompt-templates`, and `--no-themes`. Thus nothing in the checkout can change the behavior of the agent.
-6. After the agent stops, Hammock rejects a change to a file outside the writable paths or in a protected path.
+6. Only pi and the build of the repository run in the sandbox. After the agent stops, Hammock records the change and compares it with the rules on the runner, outside the sandbox. It rejects a change to a file outside the writable paths or in a protected path. The agent cannot write to the files of this check.
 7. Every `git` command disables hooks, the file system monitor, external diff programs, and the pager. The checkout cannot run code through `git`.
 8. Text from untrusted sources gets a `| ` prefix in the log, so the runner does not read it as a workflow command. In the pull request body, Hammock shortens the summary of the agent and disables `@` mentions.
 9. The `open-pr` stage has a token that can write, so it never runs code from the repository. It only runs `git` and `gh`.

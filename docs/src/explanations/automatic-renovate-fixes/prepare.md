@@ -19,4 +19,8 @@ The stage does these steps:
 3. It writes `HAMMOCK_PI_DIR/models.json`, the provider configuration of pi. pi reaches the proxy of the sandbox on its port, and the proxy adds the key of the model to each request.
 4. It writes `DIR/prompt.md`, the prompt of the agent. The prompt holds the core text, the writable and protected paths, and the text of the `prompt.addendum` file.
 
-If the `prompt.addendum` file does not exist, the stage fails.
+The stage fails in these cases:
+
+- The `prompt.addendum` file does not exist.
+- `HAMMOCK_PI_DIR` is empty.
+- `HAMMOCK_LLM_HEADERS` is not a JSON object.

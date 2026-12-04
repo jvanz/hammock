@@ -13,11 +13,12 @@ It reads these environment variables:
 | `HAMMOCK_PI_DIR` | The configuration directory of pi. |
 | `HAMMOCK_PROMPT` | The `prompt.md` file of the `prepare` stage. |
 | `HAMMOCK_MODEL` | The model for [pi](https://pi.dev). |
+| `HAMMOCK_LLM_KEY` | The key of the model provider. The proxy of the sandbox keeps it from the agent. |
 | `HAMMOCK_AGENT_TIMEOUT` | The time limit of the agent. The default is 35 minutes. |
 
 The stage does these steps:
 
-1. It starts pi with the prompt in the sandbox. pi does not load extensions, skills, MCP servers, prompt templates, or themes.
+1. It starts the sandbox with the profile of the `prepare` stage, and pi with the prompt inside it. The sandbox can write in the result directory and in the configuration directory of pi. It can read the logs and the prefix of pi. pi does not load extensions, skills, MCP servers, prompt templates, or themes.
 2. It prints a short line for each event of the agent to the log of the step. It saves all the events to `agent.jsonl`, on the runner. The events reach the reader unmodified: the sandbox passes them through, and the runner captures them without a terminal.
 3. When the agent stops, it records the change of the agent as `candidate.patch`. The recording runs on the runner; `git` writes its index and its objects to the result directory, so that `.git` of the checkout stays at the commit that failed CI.
 4. It compares the changed files with `checkout.writable` and `checkout.protected`.
