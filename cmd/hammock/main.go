@@ -32,11 +32,15 @@ import (
 // checkout that every step runs on.
 const defaultConfig = ".github/hammock/ci-fix.json"
 
+// version is the release of hammock; GoReleaser sets it at link time.
+var version = "dev"
+
 // newCommand builds the command line of hammock.
 func newCommand() *cli.Command {
 	return &cli.Command{
-		Name:  "hammock",
-		Usage: "take repetitive maintenance work off the maintainer's plate",
+		Name:    "hammock",
+		Version: version,
+		Usage:   "take repetitive maintenance work off the maintainer's plate",
 		Commands: []*cli.Command{{
 			Name:  "ci-fix",
 			Usage: "propose a fix for the failed CI run of a pull request",

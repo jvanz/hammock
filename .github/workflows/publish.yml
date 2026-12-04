@@ -23,10 +23,13 @@ jobs:
       contents: write # create the release from the tag
     env:
       TAG: ${{ github.event.inputs.tag }}
+      # renovate: datasource=github-releases depName=goreleaser/goreleaser
+      GORELEASER_VERSION: v2.20.4
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ github.event.inputs.tag }} # the exact tag; all following checks bind to its commit
+          fetch-depth: 0 # GoReleaser reads the tag and its history
           persist-credentials: false
 
       - name: Verify the tag qualifies for delivery
@@ -38,29 +41,42 @@ jobs:
             || { echo "$TAG is not a release tag"; exit 1; }
           # The annotated tag message holds the computed notes; a tag
           # without it was not cut by the gated check-and-tag path.
-          git tag -l --format='%(contents)' "$TAG" | grep -q . \
+          # Extract the notes for GoReleaser's --release-notes, outside the
+          # checkout, which GoReleaser needs clean.
+          git tag -l --format='%(contents)' "$TAG" > "$RUNNER_TEMP/release-notes.md"
+          grep -q . "$RUNNER_TEMP/release-notes.md" \
             || { echo "$TAG has no annotation; not cut by the gated path"; exit 1; }
 
-      - name: Publish or resume the GitHub release
+      - name: Check for an existing published release
+        id: published
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          # Delivery starts from the tag, never from branch HEAD. A
-          # machine-owned draft for this version is reconciled here: it
-          # becomes the published release, so previews never drift.
-          if state=$(gh release view "$TAG" --json isDraft --jq '.isDraft'); then
-            if [ "$state" = true ]; then
-              gh release edit "$TAG" --draft=false
-              echo "Reconciled and published the draft for $TAG"
-            else
-              echo "Existing published release for $TAG; verified, nothing to do"
-            fi
-            exit 0
+          # GoReleaser publishes only after every upload, so a published
+          # release is complete. A machine-owned draft for this version is
+          # filled and published by GoReleaser, so previews never drift.
+          if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft' 2>/dev/null)" = false ]; then
+            echo "Existing published release for $TAG; verified, nothing to do"
+            echo "done=true" >> "$GITHUB_OUTPUT"
           fi
-          # A GITHUB_TOKEN release does not fire downstream release:
-          # workflows; the hammock-star consumers receive explicit
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: steps.published.outputs.done != 'true'
+        with:
+          go-version-file: go.mod
+          cache: false # no cache poisoning in a release job
+
+      - name: Build and publish the release with GoReleaser
+        if: steps.published.outputs.done != 'true'
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: ${{ env.GORELEASER_VERSION }}
+          # The notes are the annotated tag message, bound to the tested
+          # revision. A GITHUB_TOKEN release does not fire downstream
+          # release: workflows; the hammock-star consumers receive explicit
           # handoff (none exist today, so the release record suffices).
-          gh release create "$TAG" --verify-tag --title "$TAG" --notes-from-tag \
-            || { echo "Failed to publish $TAG; retry: gh workflow run publish.yml -f tag=$TAG"; exit 1; }
-          echo "Published $TAG"
+          args: release --clean --release-notes ${{ runner.temp }}/release-notes.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

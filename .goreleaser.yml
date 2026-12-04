@@ -1,0 +1,32 @@
+version: 2
+builds:
+  - env:
+      - CGO_ENABLED=0
+    main: ./cmd/hammock
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+archives:
+  - wrap_in_directory: true
+checksum:
+  name_template: checksums.txt
+snapshot:
+  version_template: "{{ .Tag }}-next"
+# The notes come from the annotated tag (publish.yml passes them with
+# --release-notes), so GoReleaser computes none.
+changelog:
+  disable: true
+release:
+  # Fill the draft that release-notes.yml keeps for this tag, if any;
+  # GoReleaser publishes the release only after every upload succeeds.
+  use_existing_draft: true
+  replace_existing_artifacts: true
+  mode: replace
