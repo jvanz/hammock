@@ -7,5 +7,6 @@
   "semanticCommits": "enabled",
   "minimumReleaseAge": "7 days",
   "minimumReleaseAgeBehaviour": "timestamp-optional",
-  "osvVulnerabilityAlerts": true
+  "osvVulnerabilityAlerts": true,
+  "automerge": true
 }
