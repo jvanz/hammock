@@ -29,6 +29,8 @@ Resolve `<SHA>` and `<TAG>` for `actions/checkout` at apply time. Find the lates
 
 Set `COMMITLINT_VERSION` in the job `env:` to the latest stable release of `@commitlint/cli` on the npm registry. Pin `@commitlint/config-conventional` to the same value, because the two packages release together.
 
+After writing the workflow, follow ensure-zizmor's "Local check for workflow-producing skills": run zizmor on it locally, apply safe autofixes, and report what remains.
+
 ## Renovate
 
 Renovate setup itself is `ensure-renovate`; run its Converge when the repo lacks it. Two items of its invariant make the commitlint CI job work with Renovate's commits — this skill adds no Renovate config of its own:
