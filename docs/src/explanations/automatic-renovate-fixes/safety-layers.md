@@ -12,7 +12,7 @@ Hammock uses these layers, in the order of a run:
    See [Configure the agent](../../howtos/automatic-renovate-fixes-on-github/configure-the-agent.md#the-configuration-file).
 2. The sandbox profile extends a built-in base that the configuration cannot change. The base blocks privilege escalation, isolates signals, and makes the checkout read-only except for the writable paths.
 3. The proxy of the sandbox reads the key of the model provider from `HAMMOCK_LLM_KEY` and adds it to each request. The agent never sees the key.
-4. The `sandbox-check` stage tests the sandbox before the agent starts. If one test fails, the job stops.
+4. The `run` command tests the sandbox before the agent starts. If one test fails, the job stops.
 5. pi starts with `--no-extensions`, `--no-skills`, `--no-mcp`, `--no-prompt-templates`, and `--no-themes`. Thus nothing in the checkout can change the behavior of the agent.
 6. Only pi and the build of the repository run in the sandbox. After the agent stops, Hammock records the change and compares it with the rules on the runner, outside the sandbox. It rejects a change to a file outside the writable paths or in a protected path. The agent cannot write to the files of this check.
 7. Every `git` command disables hooks, the file system monitor, external diff programs, and the pager. The checkout cannot run code through `git`.

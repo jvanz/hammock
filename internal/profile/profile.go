@@ -49,6 +49,8 @@ const ProxyPort = "18080"
 var envBuiltIn = []string{
 	"PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_*", "TERM", "TZ", "CI",
 	"HAMMOCK_OUT", "HAMMOCK_LOGS", "HAMMOCK_PROMPT", "HAMMOCK_MODEL", "HAMMOCK_PI_DIR", "HAMMOCK_CONFIG",
+	// The payload of the sandbox that the run checks reads these.
+	"HAMMOCK_CANARY", "HAMMOCK_WRITABLE", "HAMMOCK_DOMAIN",
 }
 
 // groupsBuiltIn are the groups of the sandbox that every run needs, no matter

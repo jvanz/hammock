@@ -10,7 +10,7 @@ It reads these environment variables:
 | `PR_NUMBER` | The number of the failing pull request. |
 | `BASE_BRANCH` | The branch of the failing pull request. The new pull request targets this branch. |
 | `HEAD_SHA` | The commit of `BASE_BRANCH` that CI ran on. |
-| `RESULT_DIR` | The result directory of the `run-agent` stage. |
+| `RESULT_DIR` | The result directory of the `run` stage. |
 | `HAMMOCK_MODEL` | The model of the agent, for the commit message. |
 | `PR_LABEL` | The label of the pull request. It replaces `pullRequest.label`. Optional. |
 

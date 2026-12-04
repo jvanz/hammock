@@ -16,9 +16,7 @@
 - [Automatic fixes for Renovate pull requests](explanations/automatic-renovate-fixes.md)
   - [How a run works](explanations/automatic-renovate-fixes/how-a-run-works.md)
     - [collect-logs](explanations/automatic-renovate-fixes/collect-logs.md)
-    - [prepare](explanations/automatic-renovate-fixes/prepare.md)
-    - [sandbox-check](explanations/automatic-renovate-fixes/sandbox-check.md)
-    - [run-agent](explanations/automatic-renovate-fixes/run-agent.md)
+    - [run](explanations/automatic-renovate-fixes/run.md)
     - [open-pr](explanations/automatic-renovate-fixes/open-pr.md)
   - [Safety layers](explanations/automatic-renovate-fixes/safety-layers.md)
 

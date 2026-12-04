@@ -3,10 +3,12 @@
 // checkout of the pull request:
 //
 //	hammock ci-fix collect-logs  save what the agent needs to know about the failed run
-//	hammock ci-fix prepare DIR   write the files of the sandbox and create its caches
-//	hammock ci-fix run-agent     run the pi agent in the sandbox and record its change
-//	hammock ci-fix sandbox-check CANARY  check that the sandbox blocks what it must block
+//	hammock ci-fix run DIR       write the files of the sandbox, check it, and run the agent in it
 //	hammock ci-fix open-pr       apply the fix and open a draft pull request for it
+//
+// The sandbox of the run holds the agent and nothing else. The run command
+// proves that the sandbox holds it: its payload is a shell script that runs
+// inside the sandbox, where the agent would run.
 //
 // Every step reads the configuration of the run (the file that HAMMOCK_CONFIG
 // names, ".github/hammock/ci-fix.json" by default). The file of each subcommand holds
@@ -51,21 +53,10 @@ func newCommand() *cli.Command {
 					Action: cmdCollectLogs,
 				},
 				{
-					Name:      "prepare",
-					Usage:     "write the files of the sandbox and create its caches",
+					Name:      "run",
+					Usage:     "write the files of the sandbox, check it, and run the agent in it",
 					ArgsUsage: "DIR",
-					Action:    cmdPrepareSandbox,
-				},
-				{
-					Name:   "run-agent",
-					Usage:  "run the pi agent in the sandbox and record its change",
-					Action: cmdRunAgent,
-				},
-				{
-					Name:      "sandbox-check",
-					Usage:     "check that the sandbox blocks what it must block",
-					ArgsUsage: "CANARY_FILE",
-					Action:    cmdCheckSandbox,
+					Action:    cmdRun,
 				},
 				{
 					Name:   "open-pr",

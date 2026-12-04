@@ -13,8 +13,8 @@ import (
 // framework routes it to its action.
 func TestCommandRouting(t *testing.T) {
 	t.Parallel()
-	err := newCommand().Run(context.Background(), []string{"hammock", "ci-fix", "sandbox-check"})
-	require.ErrorContains(t, err, "usage: hammock ci-fix sandbox-check")
+	err := newCommand().Run(context.Background(), []string{"hammock", "ci-fix", "run"})
+	require.ErrorContains(t, err, "usage: hammock ci-fix run DIR")
 }
 
 func TestDurationEnv(t *testing.T) {
