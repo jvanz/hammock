@@ -5,13 +5,13 @@ metadata:
   hammock-level: recommended
 ---
 
-# Release notes
+# ensure-release-notes
 
 Invariant: the repo has exactly one source of release notes, derived from Conventional Commits and pull request titles, so maintainers do not have to write notes manually (they still may). The next version is derived from them, and notes are grouped (breaking changes, features, bug fixes, maintenance) onto a durable surface: a draft GitHub release, a release pull request updating CHANGELOG.md, or a release created from a tag. One tool owns the process, every `uses:` is pinned to a full commit SHA with a version comment, and permissions are least-privilege. `AGENTS.md` tells agents that release notes are machine-generated; `CONTRIBUTING.md` tells contributors that pull request titles become release notes.
 
 The mechanism does not matter: git-cliff is the implementation this skill *offers* when nothing exists, or when what exists is below the bar. Existing setups that meet the bar are left alone, never migrated.
 
-Note: ensuring Conventional Commits, including pull request titles, is `ensure-commitlint`'s job. This skill assumes the project meets that bar, reports it as a finding when it does not, and never sets it up itself.
+Note: commitlint setup itself is `ensure-commitlint`; run its Converge when the repo lacks it. This skill never sets it up — when the bar does not hold, it reports the finding and offers that skill.
 
 Idempotence: applying this skill twice produces no further changes.
 
@@ -29,8 +29,7 @@ The draft is advisory, not a version oracle. Version and notes are computable at
 
 Resolve the placeholders at apply time:
 
-- `<VERSION>` for `CLIFF_VERSION`: the git-cliff release tag, with the leading `v` (the install step strips it). Resolve it once at apply time to the latest stable release, found with `git ls-remote --tags --refs <url> | sort -V` — version sort, not lexical, which would place `v2.10` before `v2.6`; skip a prerelease tag (one with a hyphen) when a stable tag covers it. After apply, Renovate owns it via the `# renovate:` comment.
-- `<SHA>` and `<TAG>` for `actions/checkout`: the latest stable release, found the same way. Pin to the commit and add the tag as a comment; a bare SHA blocks Renovate from tracking the action.
+- `<VERSION>` for `CLIFF_VERSION`, `<SHA>` and `<TAG>` for `actions/checkout`: resolve at apply time per `ensure-renovate`'s action-pinning and version-comment rules.
 - `main`: the repo's default branch.
 
 Mark every project-specific change in the two files with a `# custom: <reason>` comment.

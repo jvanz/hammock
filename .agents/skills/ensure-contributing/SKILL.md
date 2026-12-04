@@ -5,7 +5,7 @@ metadata:
   hammock-level: essential
 ---
 
-# CONTRIBUTING.md
+# ensure-contributing
 
 Invariant: the repository has a `CONTRIBUTING.md` that meets the **minimum bar** below. A new contributor can use it to run the tests, lint the code, and submit a change, with commands that work.
 
@@ -38,17 +38,6 @@ Compare the current state to the minimum bar. Then do the smallest action that c
 
 ## Check (read-only)
 
-If the user asks you to verify and not to fix, examine each item of the bar and report:
+If the user asks you to verify and not to fix, examine each item of the bar and report a verdict line per item (🟢 meets the invariant, 🟡 meets it with caveats or could not be checked, 🔴 drift) — Exists (OK / missing), Run tests (OK / stale / missing), Lint and format (OK / stale / missing / N/A), Development environment (OK / stale / missing / N/A), Generated code (OK / stale / missing / N/A), Write tests (OK / missing), Commit conventions (OK / missing / N/A), Pull request process (OK / missing) — with findings indented beneath the line they belong to: stale commands listed under Run tests.
 
-| Bar item                | Status                     | Note                                                    |
-| ----------------------- | -------------------------- | ------------------------------------------------------- |
-| Exists                  | OK / missing               |                                                         |
-| Run tests               | OK / stale / missing       | list the commands that do not agree with the repository |
-| Lint and format         | OK / stale / missing / N/A |                                                         |
-| Development environment | OK / stale / missing / N/A |                                                         |
-| Generated code          | OK / stale / missing / N/A |                                                         |
-| Write tests             | OK / missing               |                                                         |
-| Commit conventions      | OK / missing / N/A         |                                                         |
-| Pull request process    | OK / missing               |                                                         |
-
-Report first. Apply fixes only after the user approves them.
+Apply fixes only after the user approves them.

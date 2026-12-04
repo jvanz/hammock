@@ -5,21 +5,19 @@ metadata:
   hammock-level: recommended
 ---
 
-# zizmor
+# ensure-zizmor
 
 Invariant: the repo has a GitHub Actions workflow at `.github/workflows/zizmor.yml` that matches `references/zizmor.yml`, with every `uses:` pinned to a full commit SHA and a version comment.
 
-Scope: GitHub repos only. This skill manages the zizmor workflow file. It does not manage `zizmor.yml` or `.github/zizmor.yml`, the optional config file that tunes zizmor's own rules (see Configuration below). It does not manage branch protection or merge rulesets. That is a different skill.
+Scope: GitHub repos only. This skill manages the zizmor workflow file. It does not manage `zizmor.yml` or `.github/zizmor.yml`, the optional config file that tunes zizmor's own rules (see Configuration below). It does not manage branch protection or merge rulesets.
 
 Idempotence: applying this skill twice produces no further changes.
 
 ## Canon
 
-`references/zizmor.yml` is the template. It has no pinned commits, because a stored SHA goes stale. At apply time, find the latest release tag and its commit for each action with `git ls-remote --tags --refs <url>`, then pin to the commit with the tag as a comment, for example `# v0.9.2`. Do this for every `uses:` line, including `actions/checkout`.
+`references/zizmor.yml` is the template; it ships with no pins, because a stored SHA goes stale. Pin every `uses:` line, including `actions/checkout`, at apply time per the action-pinning rules in `ensure-renovate`.
 
-Skip prerelease tags (ones with a hyphen, such as `v0.10.0-rc1`) when they sort above the latest stable tag. Pick the highest stable version instead.
-
-Do not pin the zizmor tool itself to a version. The template lets zizmor-action use its own default, so scans stay current.
+Do not pin the zizmor tool itself to a version: the template lets zizmor-action use its own default, so scans stay current.
 
 ## Detect visibility and Advanced Security
 
@@ -101,3 +99,7 @@ zizmor reads an optional `zizmor.yml` or `.github/zizmor.yml` to tune its own ru
 - `rules.<id>.remap.severity` changes a rule's severity.
 
 This skill does not create or edit that file. When a Check run finds something the user wants to accept, you can suggest an `ignore` entry for it. Creating the file stays the user's call.
+
+## References
+
+- `references/zizmor.yml` — the workflow template, without pins; pin each `uses:` at apply time, per Canon above

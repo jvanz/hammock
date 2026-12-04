@@ -5,7 +5,7 @@ metadata:
   hammock-level: advanced
 ---
 
-# golangci-lint golden config
+# ensure-golangci-lint-golden-config
 
 Invariant: the repo holds to `ensure-golangci-lint`, **and** all of these.
 
@@ -31,7 +31,7 @@ Pick the highest golden-config tag at or below the pinned `GOLANGCI_LINT_VERSION
 
 If the project's `.golangci.yml` is a v1 config (no `version: "2"` key at the top), run `golangci-lint migrate` on it first, then apply the golden config and carry over its settings as marked customizations.
 
-Mark every project-specific change with a `# custom: <reason>` comment. Do not change the golden config silently. This rule matters most to future readers: five years in, a maintainer must be able to tell, line by line, which parts come from the public base and which parts this project decided to add.
+Mark every project-specific change with a `# custom: <reason>` comment; an unmarked deviation from the golden config is a finding.
 
 The golden config lists every linter and formatter, with the unused ones commented out for easy discovery. Use that same style for every customization, grouped under one `## custom` banner comment at the end of the relevant list, instead of scattering changes through the golden config's own entries.
 

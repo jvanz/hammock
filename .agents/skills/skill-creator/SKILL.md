@@ -5,7 +5,7 @@ metadata:
   hammock-level: essential
 ---
 
-# Skill Creator
+# skill-creator
 
 Create skills that are small, harness-agnostic, and easy for a model to follow. Less is more: every line in a skill costs context and attention on every future invocation.
 

@@ -21,6 +21,8 @@ Idempotence: applying this skill twice produces no second diff. The first apply 
 4. Trace the tag to every promised output, including downstream `push: tags` and `release:` consumers. Verify that version and notes are bound to the tested revision, overlapping runs cannot cut conflicting tags, and delivery can resume for an existing tag without rebuilding from branch HEAD. Check job permissions, tag rules, and environment approvals. If repository settings or run history are unavailable, say what could not be verified.
 5. Check the operator and contributor guidance below. Report **satisfied**, **drift**, or **blocked**, naming the missing capability or the specific failed handoff. Do not edit files or exercise a live publisher to check it.
 
+Apply fixes only after the user approves them.
+
 ## Converge
 
 Propose the smallest fix to each finding; apply only with approval. Preserve existing release formats and delivery channels. If no time-based mechanism exists, create one with the offered split below, reusing the repo's tooling. If the existing tool cannot tag the tested commit and publish from it unattended — for example, because its version advances only by merging a release PR — propose migrating to one that can.

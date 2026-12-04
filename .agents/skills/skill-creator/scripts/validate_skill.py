@@ -107,8 +107,14 @@ def validate(skill_path, hammock=False):
     if name.startswith("ensure-"):
         if not any(line.startswith("Invariant:") for line in body.splitlines()):
             return False, "missing a line starting 'Invariant:' in the body"
-        if "## Check (read-only)" not in body:
+        sections = body.split("\n## ")
+        check = next((s for s in sections if s.startswith("Check (read-only)")), None)
+        if check is None:
             return False, "missing a '## Check (read-only)' section"
+        last = [line for line in check.splitlines() if line.strip()][-1].strip()
+        if not (last == "Apply fixes only after the user approves them."
+                or last.endswith(" Apply fixes only after the user approves them.")):
+            return False, "the '## Check (read-only)' section must end with: Apply fixes only after the user approves them."
 
     return True, "skill is valid"
 

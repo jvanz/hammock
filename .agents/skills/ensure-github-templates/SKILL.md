@@ -5,7 +5,7 @@ metadata:
   hammock-level: essential
 ---
 
-# GitHub templates
+# ensure-github-templates
 
 Invariant: the repo has four templates: a bug report form, a feature request form, an issue template configuration file, and a pull request template. Each template meets the required sections below. The repo can hold a template itself, or it can inherit the template from the organization's `.github` repo.
 
@@ -23,8 +23,6 @@ A template meets the bar when it has the sections listed below. The exact wordin
 - **`PULL_REQUEST_TEMPLATE.md`**: a description of what the change does and why, a link to the issue it fixes (`fixes #`), notes for the reviewer, and a checklist. Adjust the checklist to fit the project. For example, remove the "end-to-end (e2e) tests" item when the project has no end-to-end tests.
 
 An old-style Markdown issue template has front matter and a body, but no `body:` form fields. Count this template as present, but outdated. Propose converting it to a YAML form.
-
-The `references/` directory holds a generic version of each file. Each file uses `<project>` as a placeholder for the project name. Use these files as a starting point when you create a template. Do not treat them as an exact target to match. What matters is that the required sections are present, not that the text matches these files word for word.
 
 ## Detect
 
@@ -54,13 +52,10 @@ When the user wants a report instead of a fix:
 1. Run Detect above.
 2. For each of the four categories, mark it against its required sections.
 
-Report as:
-
-| Template              | Source                                 | Status                | Note |
-| --------------------- | -------------------------------------- | --------------------- | ---- |
-| Bug report            | repo / organization fallback / missing | OK / missing sections |      |
-| Feature request       | repo / organization fallback / missing | OK / missing sections |      |
-| config.yml            | repo / organization fallback / missing | OK / missing          |      |
-| Pull request template | repo / organization fallback / missing | OK / missing sections |      |
+Report a verdict line per category — bug report, feature request, config.yml, pull request template — with its source (repo / organization fallback / missing), its status (OK / missing sections), and an emoji (🟢 meets the invariant, 🟡 meets it with caveats or could not be checked, 🔴 drift); list the missing sections indented beneath the line they belong to.
 
 Apply fixes only after the user approves them.
+
+## References
+
+- `references/` — a generic version of each template, with `<project>` as a placeholder for the project name. Use them as a starting point when creating a template; do not treat them as an exact target to match — the required sections matter, not the wording.

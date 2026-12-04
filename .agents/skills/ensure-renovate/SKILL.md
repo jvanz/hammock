@@ -6,7 +6,7 @@ metadata:
   hammock-level: recommended
 ---
 
-# Renovate
+# ensure-renovate
 
 Invariant: Renovate is set up to keep every dependency current, updates that pass the test battery merge without a human. Specifically:
 
@@ -46,6 +46,14 @@ Idempotence: applying this skill twice produces no further changes.
 4. **Dependabot.** Delete `.github/dependabot.yml`; `gh api -X PUT repos/<owner>/<repo>/vulnerability-alerts` (alerts on); `gh api -X DELETE repos/<owner>/<repo>/automated-security-fixes` (security updates off).
 5. **Validate**: `npx --yes --package renovate -- renovate-config-validator --strict` (finds default locations; when passing a repo config by filename add `--no-global`, or it's validated as global config).
 
+## Action pins and version comments
+
+Every `ensure-*` skill that writes GitHub Actions workflows or pins tool versions follows these rules instead of restating them; they live here because their purpose is Renovate currency.
+
+- Pin every `uses:` action to a full commit SHA, with the action's latest stable release tag as a comment on the same line. A bare SHA with no tag comment blocks Renovate from tracking the action.
+- Resolve the pin at apply time with `git ls-remote --tags --refs <url>`, or through the GitHub API when git access is unavailable. Sort tags as versions (`sort -V`, not lexically — `v2.10` would sort before `v2.6`), and skip a prerelease tag (one with a hyphen, such as `v7.0.0-rc1`) when a stable tag covers it.
+- A tool version placed in a workflow (usually an `env:` variable) carries a `# renovate: datasource=<datasource> depName=<dep>` comment above it, so the `customManagers:githubActionsVersions` preset keeps it current. Resolve it at apply time to the latest stable release; after apply, Renovate owns the value.
+
 Repository settings (required checks, Dependabot, app installs) need admin rights: propose the exact commands and apply only with approval. Also flip `delete_branch_on_merge` when it is off (`gh api -X PATCH repos/<owner>/<repo> -f delete_branch_on_merge=true`): Renovate reuses branch names, and leftover merged branches pile up and get stale. `gh` is optional: when it is missing or not logged in, don't skip the step — give the user the `gh` line to run later ([`gh api` manual](https://cli.github.com/manual/gh_api)) or the settings page (Dependabot: Settings → Advanced Security; required checks: Settings → Branches or Rules).
 
 **Gotchas** — non-obvious, each one has broken real setups:
@@ -82,7 +90,7 @@ Report one line per invariant item, then findings, eg.:
 🟢 live       validator OK, last Renovate PR 2 days ago
 ```
 
-Overall verdict follows the emoji convention: 🔴 if anything is red, else 🟡 for caveats, else 🟢. Apply fixes only after user approval.
+Overall verdict follows the emoji convention: 🔴 if anything is red, else 🟡 for caveats, else 🟢. Apply fixes only after the user approves them.
 
 ## References
 

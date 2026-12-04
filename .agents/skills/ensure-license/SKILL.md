@@ -5,7 +5,7 @@ metadata:
   hammock-level: essential
 ---
 
-# License file
+# ensure-license
 
 Invariant: the project root contains license file(s) whose **terms** are equivalent to the canonical SPDX text of the project's license, with **copyright year and holder** correctly set.
 
@@ -55,10 +55,4 @@ When the user asks to verify rather than fix:
 3. Check attribution per the drift rules above.
 4. With multiple distinct licenses, report whether the combination is *declared* (dual/multi-license) or *accidental* (e.g. a GPL-family file next to an MIT root). Permissive-into-permissive is generally fine; the reverse is a real finding — report it, don't fix it. Note this is structural compatibility of the repo's own files, not dependency compliance, if results could be misread that way.
 
-Report as a short table:
-
-| File | SPDX match | Terms | Attribution |
-|---|---|---|---|
-| LICENSE | MIT | OK / MISMATCH (lines N, M) | OK / stale year / placeholder |
-
-followed by proposed fixes. Apply fixes only after the user approves them.
+Report a verdict line per file, with an emoji (🟢 meets the invariant, 🟡 meets it with caveats or could not be checked, 🔴 drift) — `LICENSE — MIT — terms OK / MISMATCH (lines N, M) — attribution OK / stale year / placeholder` — with proposed fixes indented beneath the line they belong to. Apply fixes only after the user approves them.

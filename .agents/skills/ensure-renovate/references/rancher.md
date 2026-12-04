@@ -1,6 +1,6 @@
 # Rancher reference
 
-Rancher-related projects (the `rancher`, `rancherlabs` and `rancher-sandbox` orgs) must use the setup documented in [rancher/renovate-config](https://github.com/rancher/renovate-config). They use the self-hosted option, not Mend.
+Rancher-related projects (the `rancher`, `rancherlabs` and `rancher-sandbox` orgs) must use the setup documented in [rancher/renovate-config](https://github.com/rancher/renovate-config). They use the self-hosted option, not Mend. This special case is unavoidable: the org-level reconciler overwrites repo-local configs, so a setup converged per SKILL.md would not survive its next sync.
 
 The setup changes often, so never write its files from memory or from this reference: read them from a fresh checkout of the `release` branch, which consumers point to:
 

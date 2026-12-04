@@ -20,3 +20,20 @@ Principles for `ensure-*` skills:
 
 - **Avoid special cases.** Prefer a design that works in every context — every org, every merge strategy, every shell. Add a context-specific branch only where no viable general design exists, and report to the user developing the skill why it is unavoidable.
 - **Leave working machinery alone.** When the invariant can be stated at input/output level, check existing setups against that bar, not against the skill's own canon: the references are what the skill offers when nothing exists, not what it demands. Machinery that meets the bar is reported satisfied, never migrated.
+
+## Canon marking
+
+When a skill's invariant references a canon — a template, a borrowed config, or an offered file with placeholders — every project-specific change to it carries a `custom: <reason>` comment, in the file's own comment dialect (`//`, `#`, YAML inline), next to the changed line. An unmarked deviation from the canon is a finding. State the rule inline in the skill, with its dialect and any idioms (banner comments, in-place markers); the why needs no repetition in every skill — one line of rationale in the referencing unit suffices.
+
+## Relationships between skills
+
+Two modes for runtime cross-references; state which applies in one line:
+
+- **Precondition** (a level split, e.g. `ensure-golangci-lint-golden-config` on `ensure-golangci-lint`): the higher skill's Check verifies the lower skill first, reports its gaps, and stops — it never restates or duplicates the lower invariant. Canonical phrasing: "If `X` does not hold, report its gaps first and stop."
+- **Sub-concern** (the skill needs one piece of another skill's territory, e.g. Renovate setup): name the owner and delegate wholly — "`ensure-y`'s setup itself is `ensure-x`; run its Converge when the repo lacks it" — never implement fragments of the other invariant.
+
+Cross-references always name the sibling skill explicitly; they never point at skill-creator or its references, because a runtime skill must stay self-sufficient when adopted outside this repo.
+
+## Report format
+
+Read-only checks report as a list of verdict lines, never a table. One line per checked item: a status emoji (🟢 meets the invariant, 🟡 meets it with caveats or could not be checked, 🔴 drift) and the one-line verdict; findings indented beneath the line they belong to. State the emoji legend inline in the skill — never point at this file, a runtime skill must stay self-sufficient. Every `ensure-*` skill's `## Check (read-only)` section ends, as its last line, with: "Apply fixes only after the user approves them." The validator enforces this.

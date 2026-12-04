@@ -5,7 +5,7 @@ metadata:
   hammock-level: essential
 ---
 
-# Hammock readiness
+# ensure-hammock-readiness
 
 Invariant: the project passes every available `ensure-*` readiness skill.
 
@@ -22,6 +22,8 @@ Idempotence: applying this skill twice produces no further changes.
 A skill that does not apply to the project (a Go skill in a non-Go repo) counts as passed.
 
 Not every skill follows hammock's structure (an invariant plus a read-only Check section) — workflow skills have no Check section at all. Handle the ones that don't by marking the skill 🟡 with a one-line note that it couldn't be checked — never fail the sweep over a foreign skill's structure.
+
+Apply fixes only after the user approves them.
 
 ## Report
 

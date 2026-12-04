@@ -2,10 +2,10 @@
 name: ensure-golangci-lint
 description: Set up or verify golangci-lint in a Go repo. Use when asked to add linting, set up golangci-lint, enforce Go code style, or check those are wired up correctly.
 metadata:
-  hammock-level: recommended
+  hammock-level: advanced
 ---
 
-# golangci-lint
+# ensure-golangci-lint
 
 Invariant: a Go repo (one with a root `go.mod`) has all four of these.
 
@@ -21,7 +21,7 @@ This skill wires up linting without mandating any particular runner setup — a 
 
 ## Configuration
 
-Create a minimal v2 config only when none exists. Keep golangci-lint's own defaults: `version: "2"` and the standard linter set. Add `goimports` with the project's module path, read from the first line of `go.mod`, so imports group local code separately. Mark that one line with a `# custom: <reason>` comment, so it is clear that it is project-specific.
+Create a minimal v2 config only when none exists. Keep golangci-lint's own defaults: `version: "2"` and the standard linter set. Add `goimports` with the project's module path, read from the first line of `go.mod`, so imports group local code separately; mark that one line with a `# custom: <reason>` comment.
 
 When a config exists, leave its content alone. Only check that it is v2 and loads. If it is v1 (no `version: "2"` key), run `golangci-lint migrate` and report what the migration changed.
 
@@ -31,9 +31,7 @@ Add the job from `references/lint-job.yml`.
 
 Placement: when a workflow already runs the project's unit tests, add this job there, as one more job in the same file. When no such workflow exists, create a new one with `push` and `pull_request` triggers and `permissions: {}` at the workflow level, following the project's existing workflow style for job names and conventions.
 
-Resolve `<SHA>` and `<TAG>` for `actions/checkout`, `actions/setup-go`, and `golangci/golangci-lint-action` at apply time. Find the latest stable release tag and its commit with `git ls-remote --tags --refs <url>`, or through the GitHub API when `git` access is unavailable. Skip prerelease tags, the ones with a hyphen such as `v7.0.0-rc1`, when a stable tag already covers them. A bare SHA with no tag comment blocks Renovate from tracking the action, so always add the comment.
-
-Set `GOLANGCI_LINT_VERSION` in the workflow `env:`. Renovate uses `env:` rather than a bare `with: version:` string because its GitHub Actions preset only tracks `_VERSION` environment variables, not arbitrary `with:` fields.
+Resolve `<SHA>` and `<TAG>` for `actions/checkout`, `actions/setup-go`, and `golangci/golangci-lint-action` at apply time, per the action-pinning rules in `ensure-renovate`. Set `GOLANGCI_LINT_VERSION` in the workflow `env:` — Renovate's GitHub Actions preset only tracks `_VERSION` environment variables, not arbitrary `with:` fields.
 
 After writing the workflow, follow ensure-zizmor's "Local check for workflow-producing skills": run zizmor on it locally, apply safe autofixes, and report what remains.
 

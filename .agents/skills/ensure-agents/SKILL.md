@@ -5,7 +5,7 @@ metadata:
   hammock-level: essential
 ---
 
-# AGENTS.md
+# ensure-agents
 
 Invariant: the repo root has an `AGENTS.md` that gives a coding agent what it needs to build, test, and follow project conventions — accurately, and without padding.
 
@@ -47,13 +47,6 @@ Compare the current state to the minimum bar, then apply the minimal action:
 
 ## Check (read-only)
 
-When the user asks to verify rather than fix, evaluate against each bar item and report:
+When the user asks to verify rather than fix, evaluate against each bar item and report a verdict line per item (🟢 meets the invariant, 🟡 meets it with caveats or could not be checked, 🔴 drift) — Exists (OK / missing / legacy name only), Setup/test commands (OK / stale / absent), Non-derivable conventions (OK / derivable padding / missing), No noise (OK / noise found) — with findings indented beneath the line they belong to: commands that don't match reality under Setup/test, the padding or noise itself under its item.
 
-| Bar item | Status | Note |
-|---|---|---|
-| Exists | OK / missing / legacy name only | |
-| Setup/test commands | OK / stale / absent | list commands that don't match reality |
-| Non-derivable conventions | OK / derivable padding / missing | |
-| No noise | OK / noise found | list it |
-
-Report first; apply fixes only after approval.
+Apply fixes only after the user approves them.

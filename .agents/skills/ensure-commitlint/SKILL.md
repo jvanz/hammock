@@ -5,7 +5,7 @@ metadata:
   hammock-level: recommended
 ---
 
-# commitlint
+# ensure-commitlint
 
 Invariant: the repo has a `commitlint.config.js` file that matches `references/commitlint.config.js`. Every change from that base carries a `// custom: <reason>` comment. A CI job checks each commit of a pull request, and the pull request title, against this configuration. `AGENTS.md` tells a coding agent to write commits in the Conventional Commits format.
 
@@ -17,7 +17,7 @@ Idempotence: applying this skill twice produces no further changes.
 
 `references/commitlint.config.js` is the canon. Copy it to the project root as `commitlint.config.js` when the file does not exist yet. The canon extends `@commitlint/config-conventional` and turns off two rules that limit line length, so a long commit header or body still passes.
 
-Mark every project-specific change with a `// custom: <reason>` comment, next to the changed line. Do not change the canon file without a mark. This rule helps a future maintainer tell, at a glance, which lines come from the shared base and which lines this project added on purpose.
+Mark every project-specific change with a `// custom: <reason>` comment, next to the changed line. An unmarked deviation from the canon is a finding.
 
 ## The CI job
 
@@ -25,9 +25,7 @@ Add the job from `references/commitlint-job.yml`. The job runs only on a pull re
 
 Placement: when a workflow already runs on every pull request, such as a test or lint workflow, add this job there, as one more job in the same file. Make sure the workflow's `pull_request` trigger includes the `edited` type (`types: [opened, reopened, synchronize, edited]`), so a title fix triggers a new run. When no such workflow exists, create one with a `pull_request` trigger, following the project's existing workflow style for job names and conventions.
 
-Resolve `<SHA>` and `<TAG>` for `actions/checkout` at apply time. Find the latest stable release tag and its commit with `git ls-remote --tags --refs <url>`, or through the GitHub API when git access is not available. Skip a prerelease tag, one with a hyphen such as `v22.0.0-rc1`, when a stable tag already covers it. A bare SHA with no tag comment blocks Renovate from tracking the action, so always add the comment.
-
-Set `COMMITLINT_VERSION` in the job `env:` to the latest stable release of `@commitlint/cli` on the npm registry. Pin `@commitlint/config-conventional` to the same value, because the two packages release together.
+Resolve `<SHA>`, `<TAG>`, and `<VERSION>` at apply time per the action-pinning and version-comment rules in `ensure-renovate`. Pin `@commitlint/config-conventional` to the same value as `COMMITLINT_VERSION`, because the two packages release together.
 
 After writing the workflow, follow ensure-zizmor's "Local check for workflow-producing skills": run zizmor on it locally, apply safe autofixes, and report what remains.
 
