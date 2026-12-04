@@ -110,7 +110,7 @@ It reads these environment variables:
 | `HAMMOCK_PROMPT` | The `prompt.md` file of the `prepare` stage. |
 | `HAMMOCK_MODEL` | The model for pi. |
 | `HAMMOCK_PI_DIR` | The configuration directory of pi. |
-| `HAMMOCK_AGENT_TIMEOUT` | The time limit of the agent. It replaces `limits.agent`. The default is 35 minutes. |
+| `HAMMOCK_AGENT_TIMEOUT` | The time limit of the agent. The default is 35 minutes. |
 
 The stage does these steps:
 

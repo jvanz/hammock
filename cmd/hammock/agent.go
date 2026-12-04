@@ -18,11 +18,7 @@ func cmdRunAgent(ctx context.Context, _ *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	agentLimit, err := conf.Limits.AgentLimit(agent.DefaultAgentLimit)
-	if err != nil {
-		return err
-	}
-	agentLimit, err = durationEnv("HAMMOCK_AGENT_TIMEOUT", agentLimit)
+	agentLimit, err := durationEnv("HAMMOCK_AGENT_TIMEOUT", agent.DefaultAgentLimit)
 	if err != nil {
 		return err
 	}

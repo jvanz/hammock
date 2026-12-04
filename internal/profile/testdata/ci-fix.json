@@ -22,10 +22,6 @@
   "prompt": {
     "addendum": ".github/hammock/ci-fix-prompt.md"
   },
-  "limits": {
-    "agent": "35m",
-    "target": "15m"
-  },
   "pullRequest": {
     "label": "kind/automation",
     "titlePrefix": "chore(deps):",

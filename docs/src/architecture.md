@@ -42,7 +42,6 @@ The file has these sections:
 | `ignoreJobs` | Regular expressions for the names of jobs that Hammock ignores. The default is `^Hammock CI fix`. |
 | `sandbox` | The access that the build of the repository needs: nono groups, read paths, cache paths, environment variables, and network hosts. |
 | `prompt.addendum` | A file in the checkout with extra instructions for the agent. |
-| `limits` | The time limit for the agent (`agent`). The file may still set `target`; Hammock ignores it. |
 | `pullRequest` | The label, the title prefix, the sign-off, and the commit author of the pull request that Hammock opens. |
 
 The configuration file sets the trust boundary of a run. For this reason, the loader refuses fields that it does not know. A typo in a field name thus stops the run and cannot remove a protection without notice. The loader also refuses these values:
@@ -51,7 +50,6 @@ The configuration file sets the trust boundary of a run. For this reason, the lo
 - A protected glob with no reason, or with broken syntax.
 - A sandbox path that does not start with `/` or `$HOME/`.
 - A host name or an environment variable name that is not valid.
-- A time limit that is not a positive Go duration, for example `35m`.
 
 ## Safety layers
 

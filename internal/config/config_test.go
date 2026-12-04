@@ -3,7 +3,6 @@ package config
 import (
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -117,27 +116,11 @@ func TestSandboxChecks(t *testing.T) {
 	require.Error(t, c.Validate(), "a repeated domain must be refused")
 }
 
-func TestLimitsAndPullRequestChecks(t *testing.T) {
+func TestPullRequestChecks(t *testing.T) {
 	t.Parallel()
 	c := testConfig()
-	c.Limits.Agent = "bogus"
-	require.Error(t, c.Validate(), "a broken duration must be refused")
-	c = testConfig()
-	c.Limits.Target = "-1h"
-	require.Error(t, c.Validate(), "a negative duration must be refused")
-	c = testConfig()
 	c.PullRequest.Author = Author{}
 	require.Error(t, c.Validate(), "an author without a name must be refused")
-}
-
-func TestLimitsDefaults(t *testing.T) {
-	t.Parallel()
-	d, err := Limits{}.AgentLimit(35 * time.Minute)
-	require.NoError(t, err)
-	assert.Equal(t, 35*time.Minute, d)
-	d, err = Limits{Target: "15m"}.TargetLimit(time.Hour)
-	require.NoError(t, err)
-	assert.Equal(t, 15*time.Minute, d)
 }
 
 func TestMatch(t *testing.T) {

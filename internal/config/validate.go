@@ -5,7 +5,6 @@ import (
 	"path"
 	"regexp"
 	"strings"
-	"time"
 )
 
 // Validate checks every value of the configuration. The checks keep the file
@@ -30,12 +29,6 @@ func (c Config) Validate() error {
 		if err := validRelPath(c.Prompt.Addendum); err != nil {
 			return fmt.Errorf("prompt.addendum: %w", err)
 		}
-	}
-	if _, err := c.Limits.AgentLimit(time.Minute); err != nil {
-		return fmt.Errorf("limits.agent: %w", err)
-	}
-	if _, err := c.Limits.TargetLimit(time.Minute); err != nil {
-		return fmt.Errorf("limits.target: %w", err)
 	}
 	if err := c.PullRequest.validate(); err != nil {
 		return err

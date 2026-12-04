@@ -40,9 +40,6 @@ type Config struct {
 	Sandbox Sandbox `json:"sandbox"`
 	// Prompt names the repository text that the agent reads.
 	Prompt Prompt `json:"prompt"`
-	// Limits are the time limits of a run. Absent fields keep the defaults
-	// of the run.
-	Limits Limits `json:"limits"`
 	// PullRequest holds the settings of the pull request that hammock opens.
 	PullRequest PullRequest `json:"pullRequest"`
 }
@@ -100,15 +97,6 @@ type Prompt struct {
 	// Addendum is the path, in the checkout, of the repository part of the
 	// prompt of the agent.
 	Addendum string `json:"addendum"`
-}
-
-// Limits are the time limits of a run, as durations such as "35m".
-type Limits struct {
-	// Agent limits the time of the agent itself.
-	Agent string `json:"agent"`
-	// Target is accepted and ignored. The checks that verify a fix run on
-	// the pull request that Hammock opens for it, not during the run.
-	Target string `json:"target"`
 }
 
 // PullRequest holds the settings of the pull request that hammock opens.
