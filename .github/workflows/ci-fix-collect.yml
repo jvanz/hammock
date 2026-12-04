@@ -8,11 +8,15 @@ on:
   workflow_call:
     inputs:
       name:
-        description: Name of this fix. It must be the same in the three parts, and unique in the run.
+        description: Name of this fix. The three parts share their artifacts through this name, so use the same name in all of them. Use a different name for each fix in the same run.
         required: true
         type: string
       hammock-version:
         description: Release tag of Hammock to run, for example v0.1.0
+        required: true
+        type: string
+      hammock-sha256:
+        description: SHA-256 of hammock_linux_amd64.tar.gz in that release. The release lists it in checksums.txt.
         required: true
         type: string
       config:
@@ -57,13 +61,13 @@ jobs:
       - name: Install Hammock
         env:
           HAMMOCK_VERSION: ${{ inputs.hammock-version }}
+          HAMMOCK_SHA256: ${{ inputs.hammock-sha256 }}
         run: |
-          archive="hammock_linux_amd64.tar.gz"
-          url="https://github.com/moio/hammock/releases/download/${HAMMOCK_VERSION}"
-          curl -sSfL --retry 3 -o "$RUNNER_TEMP/$archive" "$url/$archive"
-          curl -sSfL --retry 3 -o "$RUNNER_TEMP/checksums.txt" "$url/checksums.txt"
-          (cd "$RUNNER_TEMP" && grep " $archive\$" checksums.txt | sha256sum -c -)
-          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" hammock
+          archive="$RUNNER_TEMP/hammock_linux_amd64.tar.gz"
+          curl -sSfL --retry 3 -o "$archive" \
+            "https://github.com/moio/hammock/releases/download/${HAMMOCK_VERSION}/hammock_linux_amd64.tar.gz"
+          echo "${HAMMOCK_SHA256}  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" hammock
 
       - name: Collect the logs of the failed jobs
         env:
