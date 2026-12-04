@@ -26,7 +26,6 @@ The agent is an action and not a workflow, so that your own steps can install th
       pull-requests: read
     uses: moio/hammock/.github/workflows/ci-fix-collect.yml@<sha> # v0.1.0
     with:
-      name: main
       hammock-version: v0.1.0
       hammock-sha256: <sha256 of hammock_linux_amd64.tar.gz>
 
@@ -36,7 +35,7 @@ The agent is an action and not a workflow, so that your own steps can install th
     runs-on: ubuntu-latest
     timeout-minutes: 75
     concurrency:
-      group: hammock-ci-fix-main-${{ github.event.pull_request.head.ref }}
+      group: hammock-ci-fix-${{ github.event.pull_request.head.ref }}
       cancel-in-progress: true
     permissions:
       contents: read
@@ -49,8 +48,7 @@ The agent is an action and not a workflow, so that your own steps can install th
       # The steps that install the toolchain of your repository go here.
       - uses: moio/hammock/actions/ci-fix@<sha> # v0.1.0
         with:
-          name: main
-          hammock-version: v0.1.0
+              hammock-version: v0.1.0
           hammock-sha256: <sha256 of hammock_linux_amd64.tar.gz>
 
   hammock-open-pr:
@@ -59,7 +57,6 @@ The agent is an action and not a workflow, so that your own steps can install th
     permissions: {}
     uses: moio/hammock/.github/workflows/ci-fix-open-pr.yml@<sha> # v0.1.0
     with:
-      name: main
       hammock-version: v0.1.0
       hammock-sha256: <sha256 of hammock_linux_amd64.tar.gz>
     secrets:
@@ -69,11 +66,10 @@ The agent is an action and not a workflow, so that your own steps can install th
 
 ## Inputs
 
-All parts take `name`, `hammock-version`, `hammock-sha256` and `config`.
+All parts take `hammock-version`, `hammock-sha256` and `config`.
 
 | Input | Default | Meaning |
 |---|---|---|
-| `name` | none | Names the artifacts of the fix. Use the same value in the three parts. It must be unique in the run: use two values if the run calls the CI fix twice. |
 | `hammock-version` | none | Release tag of the `hammock` binary, for example `v0.1.0`. Use the same release as the ref of the workflow and of the action: the pins of the sandbox and of the agent come from the ref. |
 | `hammock-sha256` | none | SHA-256 of `hammock_linux_amd64.tar.gz` in that release. `checksums.txt` of the release lists it. The download must match it. Keep it next to the version, so a tool such as Renovate can update both together. |
 | `config` | `.github/hammock/ci-fix.json` | Configuration of Hammock in the checkout. See [Configuration](architecture.md#configuration). |
@@ -90,6 +86,7 @@ The action also takes these inputs:
 
 ## Rules
 
+- Call the parts once per run. They share their artifacts through fixed names, so a second call in the same run would overwrite them. A second workflow file is a second run, and that is fine.
 - Name the three jobs `Hammock CI fix: …`. Otherwise the agent tries to fix the failure of its own jobs. A different name needs `ignoreJobs` in the configuration.
 - The collect part fails unless the event is `pull_request` and the branch is in the same repository. The other two parts need it, so they do not run after a failure. Never call it from `pull_request_target` or `workflow_run`.
 - The caller decides who may start it, for example only Renovate.

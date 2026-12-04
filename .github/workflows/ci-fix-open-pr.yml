@@ -8,10 +8,6 @@ name: Hammock CI fix, open the pull request
 on:
   workflow_call:
     inputs:
-      name:
-        description: Name of this fix. The three parts share their artifacts through this name, so use the same name in all of them. Use a different name for each fix in the same run.
-        required: true
-        type: string
       hammock-version:
         description: Release tag of Hammock to run, for example v0.1.0
         required: true
@@ -48,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
-      group: hammock-ci-fix-pr-${{ inputs.name }}-${{ github.event.pull_request.head.ref }}
+      group: hammock-ci-fix-pr-${{ github.event.pull_request.head.ref }}
       cancel-in-progress: false
     # The token of this job has no rights. The token of the GitHub App writes.
     permissions: {}
@@ -57,7 +53,7 @@ jobs:
         continue-on-error: true # no result, no pull request
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: hammock-ci-fix-result-${{ inputs.name }}
+          name: hammock-ci-fix-result
           path: ${{ runner.temp }}/hammock-result
 
       # Only look at the file that the agent cannot make into something else than text
