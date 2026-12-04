@@ -1,8 +1,8 @@
 # Architecture of the hammock CLI
 
-`hammock` is a command line tool that runs in a GitHub Actions workflow. Today it has one command, `hammock ci-fix`. This command proposes a fix when the CI run of a pull request fails. An AI agent writes the fix, and a person reviews it before anyone merges it.
+`hammock` is a command line tool that runs in a [GitHub Actions](https://docs.github.com/en/actions) workflow. Today it has one command, `hammock ci-fix`. This command proposes a fix when the CI run of a pull request fails. An AI agent writes the fix, and a person reviews it before anyone merges it.
 
-This document describes the parts of the tool and the rules that keep the agent contained. [ci-fix-pipeline.md](ci-fix-pipeline.md) describes the stages of the workflow in the order that they run.
+This document describes the parts of the tool and the rules that keep the agent contained. [stages.md](stages.md) describes the stages of the workflow in the order that they run.
 
 ## Terms
 
@@ -28,29 +28,6 @@ Each subcommand of `hammock ci-fix` is one stage of the workflow:
 | `run-agent` | On the runner | Starts the nono sandbox, runs pi in it, and records the change. A change counts only when it obeys the rules; the checks that verify it run on the opened pull request. |
 | `open-pr` | On the runner, with a token that can write | Applies the patch and opens a draft pull request. |
 
-## Configuration
-
-Every stage reads the same configuration file. The default path is `.github/hammock/ci-fix.json` in the checkout. The environment variable `HAMMOCK_CONFIG` sets a different path. [internal/profile/testdata/ci-fix.json](https://github.com/moio/hammock/blob/main/internal/profile/testdata/ci-fix.json) is a full example.
-
-The file has these sections:
-
-| Section | Purpose |
-|---|---|
-| `version` | The format version. It must be `1`. |
-| `checkout.writable` | The paths in the checkout that the agent can change. All other paths are read-only. |
-| `checkout.protected` | Globs of files in the writable paths that the agent must not change, each with a reason. |
-| `ignoreJobs` | Regular expressions for the names of jobs that Hammock ignores. The default is `^Hammock CI fix`. |
-| `sandbox` | The access that the build of the repository needs: nono groups, read paths, cache paths, environment variables, and network hosts. |
-| `prompt.addendum` | A file in the checkout with extra instructions for the agent. |
-| `pullRequest` | The label, the title prefix, the sign-off, and the commit author of the pull request that Hammock opens. |
-
-The configuration file sets the trust boundary of a run. For this reason, the loader refuses fields that it does not know. A typo in a field name thus stops the run and cannot remove a protection without notice. The loader also refuses these values:
-
-- A writable path that is absolute, that contains `..`, or that is in `.git` or `.github`.
-- A protected glob with no reason, or with broken syntax.
-- A sandbox path that does not start with `/` or `$HOME/`.
-- A host name or an environment variable name that is not valid.
-
 ## Safety layers
 
 The agent reads the code of a pull request that nobody reviewed yet. The code, the logs, and the agent itself are thus untrusted. Hammock uses these layers, in the order of a run:
@@ -60,7 +37,7 @@ The agent reads the code of a pull request that nobody reviewed yet. The code, t
    - A field name that Hammock does not know, for example `protectd` instead of `protected`. Otherwise, Hammock would ignore the field and the protected files would have no protection.
    - A protected glob that has no reason or is not valid.
 
-   See [Configuration](#configuration).
+   See [Configuration](configuration.md).
 2. The sandbox profile extends a built-in base that the configuration cannot change. The base blocks privilege escalation, isolates signals, and makes the checkout read-only except for the writable paths.
 3. The proxy of the sandbox reads the key of the model provider from `HAMMOCK_LLM_KEY` and adds it to each request. The agent never sees the key.
 4. The `sandbox-check` stage tests the sandbox before the agent starts. If one test fails, the job stops.

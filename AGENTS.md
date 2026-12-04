@@ -12,6 +12,8 @@ No backwards compatibility: do not add wrappers, compatibilty layers, etc. Corre
 
  - Use `skill-creator` to author or improve skills
  - Validate changed skills: `python3 .agents/skills/skill-creator/scripts/validate_skill.py --hammock .agents/skills/<name>`
+ - When you add a skill or change what it checks, fixes, or its `hammock-level`, update the docs in the same change: its page `docs/src/skills/<name>.md`, `docs/src/SUMMARY.md`, and the level table in `docs/src/skills/levels.md`. Run `mdbook build` in `docs/`.
+ - In the docs, link each external tool or project at its first mention on a page.
  - assume `sh` as the shell
 
 # Tests

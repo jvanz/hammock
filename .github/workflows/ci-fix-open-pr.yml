@@ -3,7 +3,7 @@ name: Hammock CI fix, open the pull request
 # Reusable. Call it from a job named "Hammock CI fix: open PR" that needs the job of the ci-fix
 # action. When the agent made a fix, it applies the patch and opens a draft pull request that
 # targets the branch of the failing pull request. It never runs the code of the repository. See
-# docs/src/reusable-workflow.md.
+# docs/src/automation/github.md.
 
 on:
   workflow_call:

@@ -27,17 +27,9 @@ To check Hammock readiness or improve a project, ask your agent **is this projec
 
 The `hammock` command line tool is written in Go. Run `make build` to build it into `bin/hammock`. Run `make test` to run the tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 
-## Levels
+## Documentation
 
-Skills carry a `hammock-level`, so a project can climb instead of facing everything at once:
-
-| Level | What it asks | Skills |
-|---|---|---|
-| `essential` | Only docs and metadata files change | readme, license, agents, contributing, github-templates |
-| `recommended` | Adds tooling and CI checks, with mechanical fixes | zizmor, commitlint, tests, renovate, release-notes, autoreleases |
-| `advanced` | Can require changing project code or ongoing effort | golangci-lint, golangci-lint golden config |
-
-A project at a level passes every skill at that level and below.
+The [book](docs/src/SUMMARY.md) explains the skills, their three levels (`essential`, `recommended`, `advanced`), and the automation scenarios, such as fixing red Renovate PRs with an AI agent.
 
 ## Status
 

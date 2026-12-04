@@ -1,6 +1,8 @@
-# Use the CI fix in your repository
+# Fix red Renovate PRs on GitHub
 
-The CI fix has three parts. Each part runs in its own job, so the code of the pull request and the agent never run next to a token that can write.
+This page shows how to add the [scenario](fix-red-renovate-prs.md) to a repository on [GitHub Actions](https://docs.github.com/en/actions). It is the only forge that Hammock supports today. See [Other forges](other-forges.md).
+
+The scenario has three parts on GitHub. Each part runs in its own job, so the code of the pull request and the agent never run next to a token that can write.
 
 | Part | Kind | Rights |
 |---|---|---|
@@ -48,7 +50,7 @@ The agent is an action and not a workflow, so that your own steps can install th
       # The steps that install the toolchain of your repository go here.
       - uses: moio/hammock/actions/ci-fix@<sha> # v0.1.0
         with:
-              hammock-version: v0.1.0
+          hammock-version: v0.1.0
           hammock-sha256: <sha256 of hammock_linux_amd64.tar.gz>
 
   hammock-open-pr:
@@ -71,15 +73,15 @@ All parts take `hammock-version`, `hammock-sha256` and `config`.
 | Input | Default | Meaning |
 |---|---|---|
 | `hammock-version` | none | Release tag of the `hammock` binary, for example `v0.1.0`. Use the same release as the ref of the workflow and of the action: the pins of the sandbox and of the agent come from the ref. |
-| `hammock-sha256` | none | SHA-256 of `hammock_linux_amd64.tar.gz` in that release. `checksums.txt` of the release lists it. The download must match it. Keep it next to the version, so a tool such as Renovate can update both together. |
-| `config` | `.github/hammock/ci-fix.json` | Configuration of Hammock in the checkout. See [Configuration](architecture.md#configuration). |
+| `hammock-sha256` | none | SHA-256 of `hammock_linux_amd64.tar.gz` in that release. `checksums.txt` of the release lists it. The download must match it. Keep it next to the version, so a tool such as [Renovate](https://docs.renovatebot.com) can update both together. |
+| `config` | `.github/hammock/ci-fix.json` | Configuration of Hammock in the checkout. See [Configuration](../reference/configuration.md). |
 
-The action also takes these inputs:
+The action also takes these inputs. [Choose a model](llm-providers.md) explains them.
 
 | Input | Default |
 |---|---|
 | `model` (also of `ci-fix-open-pr.yml`) | `claude-sonnet-5.5` |
-| `llm-key` | `github.token` (the Copilot models) |
+| `llm-key` | `github.token` (the [Copilot](https://github.com/features/copilot) models) |
 | `llm-url` | `https://api.githubcopilot.com` |
 | `llm-api` | `openai-completions` |
 | `llm-headers` | `{"Copilot-Integration-Id":"agentic-workflows"}` |
