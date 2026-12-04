@@ -1,0 +1,140 @@
+// Package collect saves what the agent needs to know about the failure of the
+// current workflow run: the log of every failed job, the changes of the pull
+// request, and the context of the run.
+package collect
+
+import (
+	"cmp"
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/moio/hammock/internal/config"
+	"github.com/moio/hammock/internal/gh"
+	"github.com/moio/hammock/internal/text"
+)
+
+// maxDiffBytes keeps a pull request that renames a vendor directory from
+// filling the context of the agent.
+const maxDiffBytes = 200000
+
+// Config is everything collect needs. The caller fills it in; the package never
+// reads the environment.
+type Config struct {
+	Repo   string
+	RunID  string
+	OutDir string
+
+	// Conf is the validated configuration of the run.
+	Conf config.Config
+
+	// Optional: the pull request that started the run.
+	PRNumber string
+	HeadRef  string
+	HeadSHA  string
+	BaseRef  string
+}
+
+// Validate reports the required fields that are empty, or a configuration that
+// does not hold a verified configuration of the run.
+func (c Config) Validate() error {
+	return config.Required("collect", map[string]bool{
+		"Repo": c.Repo != "", "RunID": c.RunID != "", "OutDir": c.OutDir != "",
+		"Conf": c.Conf.Version == config.Version,
+	})
+}
+
+// Run collects the failure context into cfg.OutDir. It reports how many failed
+// jobs it found.
+func Run(ctx context.Context, cfg Config) (int, error) {
+	if err := cfg.Validate(); err != nil {
+		return 0, err
+	}
+	logsDir := filepath.Join(cfg.OutDir, "logs")
+	if err := os.MkdirAll(logsDir, 0o750); err != nil {
+		return 0, err
+	}
+
+	client := gh.Client{}
+	failed, err := client.FailedJobs(ctx, cfg.Repo, cfg.RunID, ignoreJobs(cfg.Conf))
+	if err != nil {
+		return 0, err
+	}
+
+	for _, job := range failed {
+		logFile, createErr := os.Create(filepath.Join(logsDir, text.FileName(job.Name)+".log"))
+		if createErr != nil {
+			return 0, createErr
+		}
+		err = client.JobLog(ctx, logFile, cfg.Repo, job.ID)
+		_ = logFile.Close()
+		if err != nil {
+			return 0, err
+		}
+	}
+
+	if err = writeFailedJobs(filepath.Join(cfg.OutDir, "failed-jobs.json"), failed); err != nil {
+		return 0, err
+	}
+	if err = collectPRDiff(ctx, client, cfg); err != nil {
+		return 0, err
+	}
+	if err = writeContext(cfg); err != nil {
+		return 0, err
+	}
+	return len(failed), nil
+}
+
+// ignoreJobs names the jobs of sherpa itself, as the configuration wrote them,
+// or the default when the configuration set none.
+func ignoreJobs(c config.Config) []string {
+	if len(c.IgnoreJobs) > 0 {
+		return c.IgnoreJobs
+	}
+	return []string{config.IgnoreJobsDefault}
+}
+
+// collectPRDiff saves what the pull request changed. The diff is optional: a
+// pull request can be closed between the collection and this call, and the
+// agent can work from the logs alone, so a failure here only means that
+// pr.diff stays empty.
+func collectPRDiff(ctx context.Context, client gh.Client, cfg Config) error {
+	path := filepath.Join(cfg.OutDir, "pr.diff")
+	if cfg.PRNumber == "" {
+		return os.WriteFile(path, nil, 0o600)
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	if err = client.PRDiff(ctx, f, cfg.Repo, cfg.PRNumber, maxDiffBytes); err != nil {
+		fmt.Fprintf(os.Stderr, "sherpa: no diff of the pull request (the file stays empty): %v\n", err)
+	}
+	return nil
+}
+
+// writeFailedJobs renders the failed-jobs file. The file is for the agent and
+// for the person who reads the run, so it stays readable JSON.
+func writeFailedJobs(path string, jobs []gh.Job) error {
+	b, err := json.MarshalIndent(jobs, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(b, '\n'), 0o600)
+}
+
+// writeContext is the first thing the agent reads: the run that failed, and the
+// pull request that started it.
+func writeContext(cfg Config) error {
+	var b strings.Builder
+	b.WriteString("# Failure context\n\n")
+	fmt.Fprintf(&b, "- Pull request: #%s\n", cmp.Or(cfg.PRNumber, "unknown"))
+	fmt.Fprintf(&b, "- Branch: %s (commit %s)\n", cmp.Or(cfg.HeadRef, "unknown"), cmp.Or(cfg.HeadSHA, "unknown"))
+	fmt.Fprintf(&b, "- Base branch: %s\n", cmp.Or(cfg.BaseRef, "unknown"))
+	fmt.Fprintf(&b, "- Workflow run: https://github.com/%s/actions/runs/%s\n", cfg.Repo, cfg.RunID)
+	return os.WriteFile(filepath.Join(cfg.OutDir, "context.md"), []byte(b.String()), 0o600)
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "checkout": {
+    "writable": ["policies"],
+    "protected": [
+      { "glob": "**/Makefile", "reason": "the build files are maintained by people; propose the change in a comment instead" },
+      { "glob": "**/Cargo.toml", "reason": "the dependencies are maintained by people; propose the change in a comment instead" },
+      { "glob": "**/Cargo.lock", "reason": "the lock file follows Cargo.toml; it must not change on its own" },
+      { "glob": "**/*.mk", "reason": "the make includes are maintained by people; propose the change in a comment instead" },
+      { "glob": "**/metadata.yml", "reason": "the policy metadata is maintained by people; propose the change in a comment instead" }
+    ]
+  },
+  "ignoreJobs": ["^Sherpa CI fix"],
+  "sandbox": {
+    "groups": ["go_runtime", "go_runtime_linux", "rust_runtime"],
+    "read": ["/usr/include", "/usr/libexec", "/opt/hostedtoolcache", "$HOME/.kwctl", "$HOME/.binaryen", "$HOME/.opa"],
+    "caches": ["$HOME/.cargo/registry", "$HOME/.cargo/git", "$HOME/go/pkg", "$HOME/.cache/wasmtime", "$HOME/.cache/golangci-lint"],
+    "created": ["$HOME/.cache/go-build"],
+    "env": ["GOROOT", "GOPATH", "GOFLAGS", "GOTOOLCHAIN", "CARGO_HOME", "RUSTUP_HOME"],
+    "domains": ["proxy.golang.org", "sum.golang.org", "storage.googleapis.com", "index.crates.io", "static.crates.io", "crates.io", "static.rust-lang.org"]
+  },
+  "prompt": {
+    "addendum": ".github/sherpa/ci-fix-prompt.md"
+  },
+  "pullRequest": {
+    "label": "kind/automation",
+    "titlePrefix": "chore(deps):",
+    "signoff": true,
+    "author": { "name": "Kubewarden bot", "email": "cncf-kubewarden-maintainers@lists.cncf.io" }
+  }
+}

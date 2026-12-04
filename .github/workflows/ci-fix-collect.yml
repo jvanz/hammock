@@ -1,0 +1,85 @@
+name: Sherpa CI fix, collect the logs
+
+# Reusable. Call it from a job named "Sherpa CI fix: collect" when a job of a pull request fails.
+# It saves the logs of the failed jobs for the ci-fix action. It has no secret. See
+# docs/src/howtos/automatic-renovate-fixes-on-github.md.
+
+on:
+  workflow_call:
+    inputs:
+      sherpa-version:
+        description: Release tag of Hammock to run, for example v0.1.0
+        required: true
+        type: string
+      sherpa-sha256:
+        description: SHA-256 of sherpa_linux_amd64.tar.gz in that release. The release lists it in checksums.txt.
+        required: true
+        type: string
+      config:
+        description: Path of the configuration of Sherpa in the checkout
+        type: string
+        default: .github/sherpa/ci-fix.json
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  collect-logs:
+    name: Collect the logs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read # the logs of the jobs of this run
+      pull-requests: read # the changes of the pull request
+    steps:
+      - name: Check the event
+        env:
+          EVENT: ${{ github.event_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$EVENT" != pull_request ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Sherpa runs only on a pull_request event of a branch of this repository"
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          sparse-checkout: ${{ inputs.config }}
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Install Sherpa
+        env:
+          SHERPA_VERSION: ${{ inputs.sherpa-version }}
+          SHERPA_SHA256: ${{ inputs.sherpa-sha256 }}
+        run: |
+          archive="$RUNNER_TEMP/sherpa_linux_amd64.tar.gz"
+          curl -sSfL --retry 3 -o "$archive" \
+            "https://github.com/moio/hammock/releases/download/${SHERPA_VERSION}/sherpa_linux_amd64.tar.gz"
+          echo "${SHERPA_SHA256}  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" sherpa
+
+      - name: Collect the logs of the failed jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHERPA_CONFIG: ${{ inputs.config }}
+          OUT_DIR: ${{ runner.temp }}/sherpa-logs
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          "$RUNNER_TEMP/sherpa" ci-fix collect-logs
+
+      - name: Upload the logs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sherpa-ci-fix-logs
+          path: ${{ runner.temp }}/sherpa-logs
+          retention-days: 3

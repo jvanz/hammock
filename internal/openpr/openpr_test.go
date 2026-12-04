@@ -1,0 +1,152 @@
+package openpr
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/moio/hammock/internal/config"
+	"github.com/moio/hammock/internal/gh"
+)
+
+type fakeRepo struct {
+	tip, head string
+	calls     []string
+	message   string
+	author    config.Author
+}
+
+func (r *fakeRepo) Fetch(_ context.Context, branch string) (string, error) {
+	r.calls = append(r.calls, "fetch "+branch)
+	return r.tip, nil
+}
+func (r *fakeRepo) Head(context.Context) (string, error) { return r.head, nil }
+func (r *fakeRepo) Apply(_ context.Context, patch string) error {
+	r.calls = append(r.calls, "apply "+filepath.Base(patch))
+	return nil
+}
+func (r *fakeRepo) Commit(_ context.Context, a config.Author, msg string) error {
+	r.calls = append(r.calls, "commit")
+	r.author, r.message = a, msg
+	return nil
+}
+func (r *fakeRepo) ForcePush(_ context.Context, branch string) error {
+	r.calls = append(r.calls, "push "+branch)
+	return nil
+}
+
+type fakeForge struct {
+	existing int
+	created  *gh.NewPullRequest
+	updated  string
+}
+
+func (f *fakeForge) FindPullRequest(context.Context, string, string, string) (int, bool, error) {
+	return f.existing, f.existing != 0, nil
+}
+func (f *fakeForge) CreatePullRequest(_ context.Context, _ string, pr gh.NewPullRequest) (string, error) {
+	f.created = &pr
+	return "https://github.com/o/r/pull/9", nil
+}
+func (f *fakeForge) UpdatePullRequest(_ context.Context, _ string, _ int, _, body string) error {
+	f.updated = body
+	return nil
+}
+
+func testConfig(t *testing.T) Config {
+	t.Helper()
+	dir := t.TempDir()
+	write := func(name, content string) {
+		require.NoError(t, os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644))
+	}
+	write("fix.patch", "diff")
+	write("summary.md", "Fixed it. cc @someone\n")
+	return Config{
+		Repo: "o/r", PRNumber: 7, BaseBranch: "renovate/go", HeadSHA: "abc",
+		ResultDir: dir, Model: "m1", Label: "kind/automation",
+		TitlePrefix: "chore(deps):", Signoff: true, Author: config.Author{Name: "Test bot", Email: "t@example.org"},
+	}
+}
+
+func TestRunCreates(t *testing.T) {
+	t.Parallel()
+	repo, forge := &fakeRepo{tip: "abc", head: "abc"}, &fakeForge{}
+	res, err := Run(t.Context(), testConfig(t), repo, forge)
+	require.NoError(t, err)
+	assert.Equal(t, Created, res.Outcome)
+	assert.Equal(t, "https://github.com/o/r/pull/9", res.Ref)
+	assert.Equal(t, []string{
+		"fetch renovate/go", "apply fix.patch", "commit", "push sherpa/ci-fix/renovate/go",
+	}, repo.calls)
+	assert.Contains(t, repo.message, "Assisted-by: m1")
+	assert.Equal(t, "t@example.org", repo.author.Email)
+	pr := forge.created
+	require.NotNil(t, pr)
+	assert.Equal(t, "renovate/go", pr.Base)
+	assert.Equal(t, "sherpa/ci-fix/renovate/go", pr.Head)
+	assert.Equal(t, "kind/automation", pr.Label)
+	for _, want := range []string{"cc @\u200bsomeone", "#7", "not run any checks"} {
+		assert.Contains(t, pr.Body, want)
+	}
+	assert.NotContains(t, pr.Body, "sandbox", "the body must not claim that the change was verified")
+}
+
+func TestRunUpdatesExisting(t *testing.T) {
+	t.Parallel()
+	forge := &fakeForge{existing: 12}
+	res, err := Run(t.Context(), testConfig(t), &fakeRepo{tip: "abc", head: "abc"}, forge)
+	require.NoError(t, err)
+	assert.Equal(t, Updated, res.Outcome)
+	assert.Equal(t, "#12", res.Ref)
+	assert.Nil(t, forge.created)
+	assert.NotEmpty(t, forge.updated)
+}
+
+func TestRunStale(t *testing.T) {
+	t.Parallel()
+	repo, forge := &fakeRepo{tip: "newer", head: "abc"}, &fakeForge{}
+	res, err := Run(t.Context(), testConfig(t), repo, forge)
+	require.NoError(t, err)
+	require.Equal(t, Stale, res.Outcome)
+	assert.Len(t, repo.calls, 1, "a stale patch must change nothing")
+	assert.Nil(t, forge.created, "a stale patch must change nothing")
+}
+
+func TestRunWrongCheckout(t *testing.T) {
+	t.Parallel()
+	_, err := Run(t.Context(), testConfig(t), &fakeRepo{tip: "abc", head: "other"}, &fakeForge{})
+	require.ErrorContains(t, err, "other")
+}
+
+func TestRunWithoutSummary(t *testing.T) {
+	t.Parallel()
+	cfg := testConfig(t)
+	require.NoError(t, os.Remove(filepath.Join(cfg.ResultDir, "summary.md")))
+	forge := &fakeForge{}
+	_, err := Run(t.Context(), cfg, &fakeRepo{tip: "abc", head: "abc"}, forge)
+	require.NoError(t, err)
+	require.NotNil(t, forge.created)
+	assert.Contains(t, forge.created.Body, "The agent did not write a summary.")
+}
+
+func TestValidate(t *testing.T) {
+	t.Parallel()
+	good := testConfig(t)
+	require.NoError(t, good.Validate())
+	for name, mutate := range map[string]func(*Config){
+		"branch with a space":   func(c *Config) { c.BaseBranch = "a b" },
+		"branch with a flag":    func(c *Config) { c.BaseBranch = "x;rm" },
+		"empty branch":          func(c *Config) { c.BaseBranch = "" },
+		"pull request number 0": func(c *Config) { c.PRNumber = 0 },
+		"no repository":         func(c *Config) { c.Repo = "" },
+	} {
+		c := good
+		mutate(&c)
+		require.Error(t, c.Validate(), "%s must be refused", name)
+	}
+	require.Error(t, (Config{}).Validate(), "an empty config must be refused")
+}
