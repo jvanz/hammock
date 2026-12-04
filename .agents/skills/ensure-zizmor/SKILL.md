@@ -58,6 +58,17 @@ zizmor .
 
 When zizmor is not installed, say so and point to the GitHub Actions run instead.
 
+## Local check for workflow-producing skills
+
+Any skill that writes or edits GitHub Actions workflow content (not just this one) follows this convention instead of deferring validation to a final, end-of-sweep zizmor run:
+
+1. Immediately after writing or editing the workflow file, if zizmor is installed locally, run `zizmor <path>` on it.
+2. Apply safe autofixes with `zizmor --fix=safe <path>` on a clean working tree, then re-run `zizmor <path>` to confirm what remains. Never use `--fix=all` or `--fix=unsafe-only` unattended; those need human review.
+3. Report any remaining findings to the user; do not fix those yourself, per Converge above.
+4. When zizmor is not installed, say so and point to the GitHub Actions run instead.
+
+This applies to every `uses:` line and permission the skill adds, not just lines copied from a template.
+
 ## Check (read-only)
 
 When the user asks to verify rather than fix:

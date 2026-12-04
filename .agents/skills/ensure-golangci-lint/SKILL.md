@@ -35,6 +35,8 @@ Resolve `<SHA>` and `<TAG>` for `actions/checkout`, `actions/setup-go`, and `gol
 
 Set `GOLANGCI_LINT_VERSION` in the workflow `env:`. Renovate uses `env:` rather than a bare `with: version:` string because its GitHub Actions preset only tracks `_VERSION` environment variables, not arbitrary `with:` fields.
 
+After writing the workflow, follow ensure-zizmor's "Local check for workflow-producing skills": run zizmor on it locally, apply safe autofixes, and report what remains.
+
 ## Renovate
 
 Renovate setup itself is `ensure-renovate`; run its Converge when the repo lacks it.

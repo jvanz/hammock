@@ -48,5 +48,5 @@ The goal is one level at a time: fix what the target level needs, not what highe
 
 After the report, offer two paths and let the user pick:
 
-- **Fix all in one go**: propose the combined batch of fixes for the target level with an importance ordering (🔴 first, then 🟡; within a level, order by how much the fix unblocks the rest — e.g. a license fix before changelog work that references it). Apply only after approval, then re-run each touched skill's check to confirm convergence.
+- **Fix all in one go**: propose the combined batch of fixes for the target level with an importance ordering (🔴 first, then 🟡; within a level, order by how much the fix unblocks the rest — e.g. a license fix before changelog work that references it). At the `recommended` level, `ensure-zizmor` always goes first regardless of its status: it establishes the security-scan baseline that every other skill's generated workflow content follows (see ensure-zizmor's "Local check for workflow-producing skills"). Apply only after approval, then re-run each touched skill's check to confirm convergence — workflow files are already zizmor-clean at that point, since each skill checked its own output as it generated it.
 - **Step by step**: walk through skills in the same importance ordering, one at a time — report, propose, apply, re-check — so the user can steer between steps.
