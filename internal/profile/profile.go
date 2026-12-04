@@ -35,6 +35,12 @@ type Input struct {
 //nolint:gochecknoglobals // read-only table
 var GitHubDomains = []string{"github.com", "codeload.github.com", "objects.githubusercontent.com"}
 
+// ProxyPort is the port on which the agent inside the sandbox reaches the
+// proxy of nono. The provider configuration of pi names it, and the run of the
+// sandbox fixes the proxy to it. A fixed port keeps the two from drifting
+// apart.
+const ProxyPort = "18080"
+
 // envBuiltIn keeps the values that every run needs: the settings of the
 // runner, and the settings of the run itself. The settings of the toolchains
 // of the build come from the configuration of the repository.

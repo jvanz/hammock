@@ -1,8 +1,9 @@
 // Package prepare turns the configuration of the run into the files and the
-// directories that the workflow needs before the sandbox starts:
+// directories of the sandbox before it starts:
 //
-//	DIR/profile.json  the profile of the nono sandbox
-//	DIR/prompt.md     the prompt of the agent, from the core and the addendum
+//	DIR/profile.json          the profile of the nono sandbox
+//	DIR/prompt.md             the prompt of the agent
+//	PIDir/models.json         the provider configuration of pi
 //
 // It also creates the cache directories that the profile lets the sandbox
 // write in: the sandbox cannot create them itself, and a cache of a build tool
@@ -13,6 +14,7 @@
 package prepare
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -34,6 +36,14 @@ type Runner struct {
 	// LLM is the URL of the model provider, which the proxy of the sandbox
 	// forwards to.
 	LLM string
+	// PIDir is the configuration directory of pi on the runner.
+	PIDir string
+	// Model is the model of the agent, as pi names it.
+	Model string
+	// LLMAPI is the API of the model provider, as pi names it.
+	LLMAPI string
+	// LLMAPIHeaders are the headers for the model provider, a JSON object.
+	LLMAPIHeaders string
 }
 
 // Run writes the files and creates the caches of the run.
@@ -43,6 +53,9 @@ func Run(r Runner) error {
 	}
 	if r.LLM == "" {
 		return fmt.Errorf("the URL of the model provider must not be empty")
+	}
+	if r.PIDir == "" {
+		return fmt.Errorf("the directory of pi must not be empty")
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
@@ -68,6 +81,9 @@ func Run(r Runner) error {
 	}); err != nil {
 		return err
 	}
+	if err = writeModels(r); err != nil {
+		return err
+	}
 	text, err := addendum(r.Conf)
 	if err != nil {
 		return err
@@ -77,6 +93,32 @@ func Run(r Runner) error {
 		Protected: r.Conf.Checkout.Protected,
 		Addendum:  text,
 	})
+}
+
+// writeModels writes the provider configuration of pi: the agent meets the
+// proxy of nono on the fixed port of the sandbox, and the proxy adds the key
+// of the model provider to every request. The agent never sees the key.
+func writeModels(r Runner) error {
+	if err := json.Unmarshal([]byte(r.LLMAPIHeaders), &map[string]any{}); err != nil {
+		return fmt.Errorf("the headers of the model provider are not a JSON object")
+	}
+	b, err := json.Marshal(map[string]any{"providers": map[string]any{
+		//nolint:gosec // apiKey names the variable of the key, not a key
+		"llm": map[string]any{
+			"baseUrl": "http://127.0.0.1:" + profile.ProxyPort + "/llm",
+			"api":     r.LLMAPI,
+			"apiKey":  "$HAMMOCK_LLM_TOKEN",
+			"headers": r.LLMAPIHeaders,
+			"models":  []map[string]string{{"id": r.Model, "name": r.Model}},
+		},
+	}})
+	if err != nil {
+		return err
+	}
+	if err = os.MkdirAll(r.PIDir, 0o750); err != nil {
+		return fmt.Errorf("create the directory of pi: %w", err)
+	}
+	return os.WriteFile(filepath.Join(r.PIDir, "models.json"), b, 0o600)
 }
 
 // addendum reads the file that the configuration names, relative to the

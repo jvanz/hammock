@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/moio/hammock/internal/config"
+	"github.com/moio/hammock/internal/profile"
 )
 
 func conf() config.Config {
@@ -33,8 +34,12 @@ func TestRunPreparesTheFilesAndTheCaches(t *testing.T) {
 	dir := t.TempDir()
 	require.NoError(t, os.WriteFile("ADDENDUM.md", []byte("## The addendum\n\nwith text.\n"), 0o644))
 	t.Cleanup(func() { os.Remove("ADDENDUM.md") })
+	pdir := t.TempDir()
 
-	require.NoError(t, Run(Runner{Conf: conf(), Base: dir, LLM: "https://upstream"}))
+	require.NoError(t, Run(Runner{
+		Conf: conf(), Base: dir, LLM: "https://upstream", PIDir: pdir,
+		Model: "m", LLMAPI: "openai-completions", LLMAPIHeaders: `{"X":"y"}`,
+	}))
 
 	// The caches are on the real home directory, and so are the directories
 	// that are only created, never granted.
@@ -54,16 +59,36 @@ func TestRunPreparesTheFilesAndTheCaches(t *testing.T) {
 	for _, want := range []string{"  - policies", "**/Cargo.lock - the lock file follows Cargo.toml", "## The addendum"} {
 		assert.Contains(t, string(p), want)
 	}
+
+	// The provider configuration of pi points at the proxy of the sandbox.
+	models, err := os.ReadFile(filepath.Join(pdir, "models.json"))
+	require.NoError(t, err)
+	assert.Contains(t, string(models), "http://127.0.0.1:"+profile.ProxyPort+"/llm")
+	assert.Contains(t, string(models), "$HAMMOCK_LLM_TOKEN")
 }
 
 func TestRunRefusesTheWrongInput(t *testing.T) {
 	t.Parallel()
-	require.Error(t, Run(Runner{Conf: conf(), Base: "", LLM: "https://upstream"}),
-		"a run without a directory must be refused")
-	require.Error(t, Run(Runner{Conf: conf(), Base: t.TempDir(), LLM: ""}),
-		"a run without an upstream must be refused")
-	require.Error(t, Run(Runner{Conf: config.Config{}, Base: t.TempDir(), LLM: "https://upstream"}),
-		"a run without its configuration must be refused")
+	pdir := t.TempDir()
+	full := func() Runner {
+		return Runner{Conf: conf(), Base: t.TempDir(), LLM: "https://upstream", PIDir: pdir,
+			Model: "m", LLMAPI: "openai-completions", LLMAPIHeaders: `{"X":"y"}`}
+	}
+	r := full()
+	r.Base = ""
+	require.Error(t, Run(r), "a run without a directory must be refused")
+	r = full()
+	r.LLM = ""
+	require.Error(t, Run(r), "a run without an upstream must be refused")
+	r = full()
+	r.Conf = config.Config{}
+	require.Error(t, Run(r), "a run without its configuration must be refused")
+	r = full()
+	r.PIDir = ""
+	require.Error(t, Run(r), "a run without the directory of pi must be refused")
+	r = full()
+	r.LLMAPIHeaders = "not json"
+	require.Error(t, Run(r), "headers that are not a JSON object must be refused")
 }
 
 func TestRunRefusesAMissingAddendum(t *testing.T) {

@@ -27,6 +27,7 @@ import (
 	"github.com/moio/hammock/internal/execx"
 	"github.com/moio/hammock/internal/git"
 	"github.com/moio/hammock/internal/patchcheck"
+	"github.com/moio/hammock/internal/profile"
 	"github.com/moio/hammock/internal/progress"
 	"github.com/moio/hammock/internal/text"
 )
@@ -53,17 +54,32 @@ const (
 	StatusError    = "error"     // the run broke before any of the above
 )
 
+// piScript runs pi in the sandbox. The paths of the run come in through the
+// environment of the sandbox, so that the script carries no quoting hazards;
+// the profile lets the sandbox pass every variable in it on to pi. The shell
+// wraps pi only to keep the text that pi prints about itself off the log of
+// the step and in the error file where the result of the run keeps it.
+const piScript = `exec pi --mode json --agent-dir "$HAMMOCK_PI_DIR" --no-approve \
+  --no-extensions --no-mcp --no-skills --no-prompt-templates --no-themes \
+  --offline --session-dir "$HAMMOCK_OUT/sessions" --provider llm \
+  --model "$HAMMOCK_MODEL" --tools read,bash,edit,write,grep,find,ls \
+  @"$HAMMOCK_PROMPT" \
+  "The failure is described in $HAMMOCK_LOGS. Write your summary to $HAMMOCK_OUT/summary.md." \
+  2>"$HAMMOCK_OUT/agent.err"`
+
 // seconds is the whole number of seconds since t.
 func seconds(t time.Time) int { return int(time.Since(t).Seconds()) }
 
 // Config is everything a run needs. The caller fills it in; the package never
 // reads the environment.
 type Config struct {
-	LogsDir    string    // read-only: the failure context of collect
+	Profile    string    // the profile file of the nono sandbox for this run
+	PIPrefix   string    // read-only: the npm prefix of pi on the runner
 	OutDir     string    // writable: the results of the run
-	PromptFile string    // the instructions of the agent
+	PIDir      string    // the configuration directory of pi, also read by pi
+	LogsDir    string    // read-only: the failure context of collect, also read by pi
+	PromptFile string    // the instructions of the agent, read by pi
 	Model      string    // the pi model of the run
-	PIDir      string    // the configuration directory of pi
 	Log        io.Writer // the log of the step: progress lines and results
 	AgentLimit time.Duration
 	// Conf is the validated configuration of the run: the rules for the
@@ -75,8 +91,9 @@ type Config struct {
 // configuration of the run that is missing.
 func (c Config) Validate() error {
 	return config.Required("agent", map[string]bool{
-		"LogsDir": c.LogsDir != "", "OutDir": c.OutDir != "", "PromptFile": c.PromptFile != "",
-		"Model": c.Model != "", "PIDir": c.PIDir != "", "Log": c.Log != nil, "Conf": c.Conf.Version == config.Version,
+		"Profile": c.Profile != "", "PIPrefix": c.PIPrefix != "", "OutDir": c.OutDir != "",
+		"PIDir": c.PIDir != "", "LogsDir": c.LogsDir != "", "PromptFile": c.PromptFile != "",
+		"Model": c.Model != "", "Log": c.Log != nil, "Conf": c.Conf.Version == config.Version,
 	})
 }
 
@@ -105,8 +122,11 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 		return writeStatus(cfg, StatusError, agentErr)
 	}
 
-	// The .git directory is read-only in the sandbox, so the git commands that
-	// record the work of the agent write to the result directory instead.
+	// The recording of the change runs on the runner, outside the sandbox:
+	// only pi and the build of the repository run in the sandbox, so nothing
+	// else can write to the result paths. The git commands write their index
+	// and objects to the result directory instead of .git, so that the patch
+	// is the change of one run against the commit that failed CI.
 	env, err := git.ScratchEnv(cfg.OutDir)
 	if err != nil {
 		return writeStatus(cfg, StatusError, err)
@@ -150,35 +170,24 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 	return writeStatus(cfg, StatusFixed, nil)
 }
 
-// runPi starts pi in the JSON mode and streams its events to the log. The call
-// returns when pi is done; every event is already on its way to or in the log.
+// runPi runs pi inside the nono sandbox and streams its events to the log. The
+// sandbox only holds pi and what the build of the repository runs, so nothing
+// else can write to the result paths or reach the key of the model provider.
+// The call returns when pi is done; every event is already on its way to or in
+// the log. The events reach the reader unmodified: nono passes them through,
+// and the runner captures them without a terminal, which keeps nono from
+// putting a terminal between the sandbox and the reader.
 func runPi(ctx context.Context, cfg Config) error {
-	// pi must not load anything of the checkout of the pull request, so that
-	// nothing the agent works on can change the behavior of the agent.
-	piFlags := []string{
-		"--mode", "json",
-		"--agent-dir", cfg.PIDir,
-		"--no-approve", "--no-extensions", "--no-mcp", "--no-skills",
-		"--no-prompt-templates", "--no-themes",
-		"--offline",
-		"--session-dir", filepath.Join(cfg.OutDir, "sessions"),
-		"--provider", "llm", "--model", cfg.Model,
-		"--tools", "read,bash,edit,write,grep,find,ls",
-		"@" + cfg.PromptFile,
-		fmt.Sprintf("The failure is described in %s. Write your summary to %s/summary.md.",
-			cfg.LogsDir, cfg.OutDir),
-	}
 	cmdCtx, cancel := context.WithTimeout(ctx, cfg.AgentLimit)
 	defer cancel()
-	cmd := exec.CommandContext(cmdCtx, "pi", piFlags...)
+	//nolint:gosec // the program is nono, and the arguments come from the validated run
+	cmd := exec.CommandContext(cmdCtx, "nono", "run",
+		"--profile", cfg.Profile, "--silent", "--no-diagnostics",
+		"--proxy-port", profile.ProxyPort, "--allow-cwd",
+		"--allow", cfg.OutDir, "--allow", cfg.PIDir,
+		"--read", cfg.LogsDir, "--read", cfg.PIPrefix,
+		"--", "sh", "-c", piScript)
 	execx.Graceful(cmd)
-
-	errFile, err := os.Create(filepath.Join(cfg.OutDir, "agent.err"))
-	if err != nil {
-		return err
-	}
-	defer errFile.Close()
-	cmd.Stderr = errFile
 
 	jsonl, err := os.Create(filepath.Join(cfg.OutDir, "agent.jsonl"))
 	if err != nil {

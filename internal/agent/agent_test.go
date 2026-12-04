@@ -18,13 +18,13 @@ func TestValidate(t *testing.T) {
 	t.Parallel()
 	conf := config.Config{Version: config.Version}
 	full := Config{
-		LogsDir: "/logs", OutDir: "/out", PromptFile: "/p.md", Model: "m", PIDir: "/pi",
-		Log: io.Discard, Conf: conf,
+		Profile: "/profile.json", PIPrefix: "/pi", LogsDir: "/logs", OutDir: "/out",
+		PromptFile: "/p.md", Model: "m", PIDir: "/pi", Log: io.Discard, Conf: conf,
 	}
 	require.NoError(t, full.Validate(), "a complete config must be valid")
 	err := Config{}.Validate()
 	require.Error(t, err, "an empty config must be invalid")
-	for _, field := range []string{"LogsDir", "OutDir", "PromptFile", "Model", "PIDir", "Log", "Conf"} {
+	for _, field := range []string{"Profile", "PIPrefix", "LogsDir", "OutDir", "PromptFile", "Model", "PIDir", "Log", "Conf"} {
 		require.ErrorContains(t, err, field, "the error must name %s", field)
 	}
 }

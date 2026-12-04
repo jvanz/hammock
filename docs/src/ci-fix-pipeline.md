@@ -18,7 +18,11 @@ The stages run in this order:
               v
  +--------------------------+
  | 3. sandbox-check CANARY  |  nono sandbox
- | 4. run-agent             |  nono sandbox
+ +--------------------------+
+              |
+              v
+ +--------------------------+
+ | 4. run-agent             |  runner; starts the nono sandbox
  +--------------------------+
               |  status = fixed
               v
@@ -68,12 +72,17 @@ It reads these environment variables:
 | Variable | Value |
 |---|---|
 | `HAMMOCK_LLM_URL` | The URL of the model provider. The default is `https://api.githubcopilot.com`. |
+| `HAMMOCK_PI_DIR` | The configuration directory of pi. |
+| `HAMMOCK_MODEL` | The model of the agent. |
+| `HAMMOCK_LLM_API` | The API of the model provider, as pi names it. |
+| `HAMMOCK_LLM_HEADERS` | Headers for the model provider, as a JSON object. |
 
 The stage does these steps:
 
 1. It creates the directories of `sandbox.caches` and `sandbox.created`. The sandbox cannot create them itself.
 2. It writes `DIR/profile.json`, the nono profile. The profile adds the values of `sandbox` to a built-in base. The proxy forwards the requests of the model to `HAMMOCK_LLM_URL`.
-3. It writes `DIR/prompt.md`, the prompt of the agent. The prompt holds the core text, the writable and protected paths, and the text of the `prompt.addendum` file.
+3. It writes `HAMMOCK_PI_DIR/models.json`, the provider configuration of pi. pi reaches the proxy of the sandbox on its port, and the proxy adds the key of the model to each request.
+4. It writes `DIR/prompt.md`, the prompt of the agent. The prompt holds the core text, the writable and protected paths, and the text of the `prompt.addendum` file.
 
 If the `prompt.addendum` file does not exist, the stage fails.
 
@@ -99,24 +108,26 @@ A line that starts with `SANDBOX LEAK:` tells you that the sandbox allowed a blo
 
 ## 4. run-agent
 
-This stage runs the agent and records its change. The workflow runs it inside the same sandbox as the `sandbox-check` stage.
+This stage runs the agent and records its change. It runs on the runner, outside the sandbox. The stage starts the nono sandbox of the run with pi inside, so that the sandbox holds nothing else than pi and what the build of the repository runs.
 
 It reads these environment variables:
 
 | Variable | Value |
 |---|---|
+| `HAMMOCK_PROFILE` | The `profile.json` file of the `prepare` stage. |
+| `HAMMOCK_PI_PREFIX` | The npm prefix of pi on the runner, which the sandbox reads. |
 | `HAMMOCK_LOGS` | The output directory of the `collect-logs` stage. The agent can only read it. |
 | `HAMMOCK_OUT` | The result directory. The agent writes `summary.md` here. |
+| `HAMMOCK_PI_DIR` | The configuration directory of pi. |
 | `HAMMOCK_PROMPT` | The `prompt.md` file of the `prepare` stage. |
 | `HAMMOCK_MODEL` | The model for pi. |
-| `HAMMOCK_PI_DIR` | The configuration directory of pi. |
 | `HAMMOCK_AGENT_TIMEOUT` | The time limit of the agent. The default is 35 minutes. |
 
 The stage does these steps:
 
-1. It starts pi with the prompt. pi does not load extensions, skills, MCP servers, prompt templates, or themes.
-2. It prints a short line for each event of the agent to the log of the step. It saves all the events to `agent.jsonl`.
-3. When the agent stops, it records the change of the agent as `candidate.patch`. The `.git` directory is read-only, so `git` writes its index and its objects to the result directory.
+1. It starts pi with the prompt in the sandbox. pi does not load extensions, skills, MCP servers, prompt templates, or themes.
+2. It prints a short line for each event of the agent to the log of the step. It saves all the events to `agent.jsonl`, on the runner. The events reach the reader unmodified: the sandbox passes them through, and the runner captures them without a terminal.
+3. When the agent stops, it records the change of the agent as `candidate.patch`. The recording runs on the runner; `git` writes its index and its objects to the result directory, so that `.git` of the checkout stays at the commit that failed CI.
 4. It compares the changed files with `checkout.writable` and `checkout.protected`.
 5. It copies the change to `fix.patch`.
 6. It writes the result to the `status` file and prints `[hammock] result: <status>`.

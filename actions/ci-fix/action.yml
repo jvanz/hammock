@@ -41,7 +41,9 @@ runs:
         package-manager-cache: false
 
     # The sandbox, the agent and Hammock live outside of the workspace, so they do not end up in
-    # the patch. The steps call them by path: a step before this one cannot replace them.
+    # the patch. The steps call Hammock by path: a step before this one cannot replace it. The
+    # step that runs the agent puts the sandbox on its own PATH, and names the profile through
+    # the HAMMOCK_PROFILE variable that the profile cannot change.
     - name: Install Hammock, the sandbox and the agent
       shell: bash
       env:
@@ -75,27 +77,24 @@ runs:
         path: ${{ runner.temp }}/hammock/logs
 
     # The files that the sandbox reads are in a directory outside of the workspace. The sandbox
-    # cannot change them.
+    # cannot change them. prepare also writes the provider configuration of pi: the agent calls
+    # the proxy of nono on the port of the sandbox, and the proxy adds the key of the model.
     - name: Prepare the sandbox
       shell: bash
       env:
         HAMMOCK_CONFIG: ${{ inputs.config }}
         HAMMOCK_LLM_URL: ${{ inputs.llm-url }}
-        LLM_API: ${{ inputs.llm-api }}
-        LLM_HEADERS: ${{ inputs.llm-headers }}
-        MODEL: ${{ inputs.model }}
+        HAMMOCK_PI_DIR: ${{ runner.temp }}/hammock/pi-home
+        HAMMOCK_MODEL: ${{ inputs.model }}
+        HAMMOCK_LLM_API: ${{ inputs.llm-api }}
+        HAMMOCK_LLM_HEADERS: ${{ inputs.llm-headers }}
       run: |
         base="$RUNNER_TEMP/hammock"
-        mkdir -p "$base/pi-home" "$base/out"
+        mkdir -p "$base/out"
         echo canary > "$base/canary"
         # This also creates the caches of the build tools: the sandbox can write in them, but it
         # cannot create them.
         "$base/support/hammock" ci-fix prepare "$base"
-
-        # The agent calls the proxy of nono on this port. The proxy adds the key of the model.
-        jq -n --arg api "$LLM_API" --arg model "$MODEL" --argjson headers "$LLM_HEADERS" \
-          '{providers: {llm: {baseUrl: "http://127.0.0.1:18080/llm", api: $api, apiKey: "$HAMMOCK_LLM_TOKEN",
-            headers: $headers, models: [{id: $model, name: $model}]}}}' >"$base/pi-home/models.json"
 
     # Stops the job when the runner cannot enforce the profile
     - name: Check the sandbox
@@ -114,17 +113,15 @@ runs:
         # nono keeps this key. The agent only gets a token that works with the proxy of nono.
         HAMMOCK_LLM_KEY: ${{ inputs.llm-key }}
         HAMMOCK_CONFIG: ${{ inputs.config }}
-        HAMMOCK_MODEL: ${{ inputs.model }}
       run: |
         base="$RUNNER_TEMP/hammock"
-        export HAMMOCK_LOGS="$base/logs" HAMMOCK_OUT="$base/out" HAMMOCK_PI_DIR="$base/pi-home" \
-          HAMMOCK_PROMPT="$base/prompt.md" PATH="$base/pi/node_modules/.bin:$PATH"
-        "$base/bin/nono" run --profile "$base/profile.json" --silent --proxy-port 18080 --allow-cwd \
-          --allow "$HAMMOCK_OUT" --allow "$HAMMOCK_PI_DIR" \
-          --read "$HAMMOCK_LOGS" --read "$base/support" --read "$base/pi" \
-          -- "$base/support/hammock" ci-fix run-agent
+        export HAMMOCK_PROFILE="$base/profile.json" HAMMOCK_PI_PREFIX="$base/pi" \
+          HAMMOCK_LOGS="$base/logs" HAMMOCK_OUT="$base/out" HAMMOCK_PI_DIR="$base/pi-home" \
+          HAMMOCK_PROMPT="$base/prompt.md" PATH="$base/pi/node_modules/.bin:$base/bin:$PATH"
+        "$base/support/hammock" ci-fix run-agent
 
-    # Only look at the file that the agent cannot make into something else than text
+    # The step only looks at the status file, which hammock writes on the runner, outside of the
+    # sandbox. The summary.md that the agent wrote is in the uploaded result.
     - name: Read the result
       shell: bash
       run: |

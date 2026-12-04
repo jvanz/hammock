@@ -25,7 +25,7 @@ Each subcommand of `hammock ci-fix` is one stage of the workflow:
 | `collect-logs` | On the runner | Saves the logs of the failed jobs, the diff of the pull request, and the context of the run. |
 | `prepare DIR` | On the runner | Writes the sandbox profile and the prompt of the agent. Creates the cache directories. |
 | `sandbox-check CANARY_FILE` | In the sandbox | Makes sure that the sandbox blocks what it must block and allows what the agent needs. |
-| `run-agent` | In the sandbox | Runs the agent and records its change. A change counts only when it obeys the rules; the checks that verify it run on the opened pull request. |
+| `run-agent` | On the runner | Starts the nono sandbox, runs pi in it, and records the change. A change counts only when it obeys the rules; the checks that verify it run on the opened pull request. |
 | `open-pr` | On the runner, with a token that can write | Applies the patch and opens a draft pull request. |
 
 ## Configuration
