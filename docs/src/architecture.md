@@ -25,7 +25,7 @@ Each subcommand of `hammock ci-fix` is one stage of the workflow:
 | `collect-logs` | On the runner | Saves the logs of the failed jobs, the diff of the pull request, and the context of the run. |
 | `prepare DIR` | On the runner | Writes the sandbox profile and the prompt of the agent. Creates the cache directories. |
 | `sandbox-check CANARY_FILE` | In the sandbox | Makes sure that the sandbox blocks what it must block and allows what the agent needs. |
-| `run-agent` | In the sandbox | Runs the agent, then makes sure that the change obeys the rules and that `make test` and `make lint` pass. |
+| `run-agent` | In the sandbox | Runs the agent and records its change. A change counts only when it obeys the rules; the checks that verify it run on the opened pull request. |
 | `open-pr` | On the runner, with a token that can write | Applies the patch and opens a draft pull request. |
 
 ## Configuration
@@ -42,7 +42,7 @@ The file has these sections:
 | `ignoreJobs` | Regular expressions for the names of jobs that Hammock ignores. The default is `^Hammock CI fix`. |
 | `sandbox` | The access that the build of the repository needs: nono groups, read paths, cache paths, environment variables, and network hosts. |
 | `prompt.addendum` | A file in the checkout with extra instructions for the agent. |
-| `limits` | The time limits for the agent (`agent`) and for one `make` target (`target`). |
+| `limits` | The time limit for the agent (`agent`). The file may still set `target`; Hammock ignores it. |
 | `pullRequest` | The label, the title prefix, the sign-off, and the commit author of the pull request that Hammock opens. |
 
 The configuration file sets the trust boundary of a run. For this reason, the loader refuses fields that it does not know. A typo in a field name thus stops the run and cannot remove a protection without notice. The loader also refuses these values:
@@ -68,8 +68,7 @@ The agent reads the code of a pull request that nobody reviewed yet. The code, t
 4. The `sandbox-check` stage tests the sandbox before the agent starts. If one test fails, the job stops.
 5. pi starts with `--no-extensions`, `--no-skills`, `--no-mcp`, `--no-prompt-templates`, and `--no-themes`. Thus nothing in the checkout can change the behavior of the agent.
 6. After the agent stops, Hammock rejects a change to a file outside the writable paths or in a protected path.
-7. `make test` and `make lint` must pass on the changed checkout. Otherwise Hammock does not keep the patch.
-8. Every `git` command disables hooks, the file system monitor, external diff programs, and the pager. The checkout cannot run code through `git`.
-9. Text from untrusted sources gets a `| ` prefix in the log, so the runner does not read it as a workflow command. In the pull request body, Hammock shortens the summary of the agent and disables `@` mentions.
-10. The `open-pr` stage has a token that can write, so it never runs code from the repository. It only runs `git` and `gh`.
-11. Hammock opens a draft pull request against the branch of the failing pull request, not against `main`. A person must review and merge it.
+7. Every `git` command disables hooks, the file system monitor, external diff programs, and the pager. The checkout cannot run code through `git`.
+8. Text from untrusted sources gets a `| ` prefix in the log, so the runner does not read it as a workflow command. In the pull request body, Hammock shortens the summary of the agent and disables `@` mentions.
+9. The `open-pr` stage has a token that can write, so it never runs code from the repository. It only runs `git` and `gh`.
+10. Hammock opens a draft pull request against the branch of the failing pull request, not against `main`. A person must review and merge it. The checks of CI run on the pull request, and they are what decide whether the fix works.

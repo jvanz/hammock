@@ -3,9 +3,8 @@
 // configuration keeps out of its hands.
 //
 // The agent is asked to stay within bounds, but asking is not checking: this
-// package is the check. It runs before any verification, so a change that
-// breaks the rules is rejected before the tool spends time on the commands
-// that verify the fix.
+// package is the check. It runs after the agent stops, so a change that breaks
+// the rules is rejected before Hammock keeps it.
 package patchcheck
 
 import (

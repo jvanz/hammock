@@ -90,7 +90,7 @@ The action also takes these inputs:
 - Name the three jobs `Hammock CI fix: …`. Otherwise the agent tries to fix the failure of its own jobs. A different name needs `ignoreJobs` in the configuration.
 - The collect part fails unless the event is `pull_request` and the branch is in the same repository. The other two parts need it, so they do not run after a failure. Never call it from `pull_request_target` or `workflow_run`.
 - The caller decides who may start it, for example only Renovate.
-- `timeout-minutes` of the fix job must be longer than `limits.agent` plus the time of `make test` and `make lint`.
+- `timeout-minutes` of the fix job must be longer than `limits.agent`. The checks that verify the fix run on the pull request that Hammock opens, not in the fix job.
 - Pass the secrets one by one. Do not use `secrets: inherit`.
 - The GitHub App needs the rights to write contents and pull requests, and no right for workflows.
 - The configuration comes from the checkout of the pull request. A pull request that changes it changes the rules of its own fix.

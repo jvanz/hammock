@@ -106,7 +106,8 @@ type Prompt struct {
 type Limits struct {
 	// Agent limits the time of the agent itself.
 	Agent string `json:"agent"`
-	// Target limits the time of one check of a fix.
+	// Target is accepted and ignored. The checks that verify a fix run on
+	// the pull request that Hammock opens for it, not during the run.
 	Target string `json:"target"`
 }
 

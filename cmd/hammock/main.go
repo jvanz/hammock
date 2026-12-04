@@ -4,7 +4,7 @@
 //
 //	hammock ci-fix collect-logs  save what the agent needs to know about the failed run
 //	hammock ci-fix prepare DIR   write the files of the sandbox and create its caches
-//	hammock ci-fix run-agent     run the pi agent in the sandbox and verify its change
+//	hammock ci-fix run-agent     run the pi agent in the sandbox and record its change
 //	hammock ci-fix sandbox-check CANARY  check that the sandbox blocks what it must block
 //	hammock ci-fix open-pr       apply the fix and open a draft pull request for it
 //
@@ -58,7 +58,7 @@ func newCommand() *cli.Command {
 				},
 				{
 					Name:   "run-agent",
-					Usage:  "run the pi agent in the sandbox and verify its change",
+					Usage:  "run the pi agent in the sandbox and record its change",
 					Action: cmdRunAgent,
 				},
 				{

@@ -1,13 +1,14 @@
-// Package agent runs the pi agent on the failing checkout and verifies its
-// change: the change counts only when the test suite and the linters of the
-// checkout pass again.
+// Package agent runs the pi agent on the failing checkout and records its
+// change. The change counts only when it obeys the rules of the fix workflow;
+// the checks that verify the fix run on the pull request that Hammock opens
+// for it.
 //
 // Everything the agent produces goes to the result directory of the run:
 //
-//	fix.patch      the change of the agent, only when the checks pass
+//	fix.patch      the change of the agent
 //	summary.md     the text of the agent for the pull request
-//	status         fixed | rejected | no-change | checks-fail | error
-//	candidate.patch, verify.log, agent.jsonl, agent.err, sessions/
+//	status         fixed | rejected | no-change | error
+//	candidate.patch, agent.jsonl, agent.err, sessions/
 package agent
 
 import (
@@ -31,31 +32,25 @@ import (
 )
 
 // Defaults for the limits of a run; the caller applies them. A step of the
-// workflow holds a time limit of its own, and these two keep a stuck build or
-// a distracted agent from eating all of it.
+// workflow holds a time limit of its own, and this one keeps a distracted
+// agent from eating all of it.
 const (
-	DefaultAgentLimit  = 35 * time.Minute
-	DefaultTargetLimit = 15 * time.Minute
+	DefaultAgentLimit = 35 * time.Minute
 )
 
 // Sizes of the output that the agent run prints or reads.
 const (
-	verifyTailLines  = 30               // lines of a failed check in the log
 	summaryHeadLines = 60               // lines of the summary of the agent in the log
 	scanBufferBytes  = 64 * 1024        // first size of the buffer for a line of pi
 	scanLimitBytes   = 32 * 1024 * 1024 // the longest line of pi
 )
 
-// PassPrefix starts the line of verify.log that reports a passed check.
-const PassPrefix = "== PASS: "
-
 // Result statuses, written to the status file of the run.
 const (
-	StatusFixed      = "fixed"       // the checks pass again, fix.patch is the change
-	StatusRejected   = "rejected"    // the change breaks the rules of the fix workflow
-	StatusNoChange   = "no-change"   // the agent changed nothing
-	StatusChecksFail = "checks-fail" // the change does not make the checks pass
-	StatusError      = "error"       // the run broke before any of the above
+	StatusFixed    = "fixed"     // the change obeys the rules, fix.patch is the change
+	StatusRejected = "rejected"  // the change breaks the rules of the fix workflow
+	StatusNoChange = "no-change" // the agent changed nothing
+	StatusError    = "error"     // the run broke before any of the above
 )
 
 // seconds is the whole number of seconds since t.
@@ -64,14 +59,13 @@ func seconds(t time.Time) int { return int(time.Since(t).Seconds()) }
 // Config is everything a run needs. The caller fills it in; the package never
 // reads the environment.
 type Config struct {
-	LogsDir     string    // read-only: the failure context of collect
-	OutDir      string    // writable: the results of the run
-	PromptFile  string    // the instructions of the agent
-	Model       string    // the pi model of the run
-	PIDir       string    // the configuration directory of pi
-	Log         io.Writer // the log of the step: progress lines and results
-	AgentLimit  time.Duration
-	TargetLimit time.Duration
+	LogsDir    string    // read-only: the failure context of collect
+	OutDir     string    // writable: the results of the run
+	PromptFile string    // the instructions of the agent
+	Model      string    // the pi model of the run
+	PIDir      string    // the configuration directory of pi
+	Log        io.Writer // the log of the step: progress lines and results
+	AgentLimit time.Duration
 	// Conf is the validated configuration of the run: the rules for the
 	// changed files, and the names of the jobs that this run must not react to.
 	Conf config.Config
@@ -86,10 +80,10 @@ func (c Config) Validate() error {
 	})
 }
 
-// Run starts the agent, verifies its change and writes the result files. It
-// returns the status value. A rejected patch, a failing check and a break of
-// the run are all results, recorded in the status file. The error means that
-// the run could not even start or record its status.
+// Run starts the agent and writes the result files. It returns the status
+// value. A rejected patch and a break of the run are both results, recorded in
+// the status file. The error means that the run could not even start or record
+// its status.
 func Run(ctx context.Context, cfg Config) (string, error) {
 	if err := cfg.Validate(); err != nil {
 		return StatusError, err
@@ -153,62 +147,7 @@ func Run(ctx context.Context, cfg Config) (string, error) {
 		return writeStatus(cfg, StatusRejected, nil)
 	}
 
-	return verify(ctx, cfg, patch)
-}
-
-// verify runs the checks of the checkout on the changed tree. The patch is
-// what the agent wrote; the files that the checks write are not part of it.
-// A hammock-ready repository runs its test suite and its linters with
-// `make test` and `make lint`, and every job of CI runs at least one of the
-// two.
-func verify(ctx context.Context, cfg Config, patch string) (string, error) {
-	logFile, err := os.Create(filepath.Join(cfg.OutDir, "verify.log"))
-	if err != nil {
-		return writeStatus(cfg, StatusError, err)
-	}
-	defer logFile.Close()
-
-	ok := true
-	for _, check := range []string{"test", "lint"} {
-		fmt.Fprintf(logFile, "== make %s\n", check)
-		fmt.Fprintf(cfg.Log, "%sverify: make %s\n", text.ProcPrefix, check)
-		started := time.Now()
-		out, checkErr := runCheck(ctx, cfg, check)
-		if checkErr != nil {
-			fmt.Fprintf(logFile, "== FAIL: make %s\n", check)
-			fmt.Fprintf(
-				cfg.Log,
-				"%sverify: FAIL make %s (%d seconds). The end of its output, without the download lines:\n",
-				text.ProcPrefix,
-				check,
-				seconds(started),
-			)
-			fmt.Fprint(cfg.Log, text.Quote(text.TailLines(string(out), verifyTailLines)))
-			ok = false
-		} else {
-			fmt.Fprintf(logFile, "%smake %s\n", PassPrefix, check)
-			fmt.Fprintf(cfg.Log, "%sverify: PASS make %s (%d seconds)\n",
-				text.ProcPrefix, check, seconds(started))
-		}
-		fmt.Fprintf(logFile, "%s\n", strings.TrimSuffix(string(out), "\n"))
-	}
-
-	if !ok {
-		return writeStatus(cfg, StatusChecksFail, nil)
-	}
-	if err = os.WriteFile(filepath.Join(cfg.OutDir, "fix.patch"), []byte(patch), 0o600); err != nil {
-		return writeStatus(cfg, StatusError, err)
-	}
 	return writeStatus(cfg, StatusFixed, nil)
-}
-
-// runCheck runs one of the checks from the root of the checkout and returns
-// its output.
-func runCheck(ctx context.Context, cfg Config, check string) ([]byte, error) {
-	cmdCtx, cancel := context.WithTimeout(ctx, cfg.TargetLimit)
-	defer cancel()
-	cmd := exec.CommandContext(cmdCtx, "make", check)
-	return execx.File(cmdCtx, cmd, cfg.OutDir)
 }
 
 // runPi starts pi in the JSON mode and streams its events to the log. The call

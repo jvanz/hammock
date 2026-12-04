@@ -8,7 +8,6 @@ package execx
 import (
 	"context"
 	"fmt"
-	"os"
 	"os/exec"
 	"syscall"
 	"time"
@@ -36,24 +35,4 @@ func Run(ctx context.Context, cmd *exec.Cmd) error {
 		return fmt.Errorf("%s: %w", cmd.Path, err)
 	}
 	return nil
-}
-
-// File runs cmd like Run and collects its standard output and its standard
-// error in a file of outDir: the output of a long run does not have to stay in
-// memory, and the caller can show the end of the output of a failed run.
-func File(ctx context.Context, cmd *exec.Cmd, outDir string) ([]byte, error) {
-	f, err := os.CreateTemp(outDir, "output.")
-	if err != nil {
-		return nil, fmt.Errorf("create the output file: %w", err)
-	}
-	path := f.Name()
-	defer os.Remove(path)
-	cmd.Stdout, cmd.Stderr = f, f
-	runErr := Run(ctx, cmd)
-	_ = f.Close() // the reads below need the writes of the flushed process
-	out, readErr := os.ReadFile(path)
-	if readErr != nil {
-		return nil, fmt.Errorf("read the output of %s: %w", cmd.Path, readErr)
-	}
-	return out, runErr
 }

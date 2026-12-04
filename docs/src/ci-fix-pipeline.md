@@ -99,7 +99,7 @@ A line that starts with `SANDBOX LEAK:` tells you that the sandbox allowed a blo
 
 ## 4. run-agent
 
-This stage runs the agent and tests its change. The workflow runs it inside the same sandbox as the `sandbox-check` stage.
+This stage runs the agent and records its change. The workflow runs it inside the same sandbox as the `sandbox-check` stage.
 
 It reads these environment variables:
 
@@ -111,7 +111,6 @@ It reads these environment variables:
 | `HAMMOCK_MODEL` | The model for pi. |
 | `HAMMOCK_PI_DIR` | The configuration directory of pi. |
 | `HAMMOCK_AGENT_TIMEOUT` | The time limit of the agent. It replaces `limits.agent`. The default is 35 minutes. |
-| `HAMMOCK_TARGET_TIMEOUT` | The time limit of one `make` target. It replaces `limits.target`. The default is 15 minutes. |
 
 The stage does these steps:
 
@@ -119,21 +118,19 @@ The stage does these steps:
 2. It prints a short line for each event of the agent to the log of the step. It saves all the events to `agent.jsonl`.
 3. When the agent stops, it records the change of the agent as `candidate.patch`. The `.git` directory is read-only, so `git` writes its index and its objects to the result directory.
 4. It compares the changed files with `checkout.writable` and `checkout.protected`.
-5. It runs `make test` and `make lint`, and writes their output to `verify.log`.
-6. If both targets pass, it copies the change to `fix.patch`.
-7. It writes the result to the `status` file and prints `[hammock] result: <status>`.
+5. It copies the change to `fix.patch`.
+6. It writes the result to the `status` file and prints `[hammock] result: <status>`.
 
 The `status` file holds one of these values:
 
 | Status | Meaning |
 |---|---|
-| `fixed` | `make test` and `make lint` pass. `fix.patch` holds the change. |
+| `fixed` | The change obeys the rules. `fix.patch` holds the change. |
 | `rejected` | The agent changed a file outside the writable paths, or a protected file. |
 | `no-change` | The agent changed nothing. |
-| `checks-fail` | `make test` or `make lint` fails with the change. |
 | `error` | The run stopped before it got a result, for example at a timeout. |
 
-The stage succeeds for all five values. The next stage needs `fix.patch`, so run it only when the `status` is `fixed`.
+The stage succeeds for all four values. The next stage needs `fix.patch`, so run it only when the `status` is `fixed`.
 
 ## 5. open-pr
 
@@ -158,7 +155,7 @@ The stage does these steps:
 3. It makes sure that the checkout is at `HEAD_SHA`.
 4. It applies `fix.patch` and commits it with the author of `pullRequest.author`. If `pullRequest.signoff` is `true`, the commit gets a `Signed-off-by` line.
 5. It force-pushes the commit to the branch `hammock/ci-fix/<BASE_BRANCH>`. A new attempt replaces the previous one.
-6. It writes the body of the pull request. The body holds a warning, the `make` targets that passed, and the summary of the agent.
+6. It writes the body of the pull request. The body holds a warning and the summary of the agent.
 7. If a pull request from the fix branch is open, it updates the title and the body. If not, it opens a new draft pull request with the label.
 
 At the end, the stage prints `created: <url>` or `updated: #<number>`.

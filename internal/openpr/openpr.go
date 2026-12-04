@@ -18,7 +18,6 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/moio/hammock/internal/agent"
 	"github.com/moio/hammock/internal/config"
 	"github.com/moio/hammock/internal/gh"
 	"github.com/moio/hammock/internal/text"
@@ -27,16 +26,13 @@ import (
 // maxSummaryRunes limits the text of the agent in the body of the pull request.
 const maxSummaryRunes = 6000
 
-// maxChecks limits the list of passed checks in the body.
-const maxChecks = 20
-
 // Config is everything that opening the pull request needs.
 type Config struct {
 	Repo        string        // owner/name
 	PRNumber    int           // the failing pull request
 	BaseBranch  string        // its branch; the new pull request targets it
 	HeadSHA     string        // the commit of BaseBranch that CI ran on
-	ResultDir   string        // fix.patch, summary.md and verify.log of the agent job
+	ResultDir   string        // fix.patch and summary.md of the agent job
 	Model       string        // the model of the agent, for the commit message
 	Label       string        // label of the new pull request
 	TitlePrefix string        // the start of the title, from the configuration
@@ -184,39 +180,20 @@ func commitMessage(title, model string) string {
 
 // agentResult is what the agent job left in the result directory.
 type agentResult struct {
-	Passed  []string // the make targets that passed again
-	Summary string   // the text of the agent, safe to put in a pull request
+	Summary string // the text of the agent, safe to put in a pull request
 }
 
 // readResult reads the files of the agent job that go in the pull request. The
-// agent wrote them, so the summary is cut and defused. A missing file only
-// means that the section stays empty.
+// agent wrote it, so the summary is cut and defused. A missing file only means
+// that the section stays empty.
 func readResult(dir string) (agentResult, error) {
-	var r agentResult
-	verify, err := os.ReadFile(filepath.Join(dir, "verify.log"))
-	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return r, err
-	}
-	r.Passed = passedTargets(string(verify))
-
 	summary, err := os.ReadFile(filepath.Join(dir, "summary.md"))
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
-		return r, err
+		return agentResult{}, err
 	}
-	r.Summary = text.DefuseMentions(text.Clip(strings.TrimSpace(string(summary)), maxSummaryRunes))
-	return r, nil
-}
-
-// passedTargets lists the targets that the verification log reports as passed,
-// at most maxChecks.
-func passedTargets(verifyLog string) []string {
-	var passed []string
-	for line := range strings.SplitSeq(verifyLog, "\n") {
-		if target, ok := strings.CutPrefix(line, agent.PassPrefix); ok && len(passed) < maxChecks {
-			passed = append(passed, target)
-		}
-	}
-	return passed
+	return agentResult{
+		Summary: text.DefuseMentions(text.Clip(strings.TrimSpace(string(summary)), maxSummaryRunes)),
+	}, nil
 }
 
 //nolint:gochecknoglobals // parsed once, read-only
@@ -226,11 +203,10 @@ var bodyTemplate = template.Must(template.New("body").Parse(`> [!WARNING]
 CI failed on #{{.Number}}. This pull request targets its branch ({{.Base}}), not ` + "`main`" + `.
 Merge it into that branch if the change is right, or close it.
 
-The agent ran these checks again in its sandbox, and they passed. CI runs on this pull request too.
+The change of the agent has not run any checks yet. CI runs on the commits of this pull
+request, and its checks are what decide whether the fix is right. Read the change and the
+results of CI with care before you merge.
 
-{{range .Passed}}- ` + "`{{.}}`" + `
-{{else}}- none
-{{end}}
 ## Summary of the agent
 
 {{if .Summary}}{{.Summary}}{{else}}The agent did not write a summary.{{end}}
@@ -242,8 +218,7 @@ func renderBody(cfg Config, r agentResult) (string, error) {
 	err := bodyTemplate.Execute(&b, struct {
 		Number  int
 		Base    string
-		Passed  []string
 		Summary string
-	}{cfg.PRNumber, "`" + cfg.BaseBranch + "`", r.Passed, r.Summary})
+	}{cfg.PRNumber, "`" + cfg.BaseBranch + "`", r.Summary})
 	return b.String(), err
 }

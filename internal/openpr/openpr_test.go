@@ -4,7 +4,6 @@ import (
 	"context"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -66,10 +65,6 @@ func testConfig(t *testing.T) Config {
 	}
 	write("fix.patch", "diff")
 	write("summary.md", "Fixed it. cc @someone\n")
-	write(
-		"verify.log",
-		"== make -C policies/x lint\n== PASS: policies/x lint\nnoise\n== FAIL: policies/y test\n== PASS: policies/x test\n",
-	)
 	return Config{
 		Repo: "o/r", PRNumber: 7, BaseBranch: "renovate/go", HeadSHA: "abc",
 		ResultDir: dir, Model: "m1", Label: "kind/automation",
@@ -94,10 +89,10 @@ func TestRunCreates(t *testing.T) {
 	assert.Equal(t, "renovate/go", pr.Base)
 	assert.Equal(t, "hammock/ci-fix/renovate/go", pr.Head)
 	assert.Equal(t, "kind/automation", pr.Label)
-	for _, want := range []string{"- `policies/x lint`", "- `policies/x test`", "cc @\u200bsomeone", "#7"} {
+	for _, want := range []string{"cc @\u200bsomeone", "#7", "not run any checks"} {
 		assert.Contains(t, pr.Body, want)
 	}
-	assert.NotContains(t, pr.Body, "policies/y", "a failed target must not be listed")
+	assert.NotContains(t, pr.Body, "sandbox", "the body must not claim that the change was verified")
 }
 
 func TestRunUpdatesExisting(t *testing.T) {
@@ -131,14 +126,11 @@ func TestRunWithoutSummary(t *testing.T) {
 	t.Parallel()
 	cfg := testConfig(t)
 	require.NoError(t, os.Remove(filepath.Join(cfg.ResultDir, "summary.md")))
-	require.NoError(t, os.Remove(filepath.Join(cfg.ResultDir, "verify.log")))
 	forge := &fakeForge{}
 	_, err := Run(t.Context(), cfg, &fakeRepo{tip: "abc", head: "abc"}, forge)
 	require.NoError(t, err)
 	require.NotNil(t, forge.created)
-	for _, want := range []string{"- none", "The agent did not write a summary."} {
-		assert.Contains(t, forge.created.Body, want)
-	}
+	assert.Contains(t, forge.created.Body, "The agent did not write a summary.")
 }
 
 func TestValidate(t *testing.T) {
@@ -157,10 +149,4 @@ func TestValidate(t *testing.T) {
 		require.Error(t, c.Validate(), "%s must be refused", name)
 	}
 	require.Error(t, (Config{}).Validate(), "an empty config must be refused")
-}
-
-func TestPassedTargetsAreLimited(t *testing.T) {
-	t.Parallel()
-	log := strings.Repeat("== PASS: d t\n", 50)
-	assert.Len(t, passedTargets(log), maxChecks)
 }
