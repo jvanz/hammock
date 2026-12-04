@@ -45,3 +45,4 @@
     - [ensure-tests](reference/skills/ensure-tests.md)
     - [ensure-zizmor](reference/skills/ensure-zizmor.md)
     - [ensure-golangci-lint-golden-config](reference/skills/ensure-golangci-lint-golden-config.md)
+    - [ensure-renovate-autofix](reference/skills/ensure-renovate-autofix.md)

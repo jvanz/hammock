@@ -1,0 +1,51 @@
+# Add these jobs to the workflow that runs the testsuite. Replace each <placeholder>.
+# <ci job> is the id of the testsuite job, <login> is renovate[bot].
+  hammock-collect:
+    name: "Hammock CI fix: collect"
+    needs: <ci job>
+    if: >-
+      ${{ always() && needs.<ci job>.result == 'failure'
+      && github.event_name == 'pull_request'
+      && github.event.pull_request.user.login == '<login>' }}
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    uses: moio/hammock/.github/workflows/ci-fix-collect.yml@<SHA> # <TAG>
+    with:
+      hammock-version: <TAG>
+      hammock-sha256: <SHA256>
+
+  hammock-fix:
+    name: "Hammock CI fix: fix"
+    needs: hammock-collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    concurrency:
+      group: hammock-ci-fix-${{ github.event.pull_request.head.ref }}
+      cancel-in-progress: true
+    permissions:
+      contents: read
+      copilot-requests: write # only to use the Copilot models
+    steps:
+      - uses: actions/checkout@<SHA> # <TAG>
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      # The steps that install the toolchain of the testsuite job go here.
+      - uses: moio/hammock/actions/ci-fix@<SHA> # <TAG>
+        with:
+          hammock-version: <TAG>
+          hammock-sha256: <SHA256>
+
+  hammock-open-pr:
+    name: "Hammock CI fix: open PR"
+    needs: hammock-fix
+    permissions: {}
+    uses: moio/hammock/.github/workflows/ci-fix-open-pr.yml@<SHA> # <TAG>
+    with:
+      hammock-version: <TAG>
+      hammock-sha256: <SHA256>
+    secrets:
+      app-id: ${{ secrets.APP_ID }}
+      app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
