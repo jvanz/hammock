@@ -2,7 +2,7 @@ name: Hammock CI fix, collect the logs
 
 # Reusable. Call it from a job named "Hammock CI fix: collect" when a job of a pull request fails.
 # It saves the logs of the failed jobs for the ci-fix action. It has no secret. See
-# docs/src/automation/github.md.
+# docs/src/howtos/automatic-renovate-fixes-on-github.md.
 
 on:
   workflow_call:

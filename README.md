@@ -29,7 +29,7 @@ The `hammock` command line tool is written in Go. Run `make build` to build it i
 
 ## Documentation
 
-The [book](docs/src/SUMMARY.md) explains the skills, their three levels (`essential`, `recommended`, `advanced`), and the automation scenarios, such as fixing red Renovate PRs with an AI agent.
+The [book](docs/src/SUMMARY.md) explains the skills, their three levels (`essential`, `recommended`, `advanced`), and the automation scenarios, such as automatic fixes for Renovate pull requests from an AI agent.
 
 ## Status
 

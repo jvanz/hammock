@@ -8,13 +8,13 @@ Hammock has two parts.
 
 A skill is a set of instructions for a coding agent. Each skill checks one part of a project, for example the license file or the lint setup. It can also fix what it finds. You run skills on your own machine, with the agent that you already use.
 
-Skills have three levels, so a project can improve one step at a time. Start with [What a skill is](skills/overview.md).
+Skills have three levels, so a project can improve one step at a time. Start with [Skills and levels](explanations/skills-and-levels.md).
 
 ## Automation
 
-Automation runs without a person at the keyboard. Today Hammock has one scenario: when [Renovate](https://docs.renovatebot.com) opens a pull request and the checks fail, an agent proposes a fix. A person reviews the fix before anyone merges it. Start with [Unattended work](automation/overview.md).
+Automation runs without a person at the keyboard. Today Hammock has one scenario: when [Renovate](https://docs.renovatebot.com) opens a pull request and the checks fail, an agent proposes a fix. A person reviews the fix before anyone merges it. Start with [Automatic fixes for Renovate pull requests](explanations/automatic-renovate-fixes.md).
 
 ## Where to start
 
-1. To improve a project, ask your agent: "Is this project hammock ready?" See [Check a whole project](skills/readiness-sweep.md).
-2. To get fixes for red Renovate pull requests, read [Fix red Renovate PRs](automation/fix-red-renovate-prs.md).
+1. To improve a project, follow the [Quick start](quick-start.md).
+2. To get automatic fixes for Renovate pull requests, follow the [tutorials](tutorials/first-automatic-fix.md) or read [Automatic fixes for Renovate pull requests](explanations/automatic-renovate-fixes.md).
