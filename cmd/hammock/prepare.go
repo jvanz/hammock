@@ -20,9 +20,8 @@ func cmdPrepareSandbox(_ context.Context, cmd *cli.Command) error {
 		return err
 	}
 	return prepare.Run(prepare.Runner{
-		Conf:  conf,
-		Base:  cmd.Args().Get(0),
-		LLM:   envOr("HAMMOCK_LLM_URL", "https://api.githubcopilot.com"),
-		About: envOr("HAMMOCK_DESCRIPTION", "Sandbox of the AI agent that proposes a fix for a failing CI run"),
+		Conf: conf,
+		Base: cmd.Args().Get(0),
+		LLM:  envOr("HAMMOCK_LLM_URL", "https://api.githubcopilot.com"),
 	})
 }

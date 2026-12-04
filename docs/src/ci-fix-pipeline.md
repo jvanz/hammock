@@ -68,7 +68,6 @@ It reads these environment variables:
 | Variable | Value |
 |---|---|
 | `HAMMOCK_LLM_URL` | The URL of the model provider. The default is `https://api.githubcopilot.com`. |
-| `HAMMOCK_DESCRIPTION` | The description of the run in the profile. Optional. |
 
 The stage does these steps:
 

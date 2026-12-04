@@ -34,8 +34,6 @@ type Runner struct {
 	// LLM is the URL of the model provider, which the proxy of the sandbox
 	// forwards to.
 	LLM string
-	// About describes the run in the profile, for the person who read it.
-	About string
 }
 
 // Run writes the files and creates the caches of the run.
@@ -66,7 +64,7 @@ func Run(r Runner) error {
 	if err = profile.Write(filepath.Join(r.Base, "profile.json"), profile.Input{
 		Conf:        r.Conf,
 		Upstream:    r.LLM,
-		Description: r.About,
+		Description: "Sandbox of the AI agent that proposes a fix for a failing CI run",
 	}); err != nil {
 		return err
 	}

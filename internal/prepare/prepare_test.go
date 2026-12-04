@@ -34,7 +34,7 @@ func TestRunPreparesTheFilesAndTheCaches(t *testing.T) {
 	require.NoError(t, os.WriteFile("ADDENDUM.md", []byte("## The addendum\n\nwith text.\n"), 0o644))
 	t.Cleanup(func() { os.Remove("ADDENDUM.md") })
 
-	require.NoError(t, Run(Runner{Conf: conf(), Base: dir, LLM: "https://upstream", About: "d"}))
+	require.NoError(t, Run(Runner{Conf: conf(), Base: dir, LLM: "https://upstream"}))
 
 	// The caches are on the real home directory, and so are the directories
 	// that are only created, never granted.
