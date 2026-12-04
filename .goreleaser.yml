@@ -3,6 +3,9 @@ builds:
   - env:
       - CGO_ENABLED=0
     main: ./cmd/sherpa
+    # GoReleaser would otherwise name the binary after the module path
+    # (hammock); the command is sherpa.
+    binary: sherpa
     flags:
       - -trimpath
     ldflags:
