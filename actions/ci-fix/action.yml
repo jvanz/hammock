@@ -1,19 +1,19 @@
-name: Hammock CI fix
+name: Sherpa CI fix
 description: >-
-  Runs the AI agent of Hammock in a sandbox, on the checkout of a failed pull request. Run it after
+  Runs the AI agent in a sandbox, on the checkout of a failed pull request. Run it after
   the checkout and the setup of the toolchain of the repository. It reads the logs of
   ci-fix-collect.yml and writes the result for ci-fix-open-pr.yml.
 
 inputs:
-  hammock-version:
+  sherpa-version:
     description: Release tag of Hammock to run, for example v0.1.0
     required: true
-  hammock-sha256:
-    description: SHA-256 of hammock_linux_amd64.tar.gz in that release. The release lists it in checksums.txt.
+  sherpa-sha256:
+    description: SHA-256 of sherpa_linux_amd64.tar.gz in that release. The release lists it in checksums.txt.
     required: true
   config:
-    description: Path of the configuration of Hammock in the checkout
-    default: .github/hammock/ci-fix.json
+    description: Path of the configuration of Sherpa in the checkout
+    default: .github/sherpa/ci-fix.json
   model:
     description: Model of the agent
     default: claude-sonnet-5.5
@@ -40,26 +40,26 @@ runs:
         node-version: "24"
         package-manager-cache: false
 
-    # The sandbox, the agent and Hammock live outside of the workspace, so they do not end up in
-    # the patch. The steps call Hammock by path: a step before this one cannot replace it. The
+    # The sandbox, the agent and Sherpa live outside of the workspace, so they do not end up in
+    # the patch. The steps call Sherpa by path: a step before this one cannot replace it. The
     # step that runs the agent puts nono and pi on its own PATH. It hands the profile to nono
     # on the command line, so nothing in the sandbox can reach it.
-    - name: Install Hammock, the sandbox and the agent
+    - name: Install Sherpa, the sandbox and the agent
       shell: bash
       env:
         ACTION_PATH: ${{ github.action_path }}
-        HAMMOCK_VERSION: ${{ inputs.hammock-version }}
-        HAMMOCK_SHA256: ${{ inputs.hammock-sha256 }}
+        SHERPA_VERSION: ${{ inputs.sherpa-version }}
+        SHERPA_SHA256: ${{ inputs.sherpa-sha256 }}
       run: |
         source "$ACTION_PATH/versions.env"
-        base="$RUNNER_TEMP/hammock"
+        base="$RUNNER_TEMP/sherpa"
         mkdir -p "$base/bin" "$base/support" "$base/pi"
 
-        archive="$RUNNER_TEMP/hammock_linux_amd64.tar.gz"
+        archive="$RUNNER_TEMP/sherpa_linux_amd64.tar.gz"
         curl -sSfL --retry 3 -o "$archive" \
-          "https://github.com/moio/hammock/releases/download/${HAMMOCK_VERSION}/hammock_linux_amd64.tar.gz"
-        echo "${HAMMOCK_SHA256}  $archive" | sha256sum -c -
-        tar -xzf "$archive" -C "$base/support" hammock
+          "https://github.com/moio/hammock/releases/download/${SHERPA_VERSION}/sherpa_linux_amd64.tar.gz"
+        echo "${SHERPA_SHA256}  $archive" | sha256sum -c -
+        tar -xzf "$archive" -C "$base/support" sherpa
 
         archive="nono-${NONO_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
         curl -sSfL --retry 3 -o "$RUNNER_TEMP/$archive" \
@@ -73,43 +73,43 @@ runs:
     - name: Download the logs
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
       with:
-        name: hammock-ci-fix-logs
-        path: ${{ runner.temp }}/hammock/logs
+        name: sherpa-ci-fix-logs
+        path: ${{ runner.temp }}/sherpa/logs
 
     # The files that the sandbox reads are in a directory outside of the workspace. The sandbox
     # cannot change them. The run of the agent has three steps in one command: prepare writes
     # the files of the sandbox (also the provider configuration of pi: the agent calls the
     # proxy of nono on the port of the sandbox, and the proxy adds the key of the model, which
-    # HAMMOCK_LLM_KEY gives it), the checks prove that the sandbox holds the agent, and then
+    # SHERPA_LLM_KEY gives it), the checks prove that the sandbox holds the agent, and then
     # the agent runs in it.
     - name: Prepare, check and run the agent
       shell: bash
       env:
-        HAMMOCK_CONFIG: ${{ inputs.config }}
-        HAMMOCK_LLM_URL: ${{ inputs.llm-url }}
-        HAMMOCK_MODEL: ${{ inputs.model }}
-        HAMMOCK_LLM_API: ${{ inputs.llm-api }}
-        HAMMOCK_LLM_HEADERS: ${{ inputs.llm-headers }}
+        SHERPA_CONFIG: ${{ inputs.config }}
+        SHERPA_LLM_URL: ${{ inputs.llm-url }}
+        SHERPA_MODEL: ${{ inputs.model }}
+        SHERPA_LLM_API: ${{ inputs.llm-api }}
+        SHERPA_LLM_HEADERS: ${{ inputs.llm-headers }}
         # nono keeps this key. The agent only gets a token that works with the proxy of nono.
-        HAMMOCK_LLM_KEY: ${{ inputs.llm-key }}
+        SHERPA_LLM_KEY: ${{ inputs.llm-key }}
       run: |
-        base="$RUNNER_TEMP/hammock"
+        base="$RUNNER_TEMP/sherpa"
         export PATH="$base/pi/node_modules/.bin:$base/bin:$PATH"
-        "$base/support/hammock" ci-fix run "$base"
+        "$base/support/sherpa" ci-fix run "$base"
 
-    # The step only looks at the status file, which hammock writes on the runner, outside of the
+    # The step only looks at the status file, which sherpa writes on the runner, outside of the
     # sandbox. The summary.md that the agent wrote is in the uploaded result.
     - name: Read the result
       shell: bash
       run: |
-        status=$(head -c 40 "$RUNNER_TEMP/hammock/out/status" 2>/dev/null | tr -cd 'a-z-')
+        status=$(head -c 40 "$RUNNER_TEMP/sherpa/out/status" 2>/dev/null | tr -cd 'a-z-')
         echo "The result of the agent: ${status:-none}" >> "$GITHUB_STEP_SUMMARY"
 
     - name: Upload the result
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: hammock-ci-fix-result
-        path: ${{ runner.temp }}/hammock/out
+        name: sherpa-ci-fix-result
+        path: ${{ runner.temp }}/sherpa/out
         retention-days: 3
         if-no-files-found: ignore

@@ -63,7 +63,7 @@ func (c Config) Validate() error {
 // FixBranch is the branch that holds the fix for a branch. A new
 // attempt for the same branch replaces the previous one.
 func (c Config) FixBranch() string {
-	return "hammock/ci-fix/" + c.BaseBranch
+	return "sherpa/ci-fix/" + c.BaseBranch
 }
 
 // Repository is the part of git that publishing needs.

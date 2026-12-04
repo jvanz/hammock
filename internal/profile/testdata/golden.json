@@ -10,15 +10,15 @@
       "TERM",
       "TZ",
       "CI",
-      "HAMMOCK_OUT",
-      "HAMMOCK_LOGS",
-      "HAMMOCK_PROMPT",
-      "HAMMOCK_MODEL",
-      "HAMMOCK_PI_DIR",
-      "HAMMOCK_CONFIG",
-      "HAMMOCK_CANARY",
-      "HAMMOCK_WRITABLE",
-      "HAMMOCK_DOMAIN",
+      "SHERPA_OUT",
+      "SHERPA_LOGS",
+      "SHERPA_PROMPT",
+      "SHERPA_MODEL",
+      "SHERPA_PI_DIR",
+      "SHERPA_CONFIG",
+      "SHERPA_CANARY",
+      "SHERPA_WRITABLE",
+      "SHERPA_DOMAIN",
       "GOROOT",
       "GOPATH",
       "GOFLAGS",
@@ -64,7 +64,7 @@
   },
   "meta": {
     "description": "Sandbox of the AI agent that proposes a fix for a failing Renovate pull request",
-    "name": "hammock"
+    "name": "sherpa"
   },
   "network": {
     "allow_domain": [
@@ -86,8 +86,8 @@
     "custom_credentials": {
       "llm": {
         "credential_format": "Bearer {}",
-        "credential_key": "env://HAMMOCK_LLM_KEY",
-        "env_var": "HAMMOCK_LLM_TOKEN",
+        "credential_key": "env://SHERPA_LLM_KEY",
+        "env_var": "SHERPA_LLM_TOKEN",
         "inject_header": "Authorization",
         "upstream": "https://api.githubcopilot.com"
       }

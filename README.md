@@ -23,9 +23,9 @@ Skills follow the [Agent Skills](https://agentskills.io) spec: symlink or copy t
 
 To check Hammock readiness or improve a project, ask your agent **is this project hammock ready?**: it sweeps the `ensure-*` skills one level at a time and proposes to apply fixes for the next level with your approval.
 
-## Build the CLI
+## Build the harness
 
-The `hammock` command line tool is written in Go. Run `make build` to build it into `bin/hammock`. Run `make test` to run the tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
+Sherpa is the harness of Hammock: the `sherpa` command runs the agent of a scenario, such as a fix for a failed CI run, in its sandbox. It is written in Go. Run `make build` to build it into `bin/sherpa`. Run `make test` to run the tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 
 ## Documentation
 

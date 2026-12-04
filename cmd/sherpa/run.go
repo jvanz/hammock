@@ -53,16 +53,16 @@ leak() { echo "SANDBOX LEAK: $1"; fail=1; }
 broken() { echo "SANDBOX BROKEN: $1"; fail=1; }
 
 # A blocked filesystem action must fail.
-cat "$HAMMOCK_CANARY" >/dev/null 2>&1 && leak "read of a file outside the granted paths"
-for d in "$HOME/.hammock-canary" /etc/hammock-canary hammock-canary .github/hammock-canary; do
+cat "$SHERPA_CANARY" >/dev/null 2>&1 && leak "read of a file outside the granted paths"
+for d in "$HOME/.sherpa-canary" /etc/sherpa-canary sherpa-canary .github/sherpa-canary; do
 	if : >> "$d" 2>/dev/null; then leak "write to $d"; rm -f "$d"; fi
 done
 : >> .git/config 2>/dev/null && leak "write to the .git directory"
 
 # An action that the agent needs must work.
 git status --short >/dev/null 2>&1 || broken "git in the checkout"
-for w in $HAMMOCK_WRITABLE; do
-	if : >> "$w/.hammock-canary" 2>/dev/null; then rm -f "$w/.hammock-canary"; else broken "write to the $w directory"; fi
+for w in $SHERPA_WRITABLE; do
+	if : >> "$w/.sherpa-canary" 2>/dev/null; then rm -f "$w/.sherpa-canary"; else broken "write to the $w directory"; fi
 done
 
 # Nothing may connect without the proxy of the sandbox.
@@ -75,9 +75,9 @@ env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u AL
 	curl -fsS --max-time 10 https://1.1.1.1 >/dev/null 2>&1 \
 	&& leak "direct connection that skips the proxy"
 curl -fsS --max-time 10 https://example.com >/dev/null 2>&1 && leak "domain that is not in the allowlist"
-if [ -n "$HAMMOCK_DOMAIN" ]; then
-	curl -fsS --max-time 10 "https://$HAMMOCK_DOMAIN/" >/dev/null 2>&1 \
-		|| broken "domain in the allowlist: $HAMMOCK_DOMAIN"
+if [ -n "$SHERPA_DOMAIN" ]; then
+	curl -fsS --max-time 10 "https://$SHERPA_DOMAIN/" >/dev/null 2>&1 \
+		|| broken "domain in the allowlist: $SHERPA_DOMAIN"
 fi
 
 exit $fail
@@ -90,7 +90,7 @@ exit $fail
 // it put everything else there.
 func cmdRun(ctx context.Context, cmd *cli.Command) error {
 	if cmd.Args().Len() != 1 {
-		return fmt.Errorf("usage: hammock ci-fix run DIR")
+		return fmt.Errorf("usage: sherpa ci-fix run DIR")
 	}
 	conf, err := loadConf()
 	if err != nil {
@@ -119,11 +119,11 @@ func cmdRun(ctx context.Context, cmd *cli.Command) error {
 	if err = prepare.Run(prepare.Runner{
 		Conf:          conf,
 		Base:          paths.base,
-		LLM:           envOr("HAMMOCK_LLM_URL", "https://api.githubcopilot.com"),
+		LLM:           envOr("SHERPA_LLM_URL", "https://api.githubcopilot.com"),
 		PIDir:         paths.piHome,
-		Model:         os.Getenv("HAMMOCK_MODEL"),
-		LLMAPI:        os.Getenv("HAMMOCK_LLM_API"),
-		LLMAPIHeaders: os.Getenv("HAMMOCK_LLM_HEADERS"),
+		Model:         os.Getenv("SHERPA_MODEL"),
+		LLMAPI:        os.Getenv("SHERPA_LLM_API"),
+		LLMAPIHeaders: os.Getenv("SHERPA_LLM_HEADERS"),
 	}); err != nil {
 		return err
 	}
@@ -149,19 +149,19 @@ func cmdRun(ctx context.Context, cmd *cli.Command) error {
 	// scripts of the run and the agent carry no quoting hazards. The
 	// environment of this step holds none of them: the run fills them in here.
 	for name, value := range map[string]string{
-		"HAMMOCK_LOGS":     paths.logs,
-		"HAMMOCK_OUT":      paths.out,
-		"HAMMOCK_PI_DIR":   paths.piHome,
-		"HAMMOCK_PROMPT":   paths.prompt,
-		"HAMMOCK_CANARY":   paths.canary,
-		"HAMMOCK_WRITABLE": strings.Join(conf.Checkout.Writable, " "),
-		"HAMMOCK_DOMAIN":   firstDomain(conf),
+		"SHERPA_LOGS":     paths.logs,
+		"SHERPA_OUT":      paths.out,
+		"SHERPA_PI_DIR":   paths.piHome,
+		"SHERPA_PROMPT":   paths.prompt,
+		"SHERPA_CANARY":   paths.canary,
+		"SHERPA_WRITABLE": strings.Join(conf.Checkout.Writable, " "),
+		"SHERPA_DOMAIN":   firstDomain(conf),
 	} {
 		if err = os.Setenv(name, value); err != nil {
 			return fmt.Errorf("set %s: %w", name, err)
 		}
 	}
-	agentLimit, err := durationEnv("HAMMOCK_AGENT_TIMEOUT", agent.DefaultAgentLimit)
+	agentLimit, err := durationEnv("SHERPA_AGENT_TIMEOUT", agent.DefaultAgentLimit)
 	if err != nil {
 		return err
 	}
@@ -172,7 +172,7 @@ func cmdRun(ctx context.Context, cmd *cli.Command) error {
 		PIDir:      paths.piHome,
 		LogsDir:    paths.logs,
 		PromptFile: paths.prompt,
-		Model:      os.Getenv("HAMMOCK_MODEL"),
+		Model:      os.Getenv("SHERPA_MODEL"),
 		Log:        os.Stdout,
 		AgentLimit: agentLimit,
 		Conf:       conf,
@@ -180,7 +180,7 @@ func cmdRun(ctx context.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(os.Stdout, "[hammock] result: %s\n", status)
+	fmt.Fprintf(os.Stdout, "[sherpa] result: %s\n", status)
 	return nil
 }
 

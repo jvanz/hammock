@@ -33,8 +33,8 @@ Example for a provider with an OpenAI-compatible API:
     llm-api: openai-completions
     llm-key: ${{ secrets.LLM_KEY }}
     llm-headers: "{}"
-    hammock-version: v0.1.0
-    hammock-sha256: <sha256 of hammock_linux_amd64.tar.gz>
+    sherpa-version: v0.1.0
+    sherpa-sha256: <sha256 of sherpa_linux_amd64.tar.gz>
 ```
 
 For a provider with a different API, set `llm-api` to the matching name from [pi](https://pi.dev). Use `anthropic-messages` for the [Anthropic](https://docs.anthropic.com) API.

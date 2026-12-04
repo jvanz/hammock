@@ -31,7 +31,7 @@ func cmdOpenPR(ctx context.Context, _ *cli.Command) error {
 		BaseBranch:  os.Getenv("BASE_BRANCH"),
 		HeadSHA:     os.Getenv("HEAD_SHA"),
 		ResultDir:   os.Getenv("RESULT_DIR"),
-		Model:       os.Getenv("HAMMOCK_MODEL"),
+		Model:       os.Getenv("SHERPA_MODEL"),
 		Label:       envOr("PR_LABEL", conf.PullRequest.Label),
 		TitlePrefix: conf.PullRequest.TitlePrefix,
 		Signoff:     conf.PullRequest.Signoff,

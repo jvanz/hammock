@@ -1,6 +1,6 @@
 # Your first automatic fix
 
-In this tutorial, you see an AI agent fix a broken pull request. [Renovate](https://docs.renovatebot.com) does not open a pull request on demand. You open a pull request yourself, and you tell Hammock to treat you as the author of dependency updates. The pull request renames a function of the package `libs/greeter`. This package stands for a dependency that changed its API.
+In this tutorial, you see an AI agent fix a broken pull request. [Renovate](https://docs.renovatebot.com) does not open a pull request on demand. You open a pull request yourself, and you tell Sherpa to treat you as the author of dependency updates. The pull request renames a function of the package `libs/greeter`. This package stands for a dependency that changed its API.
 
 It takes about 30 minutes.
 
@@ -8,11 +8,11 @@ You need:
 
 - The project of the [second tutorial](climb-to-recommended.md), on GitHub, at the `recommended` level.
 - A [GitHub Copilot](https://github.com/features/copilot) subscription. The tutorial uses the Copilot models, so it needs no other secret. To use another model, see [Use another model provider](../howtos/automatic-renovate-fixes-on-github/choose-a-model.md#use-another-model-provider).
-- A release of Hammock that has binaries. In the steps below, `<version>` stands for its tag.
+- A release of Hammock that has the binaries of Sherpa. In the steps below, `<version>` stands for its tag.
 
 ## 1. Create a GitHub App
 
-Hammock opens the fix with the token of a GitHub App, so that your own checks run on the fix.
+Sherpa opens the fix with the token of a GitHub App, so that your own checks run on the fix.
 
 1. In GitHub, go to Settings, Developer settings, GitHub Apps. Choose "New GitHub App". The [GitHub documentation](https://docs.github.com/en/apps/creating-github-apps) has the details.
 2. Give the app a name, and a homepage URL. Turn off "Webhook".
@@ -38,7 +38,7 @@ gh label create automation
 
 ## 3. Write the configuration
 
-Create `.github/hammock/ci-fix.json`:
+Create `.github/sherpa/ci-fix.json`:
 
 ```json
 {
@@ -61,7 +61,7 @@ Create `.github/hammock/ci-fix.json`:
     "label": "automation",
     "titlePrefix": "fix:",
     "signoff": false,
-    "author": { "name": "Hammock", "email": "hammock@example.com" }
+    "author": { "name": "Sherpa", "email": "sherpa@example.com" }
   }
 }
 ```
@@ -72,20 +72,20 @@ The agent can change only files in `app`. It cannot change `libs`. [Configure th
 
 Find the workflow file that runs `make test` for pull requests. The second tutorial created it. Check that the job that runs the tests has the id `ci`. Rename the id if it is different.
 
-Get the commit and the checksum of the Hammock release:
+Get the commit and the checksum of the release:
 
 ```sh
 gh api repos/moio/hammock/commits/<version> --jq .sha
 gh release download <version> --repo moio/hammock --pattern checksums.txt --output -
 ```
 
-The first command prints the commit that you use for `<sha>`. The second prints the checksums. Use the one for `hammock_linux_amd64.tar.gz`.
+The first command prints the commit that you use for `<sha>`. The second prints the checksums. Use the one for `sherpa_linux_amd64.tar.gz`.
 
-Add these jobs to the workflow. Replace each value in angle brackets. For `<your login>`, use your GitHub user name. The check `user.login` is the only change from the usual setup. It lets Hammock treat you as the dependency bot.
+Add these jobs to the workflow. Replace each value in angle brackets. For `<your login>`, use your GitHub user name. The check `user.login` is the only change from the usual setup. It lets Sherpa treat you as the dependency bot.
 
 ```yaml
-  hammock-collect:
-    name: "Hammock CI fix: collect"
+  sherpa-collect:
+    name: "Sherpa CI fix: collect"
     needs: ci
     if: >-
       ${{ always() && needs.ci.result == 'failure'
@@ -97,12 +97,12 @@ Add these jobs to the workflow. Replace each value in angle brackets. For `<your
       pull-requests: read
     uses: moio/hammock/.github/workflows/ci-fix-collect.yml@<sha> # <version>
     with:
-      hammock-version: <version>
-      hammock-sha256: <sha256>
+      sherpa-version: <version>
+      sherpa-sha256: <sha256>
 
-  hammock-fix:
-    name: "Hammock CI fix: fix"
-    needs: hammock-collect
+  sherpa-fix:
+    name: "Sherpa CI fix: fix"
+    needs: sherpa-collect
     runs-on: ubuntu-latest
     timeout-minutes: 75
     permissions:
@@ -118,17 +118,17 @@ Add these jobs to the workflow. Replace each value in angle brackets. For `<your
           go-version-file: go.mod
       - uses: moio/hammock/actions/ci-fix@<sha> # <version>
         with:
-          hammock-version: <version>
-          hammock-sha256: <sha256>
+          sherpa-version: <version>
+          sherpa-sha256: <sha256>
 
-  hammock-open-pr:
-    name: "Hammock CI fix: open PR"
-    needs: hammock-fix
+  sherpa-open-pr:
+    name: "Sherpa CI fix: open PR"
+    needs: sherpa-fix
     permissions: {}
     uses: moio/hammock/.github/workflows/ci-fix-open-pr.yml@<sha> # <version>
     with:
-      hammock-version: <version>
-      hammock-sha256: <sha256>
+      sherpa-version: <version>
+      sherpa-sha256: <sha256>
     secrets:
       app-id: ${{ secrets.APP_ID }}
       app-private-key: ${{ secrets.APP_PRIVATE_KEY }}
@@ -183,7 +183,7 @@ Watch the checks of the pull request:
 gh pr checks --watch
 ```
 
-The `ci` job fails. Then the three jobs `Hammock CI fix: collect`, `Hammock CI fix: fix`, and `Hammock CI fix: open PR` run. The fix job can take several minutes.
+The `ci` job fails. Then the three jobs `Sherpa CI fix: collect`, `Sherpa CI fix: fix`, and `Sherpa CI fix: open PR` run. The fix job can take several minutes.
 
 When the last job ends, list the pull requests:
 
@@ -205,7 +205,7 @@ Read the description. It says which check failed, the cause, and what the agent 
 
 The checks of your repository run on the draft pull request. When they pass, choose "Ready for review", and merge it into `bump-greeter`. The checks run again on your first pull request, and they pass.
 
-The agent can make a different change from the one in this tutorial. For a break this small, any change that makes the checks pass is correct. If the fix is wrong, close the draft pull request. Hammock never changes your branch by itself.
+The agent can make a different change from the one in this tutorial. For a break this small, any change that makes the checks pass is correct. If the fix is wrong, close the draft pull request. Sherpa never changes your branch by itself.
 
 ## What you learned
 

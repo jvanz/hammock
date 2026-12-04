@@ -48,9 +48,9 @@ const ProxyPort = "18080"
 //nolint:gochecknoglobals // read-only table
 var envBuiltIn = []string{
 	"PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_*", "TERM", "TZ", "CI",
-	"HAMMOCK_OUT", "HAMMOCK_LOGS", "HAMMOCK_PROMPT", "HAMMOCK_MODEL", "HAMMOCK_PI_DIR", "HAMMOCK_CONFIG",
+	"SHERPA_OUT", "SHERPA_LOGS", "SHERPA_PROMPT", "SHERPA_MODEL", "SHERPA_PI_DIR", "SHERPA_CONFIG",
 	// The payload of the sandbox that the run checks reads these.
-	"HAMMOCK_CANARY", "HAMMOCK_WRITABLE", "HAMMOCK_DOMAIN",
+	"SHERPA_CANARY", "SHERPA_WRITABLE", "SHERPA_DOMAIN",
 }
 
 // groupsBuiltIn are the groups of the sandbox that every run needs, no matter
@@ -77,7 +77,7 @@ func Render(in Input) ([]byte, error) {
 	profile := map[string]any{
 		"extends": "default",
 		"meta": map[string]any{
-			"name":        "hammock",
+			"name":        "sherpa",
 			"description": in.Description,
 		},
 		"groups": map[string]any{
@@ -109,8 +109,8 @@ func Render(in Input) ([]byte, error) {
 			"custom_credentials": map[string]any{
 				"llm": map[string]string{ //nolint:gosec // env:// names the variable of the key, not a key
 					"upstream":          in.Upstream,
-					"credential_key":    "env://HAMMOCK_LLM_KEY",
-					"env_var":           "HAMMOCK_LLM_TOKEN",
+					"credential_key":    "env://SHERPA_LLM_KEY",
+					"env_var":           "SHERPA_LLM_TOKEN",
 					"inject_header":     "Authorization",
 					"credential_format": "Bearer {}",
 				},

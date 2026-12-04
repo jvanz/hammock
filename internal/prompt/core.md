@@ -6,7 +6,7 @@ the pull request.
 
 ## What you get
 
-The environment variable `HAMMOCK_LOGS` holds the path of a directory with these files:
+The environment variable `SHERPA_LOGS` holds the path of a directory with these files:
 
 - `context.md`: the pull request, the branch and the workflow run.
 - `pr.diff`: the changes of the pull request. This is what the pull request changed.
@@ -24,7 +24,7 @@ of bounds, each with the reason:
 
 {{range .Protected}}  - {{.Glob}} - {{.Reason}}
 {{end}}
-Write your summary to the file `summary.md` in the directory that `HAMMOCK_OUT` names.
+Write your summary to the file `summary.md` in the directory that `SHERPA_OUT` names.
 
 {{.Addendum}}
 

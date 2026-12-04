@@ -51,7 +51,7 @@ func TestRunPreparesTheFilesAndTheCaches(t *testing.T) {
 	// The profile is there, and the prompt carries the bounds and the addendum.
 	profileJSON, err := os.ReadFile(filepath.Join(dir, "profile.json"))
 	require.NoError(t, err)
-	assert.Contains(t, string(profileJSON), "hammock", "the profile holds no run")
+	assert.Contains(t, string(profileJSON), "sherpa", "the profile holds no run")
 	// A directory that is only created must not end up in the profile.
 	assert.NotContains(t, string(profileJSON), "go-build", "the profile must not grant a created directory")
 	p, err := os.ReadFile(filepath.Join(dir, "prompt.md"))
@@ -64,7 +64,7 @@ func TestRunPreparesTheFilesAndTheCaches(t *testing.T) {
 	models, err := os.ReadFile(filepath.Join(pdir, "models.json"))
 	require.NoError(t, err)
 	assert.Contains(t, string(models), "http://127.0.0.1:"+profile.ProxyPort+"/llm")
-	assert.Contains(t, string(models), "$HAMMOCK_LLM_TOKEN")
+	assert.Contains(t, string(models), "$SHERPA_LLM_TOKEN")
 }
 
 func TestRunRefusesTheWrongInput(t *testing.T) {

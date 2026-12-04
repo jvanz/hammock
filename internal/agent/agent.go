@@ -1,6 +1,6 @@
 // Package agent runs the pi agent on the failing checkout and records its
 // change. The change counts only when it obeys the rules of the fix workflow;
-// the checks that verify the fix run on the pull request that Hammock opens
+// the checks that verify the fix run on the pull request that Sherpa opens
 // for it.
 //
 // Everything the agent produces goes to the result directory of the run:
@@ -59,13 +59,13 @@ const (
 // the profile lets the sandbox pass every variable in it on to pi. The shell
 // wraps pi only to keep the text that pi prints about itself off the log of
 // the step and in the error file where the result of the run keeps it.
-const piScript = `exec pi --mode json --agent-dir "$HAMMOCK_PI_DIR" --no-approve \
+const piScript = `exec pi --mode json --agent-dir "$SHERPA_PI_DIR" --no-approve \
   --no-extensions --no-mcp --no-skills --no-prompt-templates --no-themes \
-  --offline --session-dir "$HAMMOCK_OUT/sessions" --provider llm \
-  --model "$HAMMOCK_MODEL" --tools read,bash,edit,write,grep,find,ls \
-  @"$HAMMOCK_PROMPT" \
-  "The failure is described in $HAMMOCK_LOGS. Write your summary to $HAMMOCK_OUT/summary.md." \
-  2>"$HAMMOCK_OUT/agent.err"`
+  --offline --session-dir "$SHERPA_OUT/sessions" --provider llm \
+  --model "$SHERPA_MODEL" --tools read,bash,edit,write,grep,find,ls \
+  @"$SHERPA_PROMPT" \
+  "The failure is described in $SHERPA_LOGS. Write your summary to $SHERPA_OUT/summary.md." \
+  2>"$SHERPA_OUT/agent.err"`
 
 // seconds is the whole number of seconds since t.
 func seconds(t time.Time) int { return int(time.Since(t).Seconds()) }
@@ -254,7 +254,7 @@ func readSummary(cfg Config) string {
 // printSummary shows the first lines of the summary in a group of the runner,
 // so that the log of the step stays short.
 func printSummary(w io.Writer, summary string) {
-	fmt.Fprintln(w, "::group::[hammock] summary of the agent")
+	fmt.Fprintln(w, "::group::[sherpa] summary of the agent")
 	fmt.Fprint(w, text.Quote(text.HeadLines(summary, summaryHeadLines)+"\n"))
 	fmt.Fprintln(w, "::endgroup::")
 }

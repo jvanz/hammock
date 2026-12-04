@@ -80,14 +80,14 @@ func TestRunCreates(t *testing.T) {
 	assert.Equal(t, Created, res.Outcome)
 	assert.Equal(t, "https://github.com/o/r/pull/9", res.Ref)
 	assert.Equal(t, []string{
-		"fetch renovate/go", "apply fix.patch", "commit", "push hammock/ci-fix/renovate/go",
+		"fetch renovate/go", "apply fix.patch", "commit", "push sherpa/ci-fix/renovate/go",
 	}, repo.calls)
 	assert.Contains(t, repo.message, "Assisted-by: m1")
 	assert.Equal(t, "t@example.org", repo.author.Email)
 	pr := forge.created
 	require.NotNil(t, pr)
 	assert.Equal(t, "renovate/go", pr.Base)
-	assert.Equal(t, "hammock/ci-fix/renovate/go", pr.Head)
+	assert.Equal(t, "sherpa/ci-fix/renovate/go", pr.Head)
 	assert.Equal(t, "kind/automation", pr.Label)
 	for _, want := range []string{"cc @\u200bsomeone", "#7", "not run any checks"} {
 		assert.Contains(t, pr.Body, want)

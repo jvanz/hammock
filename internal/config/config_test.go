@@ -25,7 +25,7 @@ func testConfig() Config {
 			Env:     []string{"GOFLAGS"},
 			Domains: []string{"proxy.golang.org"},
 		},
-		Prompt:      Prompt{Addendum: ".github/hammock/ci-fix-prompt.md"},
+		Prompt:      Prompt{Addendum: ".github/sherpa/ci-fix-prompt.md"},
 		PullRequest: PullRequest{Label: "kind", TitlePrefix: "chore:", Signoff: true, Author: Author{"n", "e@x"}},
 	}
 }

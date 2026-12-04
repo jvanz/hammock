@@ -1,17 +1,17 @@
-// Command hammock is the command line tool of Hammock. Its ci-fix command
-// implements the steps of the "Hammock CI fix" workflow that run on the
-// checkout of the pull request:
+// Command sherpa is the harness of Hammock: the command that runs the agent
+// for it. Its ci-fix command implements the steps of the "Sherpa CI fix"
+// workflow that run on the checkout of the pull request:
 //
-//	hammock ci-fix collect-logs  save what the agent needs to know about the failed run
-//	hammock ci-fix run DIR       write the files of the sandbox, check it, and run the agent in it
-//	hammock ci-fix open-pr       apply the fix and open a draft pull request for it
+//	sherpa ci-fix collect-logs  save what the agent needs to know about the failed run
+//	sherpa ci-fix run DIR       write the files of the sandbox, check it, and run the agent in it
+//	sherpa ci-fix open-pr       apply the fix and open a draft pull request for it
 //
 // The sandbox of the run holds the agent and nothing else. The run command
 // proves that the sandbox holds it: its payload is a shell script that runs
 // inside the sandbox, where the agent would run.
 //
-// Every step reads the configuration of the run (the file that HAMMOCK_CONFIG
-// names, ".github/hammock/ci-fix.json" by default). The file of each subcommand holds
+// Every step reads the configuration of the run (the file that SHERPA_CONFIG
+// names, ".github/sherpa/ci-fix.json" by default). The file of each subcommand holds
 // the function that implements it; this file holds the wiring of the command
 // line. This is the only package that reads the environment, which keeps the
 // packages of internal free of global state.
@@ -32,15 +32,15 @@ import (
 
 // defaultConfig is the path of the configuration of the run, relative to the
 // checkout that every step runs on.
-const defaultConfig = ".github/hammock/ci-fix.json"
+const defaultConfig = ".github/sherpa/ci-fix.json"
 
-// version is the release of hammock; GoReleaser sets it at link time.
+// version is the release of sherpa; GoReleaser sets it at link time.
 var version = "dev"
 
-// newCommand builds the command line of hammock.
+// newCommand builds the command line of sherpa.
 func newCommand() *cli.Command {
 	return &cli.Command{
-		Name:    "hammock",
+		Name:    "sherpa",
 		Version: version,
 		Usage:   "take repetitive maintenance work off the maintainer's plate",
 		Commands: []*cli.Command{{
@@ -70,7 +70,7 @@ func newCommand() *cli.Command {
 
 func main() {
 	if err := run(); err != nil {
-		fmt.Fprintf(os.Stderr, "hammock: %v\n", err)
+		fmt.Fprintf(os.Stderr, "sherpa: %v\n", err)
 		os.Exit(1)
 	}
 }
@@ -83,7 +83,7 @@ func run() error {
 
 // loadConf reads the configuration of the run.
 func loadConf() (config.Config, error) {
-	return config.Load(envOr("HAMMOCK_CONFIG", defaultConfig))
+	return config.Load(envOr("SHERPA_CONFIG", defaultConfig))
 }
 
 // envOr reads the environment, or the default when the name is not set.

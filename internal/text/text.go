@@ -1,4 +1,4 @@
-// Package text sanitizes untrusted text before hammock puts it in a file of the
+// Package text sanitizes untrusted text before sherpa puts it in a file of the
 // workflow or in the log of a step.
 //
 // The agent, the build tools and the logs of GitHub run code we do not control:
@@ -37,7 +37,7 @@ func CleanControl(s string) string {
 
 // Quote renders text that we do not control for the log of the step. Every line
 // gets a "| " prefix, so nothing in the text can be read as part of the log of
-// hammock itself, and "::warning::" stays text. Carriage returns are dropped and
+// sherpa itself, and "::warning::" stays text. Carriage returns are dropped and
 // non-printable bytes become "?".
 func Quote(s string) string {
 	if s == "" {
@@ -113,4 +113,4 @@ func FileName(name string) string {
 
 // ProcPrefix marks a line as a line of the tool itself. Lines of the agent and
 // of the build tools get the "| " prefix of Quote instead.
-const ProcPrefix = "[hammock] "
+const ProcPrefix = "[sherpa] "

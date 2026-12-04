@@ -12,7 +12,7 @@ Skills have three levels, so a project can improve one step at a time. Start wit
 
 ## Automation
 
-Automation runs without a person at the keyboard. Today Hammock has one scenario: when [Renovate](https://docs.renovatebot.com) opens a pull request and the checks fail, an agent proposes a fix. A person reviews the fix before anyone merges it. Start with [Automatic fixes for Renovate pull requests](explanations/automatic-renovate-fixes.md).
+Automation runs without a person at the keyboard. The automation runs on Sherpa, the harness of Hammock: the `sherpa` command runs the [pi](https://pi.dev) coding agent in a sandbox and turns what the agent did into a pull request. Today there is one scenario: when [Renovate](https://docs.renovatebot.com) opens a pull request and the checks fail, the agent proposes a fix. A person reviews the fix before anyone merges it. Start with [Automatic fixes for Renovate pull requests](explanations/automatic-renovate-fixes.md).
 
 ## Where to start
 

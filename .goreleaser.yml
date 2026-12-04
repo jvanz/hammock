@@ -2,7 +2,7 @@ version: 2
 builds:
   - env:
       - CGO_ENABLED=0
-    main: ./cmd/hammock
+    main: ./cmd/sherpa
     flags:
       - -trimpath
     ldflags:
@@ -16,7 +16,7 @@ builds:
       - arm64
 archives:
   # The ci-fix action and workflows download this name.
-  - name_template: hammock_{{ .Os }}_{{ .Arch }}
+  - name_template: sherpa_{{ .Os }}_{{ .Arch }}
 checksum:
   name_template: checksums.txt
 snapshot:

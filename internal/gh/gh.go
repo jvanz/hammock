@@ -1,7 +1,7 @@
 // Package gh talks to GitHub through the gh command line tool.
 //
 // The tool keeps gh for the API calls: it knows the authentication of the
-// runner, the pagination and the enterprise endpoints, and hammock needs none of
+// runner, the pagination and the enterprise endpoints, and sherpa needs none of
 // that on its own. The responses that matter are read in Go, not inside a jq
 // filter, so that they are checked and tested here.
 package gh
@@ -47,7 +47,7 @@ type apiJob struct {
 // FailedJobs lists the failed jobs of a workflow run that this workflow did not
 // run itself: otherwise the failure of a job of the agent would start a new run
 // on every failure, forever. The ignore regular expressions name the jobs of
-// hammock itself; the configuration of the run calls them out.
+// sherpa itself; the configuration of the run calls them out.
 func (c Client) FailedJobs(ctx context.Context, repo, runID string, ignore []string) ([]Job, error) {
 	patterns, err := compileIgnore(ignore)
 	if err != nil {

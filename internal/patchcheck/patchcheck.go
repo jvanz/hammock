@@ -4,7 +4,7 @@
 //
 // The agent is asked to stay within bounds, but asking is not checking: this
 // package is the check. It runs after the agent stops, so a change that breaks
-// the rules is rejected before Hammock keeps it.
+// the rules is rejected before Sherpa keeps it.
 package patchcheck
 
 import (

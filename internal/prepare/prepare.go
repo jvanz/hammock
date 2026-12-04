@@ -107,7 +107,7 @@ func writeModels(r Runner) error {
 		"llm": map[string]any{
 			"baseUrl": "http://127.0.0.1:" + profile.ProxyPort + "/llm",
 			"api":     r.LLMAPI,
-			"apiKey":  "$HAMMOCK_LLM_TOKEN",
+			"apiKey":  "$SHERPA_LLM_TOKEN",
 			"headers": r.LLMAPIHeaders,
 			"models":  []map[string]string{{"id": r.Model, "name": r.Model}},
 		},

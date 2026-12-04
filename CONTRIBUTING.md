@@ -4,7 +4,7 @@
 
 You need Go. The version is in `go.mod`.
 
-1. Run `make build` to build the `hammock` binary into `bin/`.
+1. Run `make build` to build the `sherpa` binary into `bin/`.
 2. Run `make test` to run the tests. The run takes about 2 seconds.
 
 CI runs `make test` on every pull request to `main`. A pull request must pass it.

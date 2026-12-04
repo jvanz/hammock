@@ -1,6 +1,6 @@
-// Package config holds the configuration of hammock: the settings that a
+// Package config holds the configuration of sherpa: the settings that a
 // repository tunes to its own layout, in the JSON file that the workflow names
-// in HAMMOCK_CONFIG (".github/hammock/ci-fix.json" by default).
+// in SHERPA_CONFIG (".github/sherpa/ci-fix.json" by default).
 //
 // The file defines the trust boundary of a run: the paths that the agent may
 // write and the access of the sandbox. The
@@ -32,21 +32,21 @@ type Config struct {
 	Version int `json:"version"`
 	// Checkout says where the agent may write inside the checkout.
 	Checkout Checkout `json:"checkout"`
-	// IgnoreJobs names the jobs of the run that hammock must not react to:
-	// the jobs of hammock itself. An absent value gives IgnoreJobsDefault.
+	// IgnoreJobs names the jobs of the run that sherpa must not react to:
+	// the jobs of sherpa itself. An absent value gives IgnoreJobsDefault.
 	IgnoreJobs []string `json:"ignoreJobs"`
 	// Sandbox extends the built-in sandbox base with the access that the
 	// build tools of the repository need.
 	Sandbox Sandbox `json:"sandbox"`
 	// Prompt names the repository text that the agent reads.
 	Prompt Prompt `json:"prompt"`
-	// PullRequest holds the settings of the pull request that hammock opens.
+	// PullRequest holds the settings of the pull request that sherpa opens.
 	PullRequest PullRequest `json:"pullRequest"`
 }
 
 // IgnoreJobsDefault is what this package applies when the file sets no value:
-// the jobs of the workflow of hammock carry this prefix.
-const IgnoreJobsDefault = "^Hammock CI fix"
+// the jobs of the workflow of sherpa carry this prefix.
+const IgnoreJobsDefault = "^Sherpa CI fix"
 
 // Checkout is the writable part of the checkout, and the files inside it that
 // a person of the repository decides about.
@@ -99,7 +99,7 @@ type Prompt struct {
 	Addendum string `json:"addendum"`
 }
 
-// PullRequest holds the settings of the pull request that hammock opens.
+// PullRequest holds the settings of the pull request that sherpa opens.
 type PullRequest struct {
 	// Label is one label of the pull request.
 	Label string `json:"label"`

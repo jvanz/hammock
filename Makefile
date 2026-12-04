@@ -1,6 +1,6 @@
 .PHONY: build
-build: ## Build the hammock binary into bin/.
-	go build -o bin/hammock ./cmd/hammock
+build: ## Build the sherpa binary into bin/.
+	go build -o bin/sherpa ./cmd/sherpa
 
 .PHONY: test
 test: ## Run the minimal test battery.

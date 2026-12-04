@@ -1,6 +1,6 @@
 # How a run works
 
-The `hammock ci-fix` command runs in a [GitHub Actions](https://docs.github.com/en/actions) workflow with the name "Hammock CI fix". The repository that uses Hammock calls it through [the reusable parts](../../howtos/automatic-renovate-fixes-on-github.md). Each stage of the workflow is one subcommand. The [glossary](../../glossary.md) defines the terms that this page uses.
+The `sherpa ci-fix` command runs in a [GitHub Actions](https://docs.github.com/en/actions) workflow with the name "Sherpa CI fix". The repository that uses Hammock calls it through [the reusable parts](../../howtos/automatic-renovate-fixes-on-github.md). Each stage of the workflow is one subcommand. The [glossary](../../glossary.md) defines the terms that this page uses.
 
 ## Overview
 
@@ -29,13 +29,13 @@ The stages run in this order:
  Draft pull request for a person to review
 ```
 
-Every stage runs from the root of the checkout of the failing commit. Every stage reads the configuration file that `HAMMOCK_CONFIG` names, or `.github/hammock/ci-fix.json` when the variable is not set.
+Every stage runs from the root of the checkout of the failing commit. Every stage reads the configuration file that `SHERPA_CONFIG` names, or `.github/sherpa/ci-fix.json` when the variable is not set.
 
-The names of the jobs of the workflow start with "Hammock CI fix". The `collect-logs` stage ignores the jobs with this name. Thus a failure of Hammock itself does not start a new attempt to fix it.
+The names of the jobs of the workflow start with "Sherpa CI fix". The `collect-logs` stage ignores the jobs with this name. Thus a failure of Sherpa itself does not start a new attempt to fix it.
 
 ## The stages
 
-Each subcommand of `hammock ci-fix` is one stage. The pages below describe them in order:
+Each subcommand of `sherpa ci-fix` is one stage. The pages below describe them in order:
 
 | Stage | Runs | What it does |
 |---|---|---|

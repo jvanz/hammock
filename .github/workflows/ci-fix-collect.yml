@@ -1,24 +1,24 @@
-name: Hammock CI fix, collect the logs
+name: Sherpa CI fix, collect the logs
 
-# Reusable. Call it from a job named "Hammock CI fix: collect" when a job of a pull request fails.
+# Reusable. Call it from a job named "Sherpa CI fix: collect" when a job of a pull request fails.
 # It saves the logs of the failed jobs for the ci-fix action. It has no secret. See
 # docs/src/howtos/automatic-renovate-fixes-on-github.md.
 
 on:
   workflow_call:
     inputs:
-      hammock-version:
+      sherpa-version:
         description: Release tag of Hammock to run, for example v0.1.0
         required: true
         type: string
-      hammock-sha256:
-        description: SHA-256 of hammock_linux_amd64.tar.gz in that release. The release lists it in checksums.txt.
+      sherpa-sha256:
+        description: SHA-256 of sherpa_linux_amd64.tar.gz in that release. The release lists it in checksums.txt.
         required: true
         type: string
       config:
-        description: Path of the configuration of Hammock in the checkout
+        description: Path of the configuration of Sherpa in the checkout
         type: string
-        default: .github/hammock/ci-fix.json
+        default: .github/sherpa/ci-fix.json
 
 permissions: {}
 
@@ -42,7 +42,7 @@ jobs:
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         run: |
           if [ "$EVENT" != pull_request ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
-            echo "::error::Hammock runs only on a pull_request event of a branch of this repository"
+            echo "::error::Sherpa runs only on a pull_request event of a branch of this repository"
             exit 1
           fi
 
@@ -54,32 +54,32 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
-      - name: Install Hammock
+      - name: Install Sherpa
         env:
-          HAMMOCK_VERSION: ${{ inputs.hammock-version }}
-          HAMMOCK_SHA256: ${{ inputs.hammock-sha256 }}
+          SHERPA_VERSION: ${{ inputs.sherpa-version }}
+          SHERPA_SHA256: ${{ inputs.sherpa-sha256 }}
         run: |
-          archive="$RUNNER_TEMP/hammock_linux_amd64.tar.gz"
+          archive="$RUNNER_TEMP/sherpa_linux_amd64.tar.gz"
           curl -sSfL --retry 3 -o "$archive" \
-            "https://github.com/moio/hammock/releases/download/${HAMMOCK_VERSION}/hammock_linux_amd64.tar.gz"
-          echo "${HAMMOCK_SHA256}  $archive" | sha256sum -c -
-          tar -xzf "$archive" -C "$RUNNER_TEMP" hammock
+            "https://github.com/moio/hammock/releases/download/${SHERPA_VERSION}/sherpa_linux_amd64.tar.gz"
+          echo "${SHERPA_SHA256}  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" sherpa
 
       - name: Collect the logs of the failed jobs
         env:
           GH_TOKEN: ${{ github.token }}
-          HAMMOCK_CONFIG: ${{ inputs.config }}
-          OUT_DIR: ${{ runner.temp }}/hammock-logs
+          SHERPA_CONFIG: ${{ inputs.config }}
+          OUT_DIR: ${{ runner.temp }}/sherpa-logs
           PR_NUMBER: ${{ github.event.pull_request.number }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE_REF: ${{ github.event.pull_request.base.ref }}
         run: |
-          "$RUNNER_TEMP/hammock" ci-fix collect-logs
+          "$RUNNER_TEMP/sherpa" ci-fix collect-logs
 
       - name: Upload the logs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: hammock-ci-fix-logs
-          path: ${{ runner.temp }}/hammock-logs
+          name: sherpa-ci-fix-logs
+          path: ${{ runner.temp }}/sherpa-logs
           retention-days: 3

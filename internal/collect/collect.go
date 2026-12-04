@@ -88,7 +88,7 @@ func Run(ctx context.Context, cfg Config) (int, error) {
 	return len(failed), nil
 }
 
-// ignoreJobs names the jobs of hammock itself, as the configuration wrote them,
+// ignoreJobs names the jobs of sherpa itself, as the configuration wrote them,
 // or the default when the configuration set none.
 func ignoreJobs(c config.Config) []string {
 	if len(c.IgnoreJobs) > 0 {
@@ -112,7 +112,7 @@ func collectPRDiff(ctx context.Context, client gh.Client, cfg Config) error {
 	}
 	defer f.Close()
 	if err = client.PRDiff(ctx, f, cfg.Repo, cfg.PRNumber, maxDiffBytes); err != nil {
-		fmt.Fprintf(os.Stderr, "hammock: no diff of the pull request (the file stays empty): %v\n", err)
+		fmt.Fprintf(os.Stderr, "sherpa: no diff of the pull request (the file stays empty): %v\n", err)
 	}
 	return nil
 }
