@@ -38,6 +38,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install commitlint
+        # zizmor: ignore[adhoc-packages] pinned to COMMITLINT_VERSION and kept current by Renovate
         run: npm install --no-save @commitlint/cli@$COMMITLINT_VERSION @commitlint/config-conventional@$COMMITLINT_VERSION
       - name: Validate PR commits with commitlint
         # custom: lint from HEAD^1 (the checked-out merge commit's first
