@@ -16,7 +16,9 @@ No backwards compatibility: do not add wrappers, compatibilty layers, etc. Corre
  - In the docs, link each external tool or project at its first mention on a page.
  - assume `sh` as the shell
 
-# Tests
+# Build, test, and lint
+
+Build: `make build`.
 
 Minimal test battery (Go, about 2 seconds): `make test`. Run it after every dependency change.
 
@@ -26,9 +28,9 @@ Linters: `make lint`. Run it after every code change.
 
 Write commit messages and pull request titles in the Conventional Commits format, for example `feat: add X` or `fix(scope): correct Y`. CI checks them with commitlint.
 
-# Tests
+# Validate the skills
 
-Run the testsuite once per change:
+Run the validator once per change:
 
 ```sh
 for dir in .agents/skills/*/; do
@@ -36,7 +38,7 @@ for dir in .agents/skills/*/; do
 done
 ```
 
-Hermetic, stdlib only, takes seconds. After dependency changes re-run the testsuite (none today: the validator has no dependencies). CI runs the testsuite on every pull request and push to `main`.
+Hermetic, stdlib only, takes seconds. CI runs it on every pull request and push to `main`.
 
 # Releases
 
