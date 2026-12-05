@@ -33,6 +33,13 @@
         "golang"
       ],
       "minimumReleaseAge": null
+    },
+    {
+      "description": "Sherpa pins the release ref and sherpa-sha256 together; a person updates both",
+      "matchPackageNames": [
+        "moio/hammock"
+      ],
+      "enabled": false
     }
   ]
 }
