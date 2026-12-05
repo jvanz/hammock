@@ -3,6 +3,6 @@
   "private": true,
   "description": "Pins the agent that the ci-fix action runs. Renovate updates it.",
   "dependencies": {
-    "@earendil-works/pi-coding-agent": "1.7.0"
+    "@earendil-works/pi-coding-agent": "1.8.0"
   }
 }
