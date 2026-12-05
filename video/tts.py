@@ -57,11 +57,12 @@ def to_wav(src, dst, start):
         return w.getnframes() / w.getframerate()
 
 
-def words(text, chars, dur, start):
+def words(text, chars, dur):
     out = []
     for m in re.finditer(r"[\w'.-]+", text):
         if chars:
-            t = chars[m.start()][1] - start if m.start() < len(chars) else dur
+            # anchor the first word where the clip starts, not at its (late) alignment stamp
+            t = chars[m.start()][1] - chars[0][1] + 0.04 if m.start() < len(chars) else dur
         else:
             t = dur * m.start() / len(text)
         out.append({"w": m.group(0).strip(".'"), "t": round(t, 3)})
@@ -78,7 +79,7 @@ for s in script["scenes"]:
         start = max(0.0, onset(src) - 0.04) if chars else 0.0
         dur = to_wav(src, f"vo/{l['id']}.wav", start)
         sc["lines"].append({"id": l["id"], "start": round(t, 3), "end": round(t + dur, 3), "text": l["say"],
-                            "words": [{"w": w["w"], "t": round(t + w["t"], 3)} for w in words(l["say"], chars, dur, start)]})
+                            "words": [{"w": w["w"], "t": round(t + w["t"], 3)} for w in words(l["say"], chars, dur)]})
         t += dur + l.get("gap", script["gap"])
     t += s["post"] - script["gap"]
     sc["end"] = round(t, 3)
