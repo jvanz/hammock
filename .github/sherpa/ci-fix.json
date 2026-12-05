@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "checkout": {
+    "writable": ["cmd", "internal"],
+    "protected": [
+      { "glob": "**/go.mod", "reason": "dependencies are maintained by Renovate; propose the change in a comment instead" },
+      { "glob": "**/go.sum", "reason": "the checksums follow go.mod; they must not change on their own" },
+      { "glob": "**/Makefile", "reason": "the build files are maintained by people; propose the change in a comment instead" }
+    ]
+  },
+  "sandbox": {
+    "groups": ["go_runtime", "go_runtime_linux"],
+    "read": ["/opt/hostedtoolcache"],
+    "caches": ["$HOME/go/pkg"],
+    "created": ["$HOME/.cache/go-build"],
+    "env": ["GOROOT", "GOPATH", "GOFLAGS", "GOTOOLCHAIN"],
+    "domains": ["proxy.golang.org", "sum.golang.org"]
+  },
+  "pullRequest": {
+    "label": "automation",
+    "titlePrefix": "fix:",
+    "signoff": false,
+    "author": { "name": "Sherpa", "email": "sherpa@users.noreply.github.com" }
+  }
+}
