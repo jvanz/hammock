@@ -30,7 +30,8 @@ func conf() config.Config {
 }
 
 func TestRunPreparesTheFilesAndTheCaches(t *testing.T) {
-	t.Parallel()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
 	dir := t.TempDir()
 	require.NoError(t, os.WriteFile("ADDENDUM.md", []byte("## The addendum\n\nwith text.\n"), 0o644))
 	t.Cleanup(func() { os.Remove("ADDENDUM.md") })
@@ -41,10 +42,8 @@ func TestRunPreparesTheFilesAndTheCaches(t *testing.T) {
 		Model: "m", LLMAPI: "openai-completions", LLMAPIHeaders: `{"X":"y"}`,
 	}))
 
-	// The caches are on the real home directory, and so are the directories
-	// that are only created, never granted.
-	home, err := os.UserHomeDir()
-	require.NoError(t, err)
+	// The caches and created directories are under HOME, without touching the
+	// user's real home directory.
 	assert.DirExists(t, filepath.Join(home, "go", "pkg"), "the cache $HOME/go/pkg must exist")
 	assert.DirExists(t, filepath.Join(home, ".cache", "go-build"), "the created $HOME/.cache/go-build must exist")
 
