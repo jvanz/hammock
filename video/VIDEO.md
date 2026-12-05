@@ -63,11 +63,11 @@
 - Repo collage with real Hack Week PR badges:
   - `rancherlabs/delve-debugger` (auto-merged bump in 3 min + first unattended release) & `rancherlabs/db-cache-dump` (full 9-PR readiness sweep)
   - `kubewarden/policies`, `gateway-protector`, `runtime-enforcer` (agentic CI-fix draft PRs)
-  - `open-build-service` & `obs_deploy` (Ruby, Renovate + hermetic CI testsuite)
+  - a fork of `open-build-service` & `obs_deploy` (Ruby, Renovate + hermetic CI testsuite)
   - `moio/hammock` itself + screenshot of the full Divio-structured **mdBook** docs, morphing into the **O RLY?** book cover: *"Software Maintenance with Agents — Make bumping and releasing non-events"* by Flavio Castelli & Silvio Moioli (*"Coming Soon™"* stamp).
 
 **Voiceover**
-> During Hack Week, we hacked with Hammock on repos small and large: dogfooding on Hammock itself, sweeping `delve-debugger` and `db-cache-dump` up to unattended releases, opening automated fix PRs on Kubewarden, and wiring Renovate and hermetic tests into `open-build-service` and `obs_deploy`.
+> During Hack Week, we hacked with Hammock on repos small and large: dogfooding on Hammock itself, sweeping `delve-debugger` and `db-cache-dump` up to unattended releases, opening automated fix PRs on Kubewarden, and wiring Renovate and hermetic tests into a fork of `open-build-service` and `obs_deploy`.
 >
 > Today it targets GitHub and cloud-native stacks like Go — with test skills already covering Python, Ruby, and Perl — and its principles extend cleanly to Forgejo, GitLab, and upcoming GitHub and Jira issue triaging. Full Divio-structured docs are live in the repo — O RLY? book *coming soon, trademark*.
 

@@ -37,7 +37,9 @@ async function open(tag = 'main') {
   });
   return [p, info];
 }
-const shot = (p) => p.screenshot({ type: 'png', optimizeForSpeed: true });
+const cap = (p) => p.screenshot({ type: 'png', optimizeForSpeed: true });
+// Under load Chrome now and then returns a half-rastered frame (a tiled, garbled image): accept a frame only once two captures agree.
+const shot = async (p) => { let a = await cap(p), b; while (Buffer.compare(a, b = await cap(p))) a = b; return a; };
 
 const still = arg('--still');
 if (still) {
