@@ -1,0 +1,33 @@
+{
+  "gap": 0.3,
+  "scenes": [
+    { "id": "s1", "pre": 4.6, "post": 1.8, "lines": [
+      { "id": "1a", "tag": "[excited]", "say": "Great Scott! Maintaining a slow-moving open source project is death by a thousand dependency bumps." },
+      { "id": "1b", "say": "Rotting docs. Broken C.I. A release overdue since... last Hack Week." },
+      { "id": "1c", "say": "So we built Project Hammock: a methodology, portable agent skills, and a harness called Sherpa." },
+      { "id": "1d", "tag": "[satisfied sigh]", "say": "Agents do the gruntwork. Maintainers chill." }
+    ]},
+    { "id": "s2", "pre": 0.8, "post": 1.8, "lines": [
+      { "id": "2a", "say": "Our skills are plain Markdown, on the open Agent Skills spec, so they work in whatever coding agent you already use." },
+      { "id": "2b", "say": "Each one checks first, read-only, and applies the smallest fix only after you say yes." },
+      { "id": "2c", "tag": "[amused]", "say": "Run it twice? Nothing changes." },
+      { "id": "2d", "say": "Opinions, not impositions: your CircleCI already works? We leave it alone. Starting from scratch? You get a sensible default." },
+      { "id": "2e", "say": "Level by level: essential, recommended, advanced." }
+    ]},
+    { "id": "s3", "pre": 0.8, "post": 1.8, "lines": [
+      { "id": "3a", "say": "Today, that takes a repo from README and LICENSE to scanned workflows, hermetic tests, Renovate automerge, and unattended releases." },
+      { "id": "3b", "tag": "[dramatic]", "say": "And when a bump breaks C.I.?" },
+      { "id": "3c", "say": "Sherpa, our Go harness, collects the logs, runs an agent in a nono sandbox, with no write token and no API keys, and opens a draft P.R. on the Renovate branch." },
+      { "id": "3d", "tag": "[deadpan]", "say": "Never on main. A human still clicks merge. For now." }
+    ]},
+    { "id": "s4", "pre": 0.8, "post": 1.8, "lines": [
+      { "id": "4a", "say": "This Hack Week, we unleashed it on real repos: Hammock itself, delve-debugger, D.B. cache dump, Kubewarden, and the Open Build Service." },
+      { "id": "4b", "say": "The docs are live. The book? Coming soon." }
+    ]},
+    { "id": "s5", "pre": 1.4, "post": 4.5, "lines": [
+      { "id": "5a", "tag": "[dramatic pause]", "say": "Chores? Where we're going, we don't need chores.", "gap": 0.6 },
+      { "id": "5b", "say": "Run N.P.X. skills add, moio slash hammock, and ask your agent: is this project hammock ready?" },
+      { "id": "5c", "tag": "[warm, smiling]", "say": "Steal a skill, wire up Sherpa, or send us your own. Happy chilling!" }
+    ]}
+  ]
+}

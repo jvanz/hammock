@@ -1,0 +1,7 @@
+hammock_hackweek26.mp4
+build/
+preview/
+node_modules/
+.chrome/
+.npmcache/
+.uvcache/

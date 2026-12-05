@@ -1,0 +1,1165 @@
+{
+ "scenes": [
+  {
+   "id": "s1",
+   "start": 0.0,
+   "lines": [
+    {
+     "id": "1a",
+     "start": 4.6,
+     "end": 11.858,
+     "text": "Great Scott! Maintaining a slow-moving open source project is death by a thousand dependency bumps.",
+     "words": [
+      {
+       "w": "Great",
+       "t": 4.64
+      },
+      {
+       "w": "Scott",
+       "t": 4.849
+      },
+      {
+       "w": "Maintaining",
+       "t": 6.056
+      },
+      {
+       "w": "a",
+       "t": 6.769
+      },
+      {
+       "w": "slow-moving",
+       "t": 6.889
+      },
+      {
+       "w": "open",
+       "t": 7.689
+      },
+      {
+       "w": "source",
+       "t": 8.055
+      },
+      {
+       "w": "project",
+       "t": 8.409
+      },
+      {
+       "w": "is",
+       "t": 9.102
+      },
+      {
+       "w": "death",
+       "t": 9.436
+      },
+      {
+       "w": "by",
+       "t": 9.849
+      },
+      {
+       "w": "a",
+       "t": 10.089
+      },
+      {
+       "w": "thousand",
+       "t": 10.222
+      },
+      {
+       "w": "dependency",
+       "t": 10.714
+      },
+      {
+       "w": "bumps",
+       "t": 11.449
+      }
+     ]
+    },
+    {
+     "id": "1b",
+     "start": 12.158,
+     "end": 19.357,
+     "text": "Rotting docs. Broken C.I. A release overdue since... last Hack Week.",
+     "words": [
+      {
+       "w": "Rotting",
+       "t": 12.198
+      },
+      {
+       "w": "docs",
+       "t": 12.611
+      },
+      {
+       "w": "Broken",
+       "t": 13.34
+      },
+      {
+       "w": "C.I",
+       "t": 14.323
+      },
+      {
+       "w": "A",
+       "t": 15.283
+      },
+      {
+       "w": "release",
+       "t": 15.673
+      },
+      {
+       "w": "overdue",
+       "t": 16.253
+      },
+      {
+       "w": "since",
+       "t": 16.99
+      },
+      {
+       "w": "last",
+       "t": 18.243
+      },
+      {
+       "w": "Hack",
+       "t": 18.627
+      },
+      {
+       "w": "Week",
+       "t": 18.963
+      }
+     ]
+    },
+    {
+     "id": "1c",
+     "start": 19.657,
+     "end": 26.759,
+     "text": "So we built Project Hammock: a methodology, portable agent skills, and a harness called Sherpa.",
+     "words": [
+      {
+       "w": "So",
+       "t": 19.697
+      },
+      {
+       "w": "we",
+       "t": 19.785
+      },
+      {
+       "w": "built",
+       "t": 19.985
+      },
+      {
+       "w": "Project",
+       "t": 20.255
+      },
+      {
+       "w": "Hammock",
+       "t": 20.809
+      },
+      {
+       "w": "a",
+       "t": 21.765
+      },
+      {
+       "w": "methodology",
+       "t": 22.018
+      },
+      {
+       "w": "portable",
+       "t": 23.225
+      },
+      {
+       "w": "agent",
+       "t": 23.612
+      },
+      {
+       "w": "skills",
+       "t": 24.025
+      },
+      {
+       "w": "and",
+       "t": 24.865
+      },
+      {
+       "w": "a",
+       "t": 25.025
+      },
+      {
+       "w": "harness",
+       "t": 25.135
+      },
+      {
+       "w": "called",
+       "t": 25.694
+      },
+      {
+       "w": "Sherpa",
+       "t": 26.169
+      }
+     ]
+    },
+    {
+     "id": "1d",
+     "start": 27.059,
+     "end": 30.482,
+     "text": "Agents do the gruntwork. Maintainers chill.",
+     "words": [
+      {
+       "w": "Agents",
+       "t": 27.099
+      },
+      {
+       "w": "do",
+       "t": 27.495
+      },
+      {
+       "w": "the",
+       "t": 27.622
+      },
+      {
+       "w": "gruntwork",
+       "t": 27.749
+      },
+      {
+       "w": "Maintainers",
+       "t": 28.869
+      },
+      {
+       "w": "chill",
+       "t": 29.869
+      }
+     ]
+    }
+   ],
+   "end": 32.282
+  },
+  {
+   "id": "s2",
+   "start": 32.282,
+   "lines": [
+    {
+     "id": "2a",
+     "start": 33.082,
+     "end": 41.029,
+     "text": "Our skills are plain Markdown, on the open Agent Skills spec, so they work in whatever coding agent you already use.",
+     "words": [
+      {
+       "w": "Our",
+       "t": 33.122
+      },
+      {
+       "w": "skills",
+       "t": 33.235
+      },
+      {
+       "w": "are",
+       "t": 33.824
+      },
+      {
+       "w": "plain",
+       "t": 34.011
+      },
+      {
+       "w": "Markdown",
+       "t": 34.415
+      },
+      {
+       "w": "on",
+       "t": 35.251
+      },
+      {
+       "w": "the",
+       "t": 35.344
+      },
+      {
+       "w": "open",
+       "t": 35.544
+      },
+      {
+       "w": "Agent",
+       "t": 35.957
+      },
+      {
+       "w": "Skills",
+       "t": 36.515
+      },
+      {
+       "w": "spec",
+       "t": 37.176
+      },
+      {
+       "w": "so",
+       "t": 38.077
+      },
+      {
+       "w": "they",
+       "t": 38.216
+      },
+      {
+       "w": "work",
+       "t": 38.376
+      },
+      {
+       "w": "in",
+       "t": 38.557
+      },
+      {
+       "w": "whatever",
+       "t": 38.7
+      },
+      {
+       "w": "coding",
+       "t": 39.053
+      },
+      {
+       "w": "agent",
+       "t": 39.531
+      },
+      {
+       "w": "you",
+       "t": 39.904
+      },
+      {
+       "w": "already",
+       "t": 40.084
+      },
+      {
+       "w": "use",
+       "t": 40.624
+      }
+     ]
+    },
+    {
+     "id": "2b",
+     "start": 41.329,
+     "end": 48.356,
+     "text": "Each one checks first, read-only, and applies the smallest fix only after you say yes.",
+     "words": [
+      {
+       "w": "Each",
+       "t": 41.369
+      },
+      {
+       "w": "one",
+       "t": 41.476
+      },
+      {
+       "w": "checks",
+       "t": 41.785
+      },
+      {
+       "w": "first",
+       "t": 42.303
+      },
+      {
+       "w": "read-only",
+       "t": 43.012
+      },
+      {
+       "w": "and",
+       "t": 44.216
+      },
+      {
+       "w": "applies",
+       "t": 44.346
+      },
+      {
+       "w": "the",
+       "t": 44.896
+      },
+      {
+       "w": "smallest",
+       "t": 45.147
+      },
+      {
+       "w": "fix",
+       "t": 45.816
+      },
+      {
+       "w": "only",
+       "t": 46.212
+      },
+      {
+       "w": "after",
+       "t": 46.703
+      },
+      {
+       "w": "you",
+       "t": 47.316
+      },
+      {
+       "w": "say",
+       "t": 47.636
+      },
+      {
+       "w": "yes",
+       "t": 47.976
+      }
+     ]
+    },
+    {
+     "id": "2c",
+     "start": 48.656,
+     "end": 51.393,
+     "text": "Run it twice? Nothing changes.",
+     "words": [
+      {
+       "w": "Run",
+       "t": 48.696
+      },
+      {
+       "w": "it",
+       "t": 48.762
+      },
+      {
+       "w": "twice",
+       "t": 48.976
+      },
+      {
+       "w": "Nothing",
+       "t": 50.139
+      },
+      {
+       "w": "changes",
+       "t": 50.719
+      }
+     ]
+    },
+    {
+     "id": "2d",
+     "start": 51.693,
+     "end": 61.495,
+     "text": "Opinions, not impositions: your CircleCI already works? We leave it alone. Starting from scratch? You get a sensible default.",
+     "words": [
+      {
+       "w": "Opinions",
+       "t": 51.733
+      },
+      {
+       "w": "not",
+       "t": 52.708
+      },
+      {
+       "w": "impositions",
+       "t": 53.028
+      },
+      {
+       "w": "your",
+       "t": 54.612
+      },
+      {
+       "w": "CircleCI",
+       "t": 54.948
+      },
+      {
+       "w": "already",
+       "t": 55.798
+      },
+      {
+       "w": "works",
+       "t": 56.215
+      },
+      {
+       "w": "We",
+       "t": 56.815
+      },
+      {
+       "w": "leave",
+       "t": 57.228
+      },
+      {
+       "w": "it",
+       "t": 57.455
+      },
+      {
+       "w": "alone",
+       "t": 57.588
+      },
+      {
+       "w": "Starting",
+       "t": 58.477
+      },
+      {
+       "w": "from",
+       "t": 58.9
+      },
+      {
+       "w": "scratch",
+       "t": 59.088
+      },
+      {
+       "w": "You",
+       "t": 59.728
+      },
+      {
+       "w": "get",
+       "t": 60.168
+      },
+      {
+       "w": "a",
+       "t": 60.308
+      },
+      {
+       "w": "sensible",
+       "t": 60.441
+      },
+      {
+       "w": "default",
+       "t": 60.938
+      }
+     ]
+    },
+    {
+     "id": "2e",
+     "start": 61.795,
+     "end": 66.259,
+     "text": "Level by level: essential, recommended, advanced.",
+     "words": [
+      {
+       "w": "Level",
+       "t": 61.835
+      },
+      {
+       "w": "by",
+       "t": 61.995
+      },
+      {
+       "w": "level",
+       "t": 62.275
+      },
+      {
+       "w": "essential",
+       "t": 63.304
+      },
+      {
+       "w": "recommended",
+       "t": 64.341
+      },
+      {
+       "w": "advanced",
+       "t": 65.568
+      }
+     ]
+    }
+   ],
+   "end": 68.059
+  },
+  {
+   "id": "s3",
+   "start": 68.059,
+   "lines": [
+    {
+     "id": "3a",
+     "start": 68.859,
+     "end": 79.421,
+     "text": "Today, that takes a repo from README and LICENSE to scanned workflows, hermetic tests, Renovate automerge, and unattended releases.",
+     "words": [
+      {
+       "w": "Today",
+       "t": 68.899
+      },
+      {
+       "w": "that",
+       "t": 69.628
+      },
+      {
+       "w": "takes",
+       "t": 69.823
+      },
+      {
+       "w": "a",
+       "t": 70.196
+      },
+      {
+       "w": "repo",
+       "t": 70.316
+      },
+      {
+       "w": "from",
+       "t": 70.716
+      },
+      {
+       "w": "README",
+       "t": 71.139
+      },
+      {
+       "w": "and",
+       "t": 71.796
+      },
+      {
+       "w": "LICENSE",
+       "t": 72.006
+      },
+      {
+       "w": "to",
+       "t": 72.796
+      },
+      {
+       "w": "scanned",
+       "t": 73.196
+      },
+      {
+       "w": "workflows",
+       "t": 73.828
+      },
+      {
+       "w": "hermetic",
+       "t": 74.656
+      },
+      {
+       "w": "tests",
+       "t": 75.289
+      },
+      {
+       "w": "Renovate",
+       "t": 76.136
+      },
+      {
+       "w": "automerge",
+       "t": 76.649
+      },
+      {
+       "w": "and",
+       "t": 77.816
+      },
+      {
+       "w": "unattended",
+       "t": 78.076
+      },
+      {
+       "w": "releases",
+       "t": 78.787
+      }
+     ]
+    },
+    {
+     "id": "3b",
+     "start": 79.721,
+     "end": 81.911,
+     "text": "And when a bump breaks C.I.?",
+     "words": [
+      {
+       "w": "And",
+       "t": 79.761
+      },
+      {
+       "w": "when",
+       "t": 79.821
+      },
+      {
+       "w": "a",
+       "t": 80.093
+      },
+      {
+       "w": "bump",
+       "t": 80.237
+      },
+      {
+       "w": "breaks",
+       "t": 80.573
+      },
+      {
+       "w": "C.I",
+       "t": 81.253
+      }
+     ]
+    },
+    {
+     "id": "3c",
+     "start": 82.211,
+     "end": 94.17,
+     "text": "Sherpa, our Go harness, collects the logs, runs an agent in a nono sandbox, with no write token and no API keys, and opens a draft P.R. on the Renovate branch.",
+     "words": [
+      {
+       "w": "Sherpa",
+       "t": 82.251
+      },
+      {
+       "w": "our",
+       "t": 82.853
+      },
+      {
+       "w": "Go",
+       "t": 83.11
+      },
+      {
+       "w": "harness",
+       "t": 83.393
+      },
+      {
+       "w": "collects",
+       "t": 84.327
+      },
+      {
+       "w": "the",
+       "t": 84.703
+      },
+      {
+       "w": "logs",
+       "t": 84.875
+      },
+      {
+       "w": "runs",
+       "t": 85.563
+      },
+      {
+       "w": "an",
+       "t": 85.776
+      },
+      {
+       "w": "agent",
+       "t": 85.95
+      },
+      {
+       "w": "in",
+       "t": 86.336
+      },
+      {
+       "w": "a",
+       "t": 86.483
+      },
+      {
+       "w": "nono",
+       "t": 86.583
+      },
+      {
+       "w": "sandbox",
+       "t": 87.013
+      },
+      {
+       "w": "with",
+       "t": 88.027
+      },
+      {
+       "w": "no",
+       "t": 88.363
+      },
+      {
+       "w": "write",
+       "t": 88.576
+      },
+      {
+       "w": "token",
+       "t": 88.91
+      },
+      {
+       "w": "and",
+       "t": 89.303
+      },
+      {
+       "w": "no",
+       "t": 89.59
+      },
+      {
+       "w": "API",
+       "t": 89.943
+      },
+      {
+       "w": "keys",
+       "t": 90.459
+      },
+      {
+       "w": "and",
+       "t": 91.123
+      },
+      {
+       "w": "opens",
+       "t": 91.536
+      },
+      {
+       "w": "a",
+       "t": 91.843
+      },
+      {
+       "w": "draft",
+       "t": 91.95
+      },
+      {
+       "w": "P.R",
+       "t": 92.443
+      },
+      {
+       "w": "on",
+       "t": 93.003
+      },
+      {
+       "w": "the",
+       "t": 93.103
+      },
+      {
+       "w": "Renovate",
+       "t": 93.223
+      },
+      {
+       "w": "branch",
+       "t": 93.712
+      }
+     ]
+    },
+    {
+     "id": "3d",
+     "start": 94.47,
+     "end": 99.565,
+     "text": "Never on main. A human still clicks merge. For now.",
+     "words": [
+      {
+       "w": "Never",
+       "t": 94.51
+      },
+      {
+       "w": "on",
+       "t": 94.612
+      },
+      {
+       "w": "main",
+       "t": 94.852
+      },
+      {
+       "w": "A",
+       "t": 96.012
+      },
+      {
+       "w": "human",
+       "t": 96.372
+      },
+      {
+       "w": "still",
+       "t": 96.839
+      },
+      {
+       "w": "clicks",
+       "t": 97.229
+      },
+      {
+       "w": "merge",
+       "t": 97.665
+      },
+      {
+       "w": "For",
+       "t": 98.432
+      },
+      {
+       "w": "now",
+       "t": 99.192
+      }
+     ]
+    }
+   ],
+   "end": 101.365
+  },
+  {
+   "id": "s4",
+   "start": 101.365,
+   "lines": [
+    {
+     "id": "4a",
+     "start": 102.165,
+     "end": 113.927,
+     "text": "This Hack Week, we unleashed it on real repos: Hammock itself, delve-debugger, D.B. cache dump, Kubewarden, and the Open Build Service.",
+     "words": [
+      {
+       "w": "This",
+       "t": 102.205
+      },
+      {
+       "w": "Hack",
+       "t": 102.301
+      },
+      {
+       "w": "Week",
+       "t": 102.621
+      },
+      {
+       "w": "we",
+       "t": 103.117
+      },
+      {
+       "w": "unleashed",
+       "t": 103.341
+      },
+      {
+       "w": "it",
+       "t": 103.944
+      },
+      {
+       "w": "on",
+       "t": 104.077
+      },
+      {
+       "w": "real",
+       "t": 104.333
+      },
+      {
+       "w": "repos",
+       "t": 104.837
+      },
+      {
+       "w": "Hammock",
+       "t": 105.917
+      },
+      {
+       "w": "itself",
+       "t": 106.488
+      },
+      {
+       "w": "delve-debugger",
+       "t": 107.157
+      },
+      {
+       "w": "D.B",
+       "t": 108.917
+      },
+      {
+       "w": "cache",
+       "t": 109.344
+      },
+      {
+       "w": "dump",
+       "t": 109.757
+      },
+      {
+       "w": "Kubewarden",
+       "t": 110.517
+      },
+      {
+       "w": "and",
+       "t": 111.597
+      },
+      {
+       "w": "the",
+       "t": 112.157
+      },
+      {
+       "w": "Open",
+       "t": 112.477
+      },
+      {
+       "w": "Build",
+       "t": 112.877
+      },
+      {
+       "w": "Service",
+       "t": 113.347
+      }
+     ]
+    },
+    {
+     "id": "4b",
+     "start": 114.227,
+     "end": 118.261,
+     "text": "The docs are live. The book? Coming soon.",
+     "words": [
+      {
+       "w": "The",
+       "t": 114.267
+      },
+      {
+       "w": "docs",
+       "t": 114.383
+      },
+      {
+       "w": "are",
+       "t": 114.867
+      },
+      {
+       "w": "live",
+       "t": 115.311
+      },
+      {
+       "w": "The",
+       "t": 116.007
+      },
+      {
+       "w": "book",
+       "t": 116.463
+      },
+      {
+       "w": "Coming",
+       "t": 117.304
+      },
+      {
+       "w": "soon",
+       "t": 117.743
+      }
+     ]
+    }
+   ],
+   "end": 120.061
+  },
+  {
+   "id": "s5",
+   "start": 120.061,
+   "lines": [
+    {
+     "id": "5a",
+     "start": 121.461,
+     "end": 126.393,
+     "text": "Chores? Where we're going, we don't need chores.",
+     "words": [
+      {
+       "w": "Chores",
+       "t": 121.501
+      },
+      {
+       "w": "Where",
+       "t": 122.761
+      },
+      {
+       "w": "we're",
+       "t": 123.181
+      },
+      {
+       "w": "going",
+       "t": 123.528
+      },
+      {
+       "w": "we",
+       "t": 124.381
+      },
+      {
+       "w": "don't",
+       "t": 124.528
+      },
+      {
+       "w": "need",
+       "t": 124.84
+      },
+      {
+       "w": "chores",
+       "t": 125.437
+      }
+     ]
+    },
+    {
+     "id": "5b",
+     "start": 126.993,
+     "end": 135.468,
+     "text": "Run N.P.X. skills add, moio slash hammock, and ask your agent: is this project hammock ready?",
+     "words": [
+      {
+       "w": "Run",
+       "t": 127.033
+      },
+      {
+       "w": "N.P.X",
+       "t": 127.223
+      },
+      {
+       "w": "skills",
+       "t": 127.954
+      },
+      {
+       "w": "add",
+       "t": 128.583
+      },
+      {
+       "w": "moio",
+       "t": 129.063
+      },
+      {
+       "w": "slash",
+       "t": 129.783
+      },
+      {
+       "w": "hammock",
+       "t": 130.247
+      },
+      {
+       "w": "and",
+       "t": 130.903
+      },
+      {
+       "w": "ask",
+       "t": 131.443
+      },
+      {
+       "w": "your",
+       "t": 131.655
+      },
+      {
+       "w": "agent",
+       "t": 131.863
+      },
+      {
+       "w": "is",
+       "t": 132.69
+      },
+      {
+       "w": "this",
+       "t": 133.271
+      },
+      {
+       "w": "project",
+       "t": 133.533
+      },
+      {
+       "w": "hammock",
+       "t": 134.151
+      },
+      {
+       "w": "ready",
+       "t": 134.916
+      }
+     ]
+    },
+    {
+     "id": "5c",
+     "start": 135.768,
+     "end": 141.485,
+     "text": "Steal a skill, wire up Sherpa, or send us your own. Happy chilling!",
+     "words": [
+      {
+       "w": "Steal",
+       "t": 135.808
+      },
+      {
+       "w": "a",
+       "t": 136.02
+      },
+      {
+       "w": "skill",
+       "t": 136.14
+      },
+      {
+       "w": "wire",
+       "t": 137.02
+      },
+      {
+       "w": "up",
+       "t": 137.393
+      },
+      {
+       "w": "Sherpa",
+       "t": 137.548
+      },
+      {
+       "w": "or",
+       "t": 138.3
+      },
+      {
+       "w": "send",
+       "t": 138.588
+      },
+      {
+       "w": "us",
+       "t": 139.18
+      },
+      {
+       "w": "your",
+       "t": 139.372
+      },
+      {
+       "w": "own",
+       "t": 139.58
+      },
+      {
+       "w": "Happy",
+       "t": 140.38
+      },
+      {
+       "w": "chilling",
+       "t": 140.824
+      }
+     ]
+    }
+   ],
+   "end": 145.985
+  }
+ ],
+ "voice": "elevenlabs",
+ "total": 145.985
+}
