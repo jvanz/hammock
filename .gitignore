@@ -1,4 +1,4 @@
-worktrees/
+.DS_Store
 .githuman/
 __pycache__/
 bin/
