@@ -4,7 +4,7 @@ const REPOS = [
   ['delve-debugger', '🐞', '#e8553c', 'rancherlabs/delve-debugger', 'Bump auto-merged in 3 minutes, then its first unattended release.', 'Speedrunner', '4a@delve'],
   ['db-cache-dump', '🗄️', '#8e44ad', 'rancherlabs/db-cache-dump', 'Full readiness sweep in 9 pull requests.', 'Clean Sweep', '4a@cache'],
   ['Kubewarden', '🛡️', '#16a085', 'kubewarden: policies · gateway-protector · runtime-enforcer', 'Agentic CI-fix draft PRs on broken Renovate bumps.', 'Bot Whisperer', '4a@Kubewarden'],
-  ['Open Build Service', '🏗️', '#73ba25', 'open-build-service · obs_deploy', 'Ruby, too: Renovate plus a hermetic CI testsuite.', 'Legacy Tamer', '4a@Open'],
+  ['Open Build Service', '🏗️', '#73ba25', 'open-build-service · obs_deploy', 'In a fork: Renovate plus a hermetic CI testsuite, in Ruby too.', 'Legacy Tamer', '4a@Open'],
 ];
 SCENES.s4 = {
   css: `

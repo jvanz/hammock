@@ -21,7 +21,7 @@
       { "id": "3d", "tag": "[deadpan]", "say": "Never on main. A human still clicks merge. For now." }
     ]},
     { "id": "s4", "pre": 0.8, "post": 1.8, "lines": [
-      { "id": "4a", "say": "This Hack Week, we unleashed it on real repos: Hammock itself, delve-debugger, D.B. cache dump, Kubewarden, and the Open Build Service." },
+      { "id": "4a", "say": "This Hack Week, we unleashed it on real repos: Hammock itself, delve-debugger, D.B. cache dump, Kubewarden, and, in a fork, the Open Build Service." },
       { "id": "4b", "say": "The docs are live. The book? Coming soon." }
     ]},
     { "id": "s5", "pre": 1.4, "post": 4.5, "lines": [

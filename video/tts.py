@@ -4,7 +4,7 @@
 Uses ElevenLabs (with-timestamps) when ELEVENLABS_API_KEY is set, else a quiet tone of estimated length as a timing placeholder.
 Responses are cached in vo/cache so re-runs cost no credits.
 """
-import base64, hashlib, json, os, re, subprocess, sys, urllib.request, wave
+import array, base64, hashlib, json, os, re, subprocess, sys, urllib.request, wave
 
 KEY = os.environ.get("ELEVENLABS_API_KEY")
 VOICE = os.environ.get("ELEVENLABS_VOICE", "CwhRBWXzGAHq8TQ4Fs17")  # Roger
@@ -40,8 +40,17 @@ def silence(text):
     return path, None
 
 
+def onset(src, db=-40):
+    """Seconds until the voice first rises above `db`, skipping the decoder's 30 ms start click.
+    eleven_v3 alignment starts each line up to 0.3 s late, so cutting at its first char clips the first word."""
+    pcm = array.array("h", subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"],
+                                          capture_output=True, check=True).stdout)
+    lim = 32768 * 10 ** (db / 20)
+    return next((i for i in range(480, len(pcm)) if abs(pcm[i]) > lim), 0) / 16000
+
+
 def to_wav(src, dst, start):
-    # cut the lead-in at the first spoken char and trim trailing silence, so gaps are controlled by script.json
+    # cut the lead-in just before the voice starts and trim trailing silence, so gaps are controlled by script.json
     af = "areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,afade=t=in:d=0.03"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(start), "-i", src, "-af", af, "-ar", "48000", "-ac", "1", dst], check=True)
     with wave.open(dst) as w:
@@ -66,7 +75,7 @@ for s in script["scenes"]:
     t += s["pre"]
     for l in s["lines"]:
         src, chars = eleven(l["say"], l.get("tag", "")) if KEY else silence(l["say"])
-        start = max(0.0, chars[0][1] - 0.04) if chars else 0.0
+        start = max(0.0, onset(src) - 0.04) if chars else 0.0
         dur = to_wav(src, f"vo/{l['id']}.wav", start)
         sc["lines"].append({"id": l["id"], "start": round(t, 3), "end": round(t + dur, 3), "text": l["say"],
                             "words": [{"w": w["w"], "t": round(t + w["t"], 3)} for w in words(l["say"], chars, dur, start)]})
