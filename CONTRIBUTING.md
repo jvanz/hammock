@@ -1,13 +1,14 @@
 # Contributing to Hammock
 
-## Build and run the tests
+## Build, test, and lint
 
 You need Go. The version is in `go.mod`.
 
 1. Run `make build` to build the `sherpa` binary into `bin/`.
 2. Run `make test` to run the tests. The run takes about 2 seconds.
+3. Run `make lint` to run golangci-lint.
 
-CI runs `make test` on every pull request to `main`. A pull request must pass it.
+CI runs `make test` and `make lint` on every pull request to `main`. A pull request must pass both.
 
 ## Write tests
 
@@ -19,14 +20,14 @@ A test must not use the network or credentials.
 
 1. Fork the repository and create a branch.
 2. Make your change. Add tests for new code.
-3. Run `make test`.
+3. Run `make test` and `make lint`.
 4. Write commit messages and the pull request title in the Conventional Commits format, for example `feat: add X` or `fix(scope): correct Y`. CI checks them. Pull request titles become release notes entries, so write them for users to read.
 5. Open a pull request to `main`. Fill in the pull request template. It asks for a description, the issue that the change fixes, notes for the reviewer, and a checklist.
 6. A reviewer reads the change. Fix the points that the reviewer raises, and push to the same branch.
 
-## Tests
+## Validate the skills
 
-Hammock's testsuite is skill-creator's validator: it checks every skill in `.agents/skills/` structurally, per AGENTS.md, and takes seconds:
+The validator of skill-creator checks every skill in `.agents/skills/` structurally, per AGENTS.md, and takes seconds:
 
 ```sh
 for dir in .agents/skills/*/; do
@@ -34,7 +35,7 @@ for dir in .agents/skills/*/; do
 done
 ```
 
-Run it after dependency changes and before opening a pull request; CI runs the same testsuite, plus commitlint on every pull request commit and title. There are no further testsuites: the skillset is Markdown instructions and one stdlib-only Python script.
+Run it after dependency changes and before opening a pull request; CI runs it, plus commitlint on every pull request commit and title. Beyond `make test` and this validator, there are no further testsuites: the skillset is Markdown instructions and one stdlib-only Python script.
 
 ## Releases
 
