@@ -1,7 +1,7 @@
 # Add these jobs to the workflow that runs the testsuite. Replace each <placeholder>.
 # <ci job> is the id of the testsuite job, <login> is renovate[bot].
-  hammock-collect:
-    name: "Hammock CI fix: collect"
+  sherpa-collect:
+    name: "Sherpa CI fix: collect"
     needs: <ci job>
     if: >-
       ${{ always() && needs.<ci job>.result == 'failure'
@@ -13,16 +13,16 @@
       pull-requests: read
     uses: moio/hammock/.github/workflows/ci-fix-collect.yml@<SHA> # <TAG>
     with:
-      hammock-version: <TAG>
-      hammock-sha256: <SHA256>
+      sherpa-version: <TAG>
+      sherpa-sha256: <SHA256>
 
-  hammock-fix:
-    name: "Hammock CI fix: fix"
-    needs: hammock-collect
+  sherpa-fix:
+    name: "Sherpa CI fix: fix"
+    needs: sherpa-collect
     runs-on: ubuntu-latest
     timeout-minutes: 75
     concurrency:
-      group: hammock-ci-fix-${{ github.event.pull_request.head.ref }}
+      group: sherpa-ci-fix-${{ github.event.pull_request.head.ref }}
       cancel-in-progress: true
     permissions:
       contents: read
@@ -35,17 +35,17 @@
       # The steps that install the toolchain of the testsuite job go here.
       - uses: moio/hammock/actions/ci-fix@<SHA> # <TAG>
         with:
-          hammock-version: <TAG>
-          hammock-sha256: <SHA256>
+          sherpa-version: <TAG>
+          sherpa-sha256: <SHA256>
 
-  hammock-open-pr:
-    name: "Hammock CI fix: open PR"
-    needs: hammock-fix
+  sherpa-open-pr:
+    name: "Sherpa CI fix: open PR"
+    needs: sherpa-fix
     permissions: {}
     uses: moio/hammock/.github/workflows/ci-fix-open-pr.yml@<SHA> # <TAG>
     with:
-      hammock-version: <TAG>
-      hammock-sha256: <SHA256>
+      sherpa-version: <TAG>
+      sherpa-sha256: <SHA256>
     secrets:
       app-id: ${{ secrets.APP_ID }}
       app-private-key: ${{ secrets.APP_PRIVATE_KEY }}

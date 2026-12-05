@@ -40,7 +40,6 @@ Choose "step by step". Approve each proposal after you read it. Expect these cha
 
 - `ensure-tests`: the agent finds `make test`. It adds a CI workflow that runs it on every pull request. It adds the command to `AGENTS.md`.
 - `ensure-commitlint`: the agent adds `commitlint.config.js` and a CI job that checks each commit and the title of each pull request.
-- `ensure-golangci-lint`: the agent adds a linter configuration and a CI job.
 - `ensure-zizmor`: the agent adds a workflow that scans your workflows for security problems.
 - `ensure-renovate`: the agent writes `renovate.json`. It turns automerge on only because `ensure-tests` passes. It proposes commands that make the test job a required check on `main`. Read the commands, and approve them. They change the settings of your repository.
 - `ensure-release-notes` and `ensure-autoreleases`: the agent adds a release notes workflow and a schedule. Accept the defaults.

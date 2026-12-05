@@ -2,7 +2,7 @@
 
 Wires up [golangci-lint](https://golangci-lint.run) in a Go project.
 
-Level: `recommended`. See [Skills and levels](../../explanations/skills-and-levels.md).
+Level: `advanced`. See [Skills and levels](../../explanations/skills-and-levels.md).
 
 ## What it checks
 

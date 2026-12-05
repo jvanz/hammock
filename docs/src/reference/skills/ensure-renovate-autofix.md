@@ -8,9 +8,9 @@ Level: `advanced`. See [Skills and levels](../../explanations/skills-and-levels.
 
 The project must meet `ensure-renovate` first. Then the skill checks that:
 
-- The three jobs of Hammock follow the testsuite job, run only for Renovate, and use one release of Hammock with its checksum.
+- The three jobs of Sherpa follow the testsuite job, run only for Renovate, and use one release of Hammock with its `sherpa` checksum.
 - The fix job installs the same toolchain as the testsuite job, and the sandbox allows only what that toolchain needs.
-- The configuration file `.github/hammock/ci-fix.json` lets the agent change only the paths that it must, and protects manifests, lock files, and build files.
+- The configuration file `.github/sherpa/ci-fix.json` lets the agent change only the paths that it must, and protects manifests, lock files, and build files.
 - The GitHub App, its secrets, and the label of the pull request exist.
 - The model is chosen.
 - Renovate does not bump the Hammock release by itself, because it cannot update the checksum.

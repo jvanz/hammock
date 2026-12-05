@@ -8,7 +8,7 @@ Toolchain step for the fix job, copied from the testsuite job (pin per `ensure-r
           go-version-file: go.mod
 ```
 
-`.github/hammock/ci-fix.json`. Set `writable` to the directories with Go source, and `pullRequest.label` to a label that exists:
+`.github/sherpa/ci-fix.json`. Set `writable` to the directories with Go source, and `pullRequest.label` to a label that exists:
 
 ```json
 {
