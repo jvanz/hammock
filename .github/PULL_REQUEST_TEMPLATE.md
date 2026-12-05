@@ -21,5 +21,4 @@ fixes #
 
 - [ ] squashed commits into logical changes
 - [ ] includes documentation
-- [ ] adds or updates e2e tests
 - [ ] adds unit tests
