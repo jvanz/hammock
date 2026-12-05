@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: main # the repo's default branch; release from a trusted checkout
+          ref: ${{ github.sha }} # exact workflow revision, matching the tested candidate SHA
           fetch-depth: 0 # full history and tags
           persist-credentials: false
       # Same first-party installer as release-notes.yml: no third-party
@@ -70,18 +70,27 @@ jobs:
         run: |
           set -euo pipefail
           # The trusted suite runs from the default branch on push; count
-          # only a run whose head_sha is the candidate and whose battery
-          # jobs finished green. Overall green is not enough; skipped,
-          # cancelled or missing tests never authorize a tag.
+          # only a run whose head_sha is the candidate and where every
+          # required test job finished green. Overall green is not enough;
+          # skipped, cancelled or missing tests never authorize a tag.
           found=0
           for run_id in $(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/test.yml/runs?branch=main&head_sha=${GITHUB_SHA}&status=success" --paginate --jq '.workflow_runs[].id'); do
-            for job in $(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs" --jq '.jobs[] | select(.name | startswith("Validate")) | select(.conclusion == "success") | .id'); do
-              echo "battery green on candidate: job $job"
-              found=1
+            jobs=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs" --paginate --jq '.jobs[] | select(.conclusion == "success") | .name')
+            ok=1
+            for req in "Test" "Lint" "Validate skills"; do
+              if ! printf '%s\n' "$jobs" | grep -qxF "$req"; then
+                ok=0
+                break
+              fi
             done
+            if [ "$ok" = 1 ]; then
+              echo "battery green on candidate: run $run_id"
+              found=1
+              break
+            fi
           done
           if [ "$found" != 1 ]; then
-            echo "No successful validate-skills run on ${GITHUB_SHA}; not tagging"
+            echo "No run with green Test, Lint, and Validate skills on ${GITHUB_SHA}; not tagging"
             exit 1
           fi
 
