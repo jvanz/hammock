@@ -49,9 +49,8 @@ jobs:
           set -o pipefail
           git-cliff --unreleased --strip all > RELEASE_NOTES.md
           cat RELEASE_NOTES.md
-          # git-cliff emits the plain version; drafts carry the v-prefixed
-          # tag the Release workflow cuts, so the publisher can reconcile
-          # this draft without a tag-name mismatch.
+          # custom: git-cliff emits the plain version, while release tags are v-prefixed.
+          # The case block keeps the draft tag in sync with the tag the Release workflow cuts.
           version="$(git-cliff --bumped-version)"
           case "$version" in
             v*) ;;
