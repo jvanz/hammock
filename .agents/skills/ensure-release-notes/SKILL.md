@@ -49,6 +49,7 @@ Compare the current state to the invariant, then apply the smallest fix for each
 - **Present and meets the bar** (one owner, version derived from Conventional Commits, grouped notes on a durable surface) → leave it, report satisfied. For the offered files, exact match to the references is the fast path; differences fall back to the bar check — propose reverting a difference only when it breaks the bar, and ask first.
 - **Below the bar** → report and propose the smallest fix: an unpinned or stale `uses:`; two tools owning releases (ask which one stays); label-driven grouping instead of conventional titles; a workflow that never runs.
 - **Migration requested, or repair impractical** → replace with the offered implementation. Ask before removing any file or closing a release pull request. Keep an existing CHANGELOG.md untouched; it stops auto-updating, which is fine.
+- **Leftover migration artifacts** → when replacing `release-please` or another tool, check for leftover secrets (e.g. `RELEASE_PLEASE_TOKEN`) and labels (e.g. `autorelease: pending`) created by the old tool and offer to delete them.
 - **A doc note missing** → add it, per AGENTS.md and CONTRIBUTING.md above.
 - **`ensure-commitlint` is not satisfied** → report it and offer to run that skill: the bar's input rule depends on it.
 

@@ -27,8 +27,6 @@ Placement: when a workflow already runs on every pull request, such as a test or
 
 Resolve `<SHA>`, `<TAG>`, and `<VERSION>` at apply time per the action-pinning and version-comment rules in `ensure-renovate`. Pin `@commitlint/config-conventional` to the same value as `COMMITLINT_VERSION`, because the two packages release together.
 
-After writing the workflow, follow ensure-zizmor's "Local check for workflow-producing skills": run zizmor on it locally, apply safe autofixes, and report what remains.
-
 ## Renovate
 
 Renovate setup itself is `ensure-renovate`; run its Converge when the repo lacks it. Two items of its invariant make the commitlint CI job work with Renovate's commits — this skill adds no Renovate config of its own:
@@ -60,7 +58,7 @@ When the user asks to verify instead of fix:
 2. Make sure a CI job runs commitlint on every pull request, with `fetch-depth: 0` on its checkout step. Without the full history, commitlint cannot read the commit range.
 3. Make sure the job also lints the pull request title, and that the `pull_request` trigger includes `edited`.
 4. Make sure every `uses:` line in that job is pinned to a commit SHA with a current tag comment.
-5. Make sure the Renovate configuration extends `customManagers:githubActionsVersions` and sets `semanticCommits` to `"enabled"` (read the effective value, config plus extended presets). The rest of the Renovate setup is `ensure-renovate`'s Check, not this one.
+5. Make sure the Renovate configuration extends `customManagers:githubActionsVersions` (or an org preset with an equivalent `# renovate: datasource=... depName=...` customManager for `COMMITLINT_VERSION`, such as `rancher/renovate-config`) and sets `semanticCommits` to `"enabled"` (read the effective value, config plus extended presets). The rest of the Renovate setup is `ensure-renovate`'s Check, not this one.
 6. Make sure `AGENTS.md` tells a coding agent to use the Conventional Commits format.
 7. If commitlint and its configuration package are installed, run `npx commitlint --from <base> --to HEAD --verbose` against the current branch and report its findings. If they are not installed, say so.
 

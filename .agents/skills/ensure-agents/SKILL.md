@@ -35,7 +35,7 @@ Compare the current state to the minimum bar, then apply the minimal action:
   - <install/build commands>
 
   ## Test & lint
-  - <commands, including how to scope to one package/test>
+  - <commands, including how to scope to one package/test, rough duration, and when to run — e.g. after dependency changes>
 
   ## Conventions
   - <only what tooling doesn't already enforce>

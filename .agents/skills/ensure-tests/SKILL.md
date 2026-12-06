@@ -53,7 +53,7 @@ Compare the current state to the invariant, then apply the minimal action.
 - **Slow, flaky, or non-hermetic testsuite** → treat as a finding. Flaky tests get fixed, not skipped — a skipped testsuite test counts as uncovered, both for the dependency it exercised and for the coverage floor. A testsuite that needs network/credentials at test time gets restructured per the hermeticity ladder.
 - **Dependency declared but unused in source** (and not test-only) → report as a finding; removing it beats writing a test for it.
 - **AGENTS.md missing run docs** → add a short section: per language, the exact command, expected duration, any hermeticity exceptions, and the after-dependency-changes instruction.
-- **Testsuite not run in CI** → add a minimal job to the repo's CI (GitHub Actions when there is none): set up the language toolchain with its official setup action, install dependencies, run the documented testsuite command.
+- **Testsuite not run in CI** → add a minimal job to the repo's CI (GitHub Actions when there is none): set up the language toolchain with its official setup action, install dependencies, run the documented testsuite command. Pin every `uses:`, set `persist-credentials: false` on `actions/checkout`.
 
 Verify the testsuite after changes: one full run (green, timed), plus the stability probe — 10 consecutive runs with zero failures, using the per-language repeat mechanism in the reference. That probe is done when the testsuite is created or changed, not on every check.
 
