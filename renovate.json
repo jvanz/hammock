@@ -23,6 +23,15 @@
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\w+_VERSION=\"(?<currentValue>[^\"]+)\"",
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) digestVersion=(?<currentValue>\\S+)\\s*\\n\\w+_CHECKSUM=\"(?<currentDigest>[a-f0-9]{64})\""
       ]
+    },
+    {
+      "description": "the mdbook that the docs workflow installs",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.github/workflows/docs\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s*\\n\\s*\\w+_VERSION: \"(?<currentValue>[^\"]+)\"",
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+) digestVersion=(?<currentValue>\\S+)\\s*\\n\\s*\\w+_CHECKSUM: \"(?<currentDigest>[a-f0-9]{64})\""
+      ]
     }
   ],
   "packageRules": [
