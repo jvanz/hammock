@@ -15,7 +15,7 @@ Install the skills: `npx skills add moio/hammock` or symlink this repo's `.agent
 Then, to check Hammock readiness or improve a project, ask your agent **is this project hammock ready?**
 
 
-The [book]([docs/src/SUMMARY.md](https://moio.github.io/hammock/)) explains how to use this project and how it is structured in much greater detail.
+The [book](docs/src/SUMMARY.md) explains how to use this project and how it is structured in much greater detail.
 
 ## Build the harness
 
